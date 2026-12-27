@@ -945,8 +945,9 @@ function renderTemplate(ctx, tpl, data, isMini=false, isExport=false) {
     ctx.fillStyle=COL.gold; ctx.fillRect(SAFE_L, 1105, 160, 4);
     ctx.save(); ctx.font='600 20px Inter,sans-serif'; ctx.fillStyle=COL.champ; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText('SWIPE FOR FULL BRIEFING', SAFE_L, 1138); ctx.restore();
   } else if (ly === 'news_masthead') {
-    ctx.save(); ctx.strokeStyle=COL.rule; ctx.lineWidth=2; ctx.strokeRect(SAFE_L,180,SAFE_W,880); ctx.restore();
-    ctx.fillStyle=COL.burgundy; ctx.fillRect(SAFE_L+2,182,SAFE_W-4,12);
+    drawCard(ctx,SAFE_L,180,SAFE_W,880,16,{shadow:!isMini});
+    const mb=ctx.createLinearGradient(SAFE_L,0,SAFE_R,0); mb.addColorStop(0,'#7A0D18'); mb.addColorStop(0.5,'#A61C28'); mb.addColorStop(1,'#4A060E');
+    rr(ctx,SAFE_L+2,182,SAFE_W-4,12,6); ctx.fillStyle=mb; ctx.fill();
     const endH = drawHead(SAFE_L+52, 260, Math.min(88, hSz+18), SAFE_W-104);
     drawSub(SAFE_L+52, endH+42, 36, SAFE_W-104);
     ctx.fillStyle=COL.gold; ctx.fillRect(SAFE_L+52, 820, 120, 5);
@@ -1011,15 +1012,15 @@ function renderTemplate(ctx, tpl, data, isMini=false, isExport=false) {
     const endH=drawHead(SAFE_L,690,Math.min(58,hSz),SAFE_W); drawSub(SAFE_L,endH+12,28,SAFE_W);
     drawCard(ctx,SAFE_L,960,SAFE_W,180,12,{shadow:!isMini});
     ctx.fillStyle=COL.ruby; ctx.fillRect(SAFE_L,960,6,180);
-    ctx.font='italic 500 28px Inter,sans-serif'; ctx.fillStyle=COL.white; ctx.textAlign='left'; ctx.textBaseline='top';
-    wrap(ctx,`“${quoteTxt}”`,SAFE_W-72).slice(0,3).forEach((ln,i)=>ctx.fillText(ln,SAFE_L+36,1000+i*40));
+    const pqa=resAl(data.quoteAlign,'left'); ctx.font='italic 500 28px Inter,sans-serif'; ctx.fillStyle=COL.white; ctx.textAlign=pqa; ctx.textBaseline='top';
+    wrap(ctx,`“${quoteTxt}”`,SAFE_W-72).slice(0,3).forEach((ln,i)=>ctx.fillText(ln,alX(pqa,SAFE_L+36,SAFE_W-72),1000+i*40));
     if(rec) addHit('quote',SAFE_L,960,SAFE_W,180);
   } else if (ly === 'photo_side_notes') {
     drawSlot(ctx,data.slots[0],SAFE_L,175,450,680,{slotIndex:0,radius:10,record:rec});
     const endH=drawHead(548,195,Math.min(58,hSz),464); drawSub(548,endH+20,29,464);
     drawCard(ctx,SAFE_L,920,SAFE_W,165,12,{shadow:!isMini});
-    ctx.save(); ctx.font='500 28px Inter,sans-serif'; ctx.fillStyle=COL.body; ctx.textAlign='left'; ctx.textBaseline='top';
-    const snl=wrap(ctx,quoteTxt||'',SAFE_W-64).slice(0,3); const snh=snl.length*38; snl.forEach((ln,i)=>ctx.fillText(ln,SAFE_L+32,920+(165-snh)/2+i*38)); ctx.restore();
+    const sna=resAl(data.quoteAlign,'left'); ctx.save(); ctx.font='500 28px Inter,sans-serif'; ctx.fillStyle=COL.body; ctx.textAlign=sna; ctx.textBaseline='top';
+    const snl=wrap(ctx,quoteTxt||'',SAFE_W-64).slice(0,3); const snh=snl.length*38; snl.forEach((ln,i)=>ctx.fillText(ln,alX(sna,SAFE_L+32,SAFE_W-64),920+(165-snh)/2+i*38)); ctx.restore();
     if(rec) addHit('quote',SAFE_L,920,SAFE_W,165);
   } else if (ly === 'split_compare') {
     drawSlot(ctx,data.slots[0],SAFE_L,175,456,605,{slotIndex:0,radius:12,placeholder:'LEFT',record:rec});
