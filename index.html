@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -631,31 +630,33 @@ function drawSlot(ctx, slot, rx, ry, rw, rh, opts={}) {
   ctx.fillStyle=bg; ctx.fillRect(rx,ry,rw,rh);
 
   if(slot && slot.img) {
-    // STRICT CROP LEFT / RIGHT / TOP / BOTTOM (0–45% each!)
+    // TRUE MASK CROP (LEFT / RIGHT / TOP / BOTTOM) — slices edges in place WITHOUT zooming!
     const iw=slot.img.naturalWidth||slot.img.width, ih=slot.img.naturalHeight||slot.img.height;
     const cL=(slot.cropL||0)/100, cR=(slot.cropR||0)/100, cT=(slot.cropT||0)/100, cB=(slot.cropB||0)/100;
-    const sx = iw * cL;
-    const sy = ih * cT;
-    const sw = Math.max(10, iw * Math.max(0.1, 1 - cL - cR));
-    const sh = Math.max(10, ih * Math.max(0.1, 1 - cT - cB));
-    const scale = Math.max(rw/sw, rh/sh) * (slot.zoom||1);
-    const dw = sw * scale, dh = sh * scale;
+    const cx = rx + rw * cL;
+    const cy = ry + rh * cT;
+    const cw = Math.max(4, rw * Math.max(0.05, 1 - cL - cR));
+    const ch = Math.max(4, rh * Math.max(0.05, 1 - cT - cB));
+    const scale = Math.max(rw/iw, rh/ih) * (slot.zoom||1);
+    const dw = iw * scale, dh = ih * scale;
     const dx = rx + (rw - dw)/2 + (slot.x||0);
     const dy = ry + (rh - dh)/2 + (slot.y||0);
-    ctx.drawImage(slot.img, sx, sy, sw, sh, dx, dy, dw, dh);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(cx, cy, cw, ch);
+    ctx.clip();
+    ctx.drawImage(slot.img, dx, dy, dw, dh);
+    const rAmt=(slot&&slot.redTint)?slot.redTint/100:0;
+    if(rAmt>0){
+      ctx.globalCompositeOperation='multiply'; ctx.fillStyle=`rgba(166,28,40,${rAmt*0.72})`; ctx.fillRect(cx,cy,cw,ch);
+      ctx.globalCompositeOperation='screen'; ctx.fillStyle=`rgba(122,13,24,${rAmt*0.3})`; ctx.fillRect(cx,cy,cw,ch);
+    }
+    ctx.restore();
   } else {
     ctx.strokeStyle='rgba(181,148,78,0.42)'; ctx.lineWidth=2; ctx.setLineDash([10,8]);
     ctx.strokeRect(rx+20,ry+20,Math.max(10,rw-40),Math.max(10,rh-40)); ctx.setLineDash([]);
     ctx.fillStyle=COL.gold; ctx.font='600 22px Inter,sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.fillText(opts.placeholder||'PHOTO', rx+rw/2, ry+rh/2);
-  }
-
-  const rAmt=(slot&&slot.redTint)?slot.redTint/100:0;
-  if(rAmt>0){
-    ctx.save();
-    ctx.globalCompositeOperation='multiply'; ctx.fillStyle=`rgba(166,28,40,${rAmt*0.72})`; ctx.fillRect(rx,ry,rw,rh);
-    ctx.globalCompositeOperation='screen'; ctx.fillStyle=`rgba(122,13,24,${rAmt*0.3})`; ctx.fillRect(rx,ry,rw,rh);
-    ctx.restore();
   }
   ctx.restore();
 
@@ -1488,4 +1489,3 @@ loadAssets(()=>{
 </script>
 </body>
 </html>
-```
