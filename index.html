@@ -62,10 +62,12 @@
   }
   #stageWrap {
     position:relative; width:100%; max-width:440px; aspect-ratio:4/5; margin:0 auto;
-    border-radius:12px; overflow:hidden; background:#0A0A0C;
-    box-shadow:0 24px 64px rgba(0,0,0,0.82), 0 0 0 1px rgba(181,148,78,0.32);
+    border-radius:14px; overflow:hidden; background:#0A0A0C;
+    box-shadow:0 24px 64px rgba(0,0,0,0.82), 0 0 0 1px rgba(232,202,122,0.38);
     touch-action:none; user-select:none; -webkit-user-select:none;
+    transition:transform 0.18s cubic-bezier(0.22,1,0.36,1), opacity 0.18s ease;
   }
+  #stageWrap.swiping { transition:none; }
   #previewCanvas { width:100%; height:100%; display:block; touch-action:none; cursor:pointer; }
   .safe-grid-overlay {
     position:absolute; inset:0; pointer-events:none;
@@ -128,16 +130,18 @@
 
 <input type="file" id="hiddenFile" accept="image/*" class="hidden">
 
-<!-- 1. HOME: 4 NICHES IN THE EXACT SAME LOCKED HZF COLOR THEME -->
-<main id="viewHome" class="max-w-4xl mx-auto px-4 py-8 sm:py-12">
-  <div class="text-center mb-8">
-    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-[0.14em] mb-3" style="background:#3A050B;border:1px solid #B5944E;color:#D9C598;">
-      Unified Luxury Theme • 50+ Templates Each Niche
+<!-- 1. HOME: 3 CLEAN TABS (1→END | GROUPS | NICHES) -->
+<main id="viewHome" class="max-w-6xl mx-auto px-4 py-5 sm:py-7">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+    <div id="homeTabs" class="flex p-1 rounded-xl liquid-glass gap-0.5">
+      <button data-htab="sequence" class="htab-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider">1 → End</button>
+      <button data-htab="groups" class="htab-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider">Groups</button>
+      <button data-htab="niches" class="htab-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider">Niches</button>
     </div>
-    <h1 class="font-oswald font-bold text-3xl sm:text-5xl uppercase tracking-tight mb-2">Choose Your Niche</h1>
-    <p class="text-sm max-w-lg mx-auto" style="color:#9A9284;">Same obsidian, crimson velvet, and brushed-gold brand identity—with distinct, research-backed carousel structures built uniquely for each niche.</p>
+    <input id="homeSearch" type="text" placeholder="Search templates..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl text-xs outline-none liquid-glass" style="color:#F2EFE9;">
   </div>
-  <div id="nicheGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+  <div id="homeBody"></div>
+  <div id="nicheGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
 </main>
 
 <!-- 2. SECTION PICKER -->
@@ -317,10 +321,10 @@ const grainCanvas = document.createElement('canvas'); grainCanvas.width = 256; g
 // 4 INDEPENDENTLY STRUCTURED NICHES (SAME HZF COLOR THEME, 50+ TEMPLATES EACH!)
 // =========================================================================
 const NICHES = [
-  { id:'movies', name:'Movies & Cinema', badge:'CURTAINS • 65 TEMPLATES', desc:'Your exact velvet curtain hooks (Intro), screening-room story/data slides (Middle), and 3D gold icon Outro.' },
-  { id:'affairs', name:'Current Affairs', badge:'NEWSROOM • 52 TEMPLATES', desc:'Editorial masthead covers, 5W1H cards, claim-vs-fact splits, briefing timelines & policy matrices—zero curtains.' },
-  { id:'memes', name:'Memes & Culture', badge:'VIRAL • 52 TEMPLATES', desc:'Classic top/bottom captions, POV cards, 2×2 starter packs, S/A/B/C tier lists, bingo grids & chat mockups.' },
-  { id:'trending', name:'Trending Topics', badge:'EXPLAINER • 52 TEMPLATES', desc:'30-second TL;DR cards, big stat hooks, viral growth curves, who-wins-vs-loses splits & saveable cheat sheets.' }
+  { id:'movies', name:'Movies & Cinema', badge:'65', desc:'Intro, middle, and outro cinema slides.' },
+  { id:'affairs', name:'Current Affairs', badge:'52', desc:'Newsroom covers, fact checks, and data slides.' },
+  { id:'memes', name:'Memes & Culture', badge:'52', desc:'Captions, tier lists, bingo grids, and chats.' },
+  { id:'trending', name:'Trending Topics', badge:'52', desc:'Explainers, comparisons, and growth charts.' }
 ];
 
 const OUTRO_ICONS = [
@@ -576,7 +580,7 @@ const ALL_TEMPLATES = buildAllTemplates();
 const mkSlot = () => ({ img:null, zoom:1, x:0, y:0, redTint:0, cropL:0, cropR:0, cropT:0, cropB:0 });
 
 const state = {
-  view:'home', niche:'movies', section:'intro', safeZone:false,
+  view:'home', homeTab:'sequence', seqScope:'all', niche:'movies', section:'intro', safeZone:false,
   tplMode:'all', search:'', cat:'All', openGroups:{},
   tplId:'mv_i1', outroIcon:'share', selected:null, activeSlot:0,
   d: {
@@ -701,27 +705,27 @@ function drawSlot(ctx, slot, rx, ry, rw, rh, opts={}) {
 
 function drawCard(ctx,x,y,w,h,r=12,o={}) {
   ctx.save();
-  if(o.shadow!==false){ ctx.shadowColor='rgba(0,0,0,0.56)'; ctx.shadowBlur=24; ctx.shadowOffsetY=8; }
+  if(o.shadow!==false){ ctx.shadowColor='rgba(0,0,0,0.62)'; ctx.shadowBlur=28; ctx.shadowOffsetY=10; }
   rr(ctx,x,y,w,h,r);
-  const fg=ctx.createLinearGradient(x,y,x+w*0.35,y+h);
-  fg.addColorStop(0,o.top||'rgba(34,22,25,0.74)'); fg.addColorStop(0.55,'rgba(18,13,15,0.80)'); fg.addColorStop(1,o.bot||'rgba(11,8,10,0.86)');
+  const fg=ctx.createLinearGradient(x,y,x+w*0.5,y+h);
+  fg.addColorStop(0,o.top||'rgba(58,34,38,0.44)'); fg.addColorStop(0.48,'rgba(24,14,17,0.54)'); fg.addColorStop(1,o.bot||'rgba(12,8,10,0.64)');
   ctx.fillStyle=fg; ctx.fill();
   ctx.shadowBlur=0; ctx.shadowOffsetY=0;
-  // Subtle Apple Liquid Glass internal refraction sheen
   ctx.save(); rr(ctx,x+1,y+1,w-2,h-2,Math.max(1,r-1)); ctx.clip();
-  const gl=ctx.createLinearGradient(x,y,x+w*0.4,y+h*0.48);
-  gl.addColorStop(0,'rgba(255,248,232,0.085)'); gl.addColorStop(0.42,'rgba(255,248,232,0.02)'); gl.addColorStop(1,'rgba(255,248,232,0)');
-  ctx.fillStyle=gl; ctx.fillRect(x,y,w,h*0.52);
+  const gl=ctx.createLinearGradient(x,y,x+w*0.62,y+h*0.62);
+  gl.addColorStop(0,'rgba(255,248,236,0.19)'); gl.addColorStop(0.28,'rgba(255,242,216,0.06)'); gl.addColorStop(0.55,'rgba(255,242,216,0)'); gl.addColorStop(1,'rgba(212,175,90,0.08)');
+  ctx.fillStyle=gl; ctx.fillRect(x,y,w,h);
+  const st=ctx.createLinearGradient(x,y,x+w*0.42,y+h*0.32);
+  st.addColorStop(0,'rgba(255,252,244,0.23)'); st.addColorStop(1,'rgba(255,252,244,0)');
+  ctx.fillStyle=st; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+w*0.48,y); ctx.lineTo(x,y+Math.min(h*0.48,140)); ctx.closePath(); ctx.fill();
+  rr(ctx,x+2,y+2,w-4,h-4,Math.max(1,r-2)); ctx.strokeStyle='rgba(255,248,232,0.17)'; ctx.lineWidth=1.2; ctx.stroke();
   ctx.restore();
-  // Specular metallic gold hairline border
   const sg=ctx.createLinearGradient(x,y,x+w,y+h);
-  sg.addColorStop(0,o.stroke||'rgba(252,235,182,0.68)'); sg.addColorStop(0.42,o.strokeMid||'rgba(181,148,78,0.40)'); sg.addColorStop(1,'rgba(243,218,138,0.22)');
-  rr(ctx,x,y,w,h,r); ctx.strokeStyle=o.solidStroke||sg; ctx.lineWidth=o.lw||1.8; ctx.stroke();
-  // Crisp top-edge glass highlight
+  sg.addColorStop(0,o.stroke||'rgba(255,242,202,0.85)'); sg.addColorStop(0.38,o.strokeMid||'rgba(212,175,90,0.48)'); sg.addColorStop(0.75,'rgba(181,148,78,0.26)'); sg.addColorStop(1,'rgba(243,218,138,0.52)');
+  rr(ctx,x,y,w,h,r); ctx.strokeStyle=o.solidStroke||sg; ctx.lineWidth=o.lw||1.9; ctx.stroke();
   const hg=ctx.createLinearGradient(x+r,0,x+w-r,0);
-  hg.addColorStop(0,'rgba(255,250,235,0.30)'); hg.addColorStop(0.5,'rgba(243,218,138,0.14)'); hg.addColorStop(1,'rgba(255,250,235,0.04)');
-  ctx.beginPath(); ctx.moveTo(x+r,y+1.2); ctx.lineTo(x+w-r,y+1.2);
-  ctx.strokeStyle=hg; ctx.lineWidth=1.2; ctx.stroke();
+  hg.addColorStop(0,'rgba(255,252,240,0.55)'); hg.addColorStop(0.5,'rgba(243,218,138,0.24)'); hg.addColorStop(1,'rgba(255,250,235,0.08)');
+  ctx.beginPath(); ctx.moveTo(x+r,y+1.2); ctx.lineTo(x+w-r,y+1.2); ctx.strokeStyle=hg; ctx.lineWidth=1.4; ctx.stroke();
   ctx.restore();
 }
 
@@ -806,12 +810,15 @@ function renderTemplate(ctx, tpl, data, isMini=false, isExport=false) {
   const isCurtain = ly.startsWith('curtain_') || isOutro;
 
   if (!isCurtain) {
-    const g1=ctx.createRadialGradient(1050,60,20,1020,80,620);
-    g1.addColorStop(0,'rgba(148,16,28,0.48)'); g1.addColorStop(0.45,'rgba(82,7,15,0.22)'); g1.addColorStop(1,'rgba(0,0,0,0)');
+    const g1=ctx.createRadialGradient(1030,60,20,990,110,690);
+    g1.addColorStop(0,'rgba(168,22,36,0.58)'); g1.addColorStop(0.42,'rgba(98,10,19,0.28)'); g1.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=g1; ctx.fillRect(0,0,W,H);
-    const g2=ctx.createRadialGradient(40,1300,20,60,1260,560);
-    g2.addColorStop(0,'rgba(138,14,24,0.44)'); g2.addColorStop(0.48,'rgba(72,6,12,0.18)'); g2.addColorStop(1,'rgba(0,0,0,0)');
+    const g2=ctx.createRadialGradient(50,1290,20,80,1230,640);
+    g2.addColorStop(0,'rgba(152,18,30,0.52)'); g2.addColorStop(0.46,'rgba(84,8,16,0.24)'); g2.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=g2; ctx.fillRect(0,0,W,H);
+    const gm=ctx.createRadialGradient(540,680,40,540,680,540);
+    gm.addColorStop(0,'rgba(182,118,62,0.20)'); gm.addColorStop(0.55,'rgba(110,16,26,0.13)'); gm.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=gm; ctx.fillRect(0,0,W,H);
   }
 
   const headTxt = isMini ? tpl.defH : data.headline;
@@ -1229,19 +1236,14 @@ const STORE_KEY = 'hzf_studio_state_v1';
 let _saveTimer = null;
 let _hydrating = false;
 
+const CLEAN_SLOTS = Array.from({length:6}, mkSlot);
+function clearSlots(){ state.d.slots = Array.from({length:6}, mkSlot); state.activeSlot = 0; state.selected = null; }
 function serializeState() {
   return {
-    view: state.view, niche: state.niche, section: state.section, safeZone: !!state.safeZone,
+    view: state.view, homeTab: state.homeTab, seqScope: state.seqScope, niche: state.niche, section: state.section, safeZone: !!state.safeZone,
     tplMode: state.tplMode, search: state.search, cat: state.cat, openGroups: state.openGroups,
-    tplId: state.tplId, outroIcon: state.outroIcon, activeSlot: state.activeSlot,
-    d: {
-      ...state.d,
-      slots: state.d.slots.map(s => ({
-        imgSrc: (s && s.img && s.img.src && s.img.src.startsWith('data:')) ? s.img.src : null,
-        zoom: s.zoom, x: s.x, y: s.y, redTint: s.redTint,
-        cropL: s.cropL, cropR: s.cropR, cropT: s.cropT, cropB: s.cropB
-      }))
-    }
+    tplId: state.tplId, outroIcon: state.outroIcon, activeSlot: 0,
+    d: { ...state.d, slots: CLEAN_SLOTS.map(()=>({imgSrc:null,zoom:1,x:0,y:0,redTint:0,cropL:0,cropR:0,cropT:0,cropB:0})) }
   };
 }
 
@@ -1269,7 +1271,7 @@ function restoreState() {
   if (!saved || typeof saved !== 'object') return false;
   _hydrating = true;
   try {
-    ['view','niche','section','tplMode','search','cat','tplId','outroIcon'].forEach(k => {
+    ['view','homeTab','seqScope','niche','section','tplMode','search','cat','tplId','outroIcon'].forEach(k => {
       if (typeof saved[k] === 'string') state[k] = saved[k];
     });
     if (typeof saved.safeZone === 'boolean') state.safeZone = saved.safeZone;
@@ -1306,6 +1308,7 @@ function historySnap(modal = null) {
 function setView(v, opts = {}) {
   const push = opts.push !== false;
   const keepSel = !!opts.keepSel;
+  if (state.view === 'editor' && v !== 'editor') clearSlots();
   state.view = v;
   ['Home','Pick','Library','Editor'].forEach(k=>document.getElementById('view'+k).classList.toggle('hidden',v!==k.toLowerCase()));
   document.getElementById('btnBack').classList.toggle('hidden',v==='home');
@@ -1361,17 +1364,76 @@ function goBack() {
   else if (state.view === 'pick') setView('home', { replace: true, push: false });
 }
 
+const GROUP_ORDER = [
+  'Intros & Hooks',
+  'Image-Based Carousels',
+  '↳ Single Image',
+  '↳ Double Image (2-Up)',
+  '↳ Multi-Image & Grids (3+)',
+  'Graphs & Analytical',
+  'Comparisons & Splits',
+  'Process & Timelines',
+  'Editorial, Quotes & Lists'
+];
+function getTplGroups(t){
+  const g = [];
+  if (t.sec === 'intro' || t.layout.startsWith('curtain_')) g.push('Intros & Hooks');
+  if (t.slots >= 1) g.push('Image-Based Carousels');
+  if (t.slots === 1) g.push('↳ Single Image');
+  if (t.slots === 2) g.push('↳ Double Image (2-Up)');
+  if (t.slots >= 3) g.push('↳ Multi-Image & Grids (3+)');
+  if (t.layout.startsWith('chart_') || ['kpi_deck','table_matrix','big_number'].includes(t.layout) || t.cat==='Data & Graphs' || t.cat==='Data & Policy' || t.cat==='Data & Growth') g.push('Graphs & Analytical');
+  if (['split_compare','stack_2','two_col','curtain_split_v','curtain_split_h','curtain_split_lbl'].includes(t.layout) || t.cat==='Comparisons') g.push('Comparisons & Splits');
+  if (['timeline_v','checklist'].includes(t.layout) || t.cat==='Timeline') g.push('Process & Timelines');
+  if (['quote_editorial','quote_hero','photo_quote','photo_side_notes','news_masthead','meme_caption','meme_tier','meme_bingo','meme_chat'].includes(t.layout) || t.cat==='Editorial') g.push('Editorial, Quotes & Lists');
+  return g.length ? g : ['Editorial, Quotes & Lists'];
+}
+function renderGroupsHTML(items){
+  const grps = {}; GROUP_ORDER.forEach(k => grps[k] = []);
+  items.forEach(x => getTplGroups(x.t).forEach(tag => { (grps[tag] = grps[tag] || []).push(x); }));
+  const active = GROUP_ORDER.filter(k => grps[k] && grps[k].length);
+  return `<div class="space-y-3">${active.map(g=>{
+    const arr = grps[g], isSub = g.startsWith('↳ ');
+    const open = state.openGroups[g] !== undefined ? state.openGroups[g] : (g==='Intros & Hooks');
+    return `<div class="rounded-2xl overflow-hidden liquid-glass ${isSub?'ml-4':''}">
+      <button data-group="${esc(g)}" class="w-full px-4 py-3 flex items-center justify-between text-left" style="background:rgba(28,19,21,0.45);">
+        <span class="font-oswald font-bold ${isSub?'text-sm':'text-base'} uppercase tracking-wider" style="color:#F3DA8A;">${g} <span class="text-xs font-sans" style="color:#9A9284;">(${arr.length})</span></span>
+        <span style="color:#D4AF5A;">${open?'▾':'▸'}</span>
+      </button>
+      ${open?`<div class="p-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">${arr.map(x=>cardHTML(x.t,x.n)).join('')}</div>`:''}
+    </div>`;
+  }).join('')}</div>`;
+}
 function renderHome() {
-  document.getElementById('nicheGrid').innerHTML = NICHES.map(n=>`
-    <button data-niche="${n.id}" class="text-left rounded-2xl p-5 gold-border transition hover:-translate-y-0.5 active:scale-[0.98]" style="background:linear-gradient(145deg,#1A1113 0%,#0A0A0C 100%);">
-      <div class="flex items-center justify-between mb-3">
-        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest" style="background:#3A050B;border:1px solid #B5944E;color:#F3DA8A;">${n.badge}</span>
-        <div class="flex gap-1"><span class="w-3 h-3 rounded-full" style="background:#7A0D18;"></span><span class="w-3 h-3 rounded-full" style="background:#D4AF5A;"></span></div>
-      </div>
-      <h2 class="font-oswald font-bold text-2xl uppercase mb-1" style="color:#F2EFE9;">${n.name}</h2>
-      <p class="text-xs mb-4" style="color:#9A9284;">${n.desc}</p>
-      <span class="text-xs font-bold uppercase tracking-wider" style="color:#F3DA8A;">Open Studio →</span>
-    </button>`).join('');
+  const tab = state.homeTab || 'sequence';
+  document.querySelectorAll('.htab-btn').forEach(b=>{
+    const act = b.dataset.htab === tab;
+    b.style.background = act ? 'rgba(122,13,24,0.82)' : 'transparent';
+    b.style.color = act ? '#F3DA8A' : '#9A9284';
+    b.style.border = act ? '1px solid rgba(212,175,90,0.45)' : '1px solid transparent';
+  });
+  const srch = document.getElementById('homeSearch');
+  const hb = document.getElementById('homeBody');
+  const ng = document.getElementById('nicheGrid');
+  if (tab === 'niches') {
+    srch.classList.add('hidden'); hb.classList.add('hidden'); ng.classList.remove('hidden');
+    ng.innerHTML = NICHES.map(n=>`
+      <button data-niche="${n.id}" class="text-left rounded-2xl p-5 liquid-glass transition hover:-translate-y-0.5 active:scale-[0.98]">
+        <div class="flex items-center justify-between mb-2">
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest" style="background:rgba(122,13,24,0.72);border:1px solid rgba(212,175,90,0.55);color:#F3DA8A;">${n.badge}</span>
+          <span class="text-xs font-bold uppercase tracking-wider" style="color:#F3DA8A;">→</span>
+        </div>
+        <h2 class="font-oswald font-bold text-2xl uppercase mb-1" style="color:#F2EFE9;">${n.name}</h2>
+        <p class="text-xs" style="color:#9A9284;">${n.desc}</p>
+      </button>`).join('');
+    return;
+  }
+  srch.classList.remove('hidden'); if (srch.value !== state.search) srch.value = state.search;
+  hb.classList.remove('hidden'); ng.classList.add('hidden');
+  const q = state.search.trim().toLowerCase();
+  const items = ALL_TEMPLATES.map((t,i)=>({t,n:i+1})).filter(({t})=>!q||t.name.toLowerCase().includes(q)||t.cat.toLowerCase().includes(q)||t.niche.toLowerCase().includes(q));
+  hb.innerHTML = tab === 'groups' ? renderGroupsHTML(items) : `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">${items.map(x=>cardHTML(x.t,x.n)).join('')}</div>`;
+  requestAnimationFrame(paintMiniPreviews);
 }
 
 function renderPick() {
@@ -1422,7 +1484,7 @@ function renderOneThumb(id) {
     thumbCtx.clearRect(0, 0, 216, 270);
     thumbCtx.save();
     thumbCtx.scale(216 / W, 270 / H);
-    renderTemplate(thumbCtx, tpl, state.d, true, true);
+    renderTemplate(thumbCtx, tpl, { ...state.d, slots: CLEAN_SLOTS }, true, true);
     thumbCtx.restore();
     let url = thumbCanvas.toDataURL('image/webp', 0.72);
     if (!url || !url.startsWith('data:image/webp')) {
@@ -1561,7 +1623,7 @@ function renderLibrary() {
     GROUP_ORDER.forEach(k => grps[k] = []);
     items.forEach(x => tagsOf(x.t).forEach(tag => { if (!grps[tag]) grps[tag] = []; grps[tag].push(x); }));
     const active = GROUP_ORDER.filter(k => grps[k] && grps[k].length);
-    libCount.textContent = `${active.length} shared-characteristic dropdowns • One card can appear in multiple groups`;
+    libCount.textContent = `${active.length} groups`;
     body.innerHTML = `<div class="space-y-3">${active.map(g=>{
       const arr = grps[g], isSub = g.startsWith('↳ ');
       const open = state.openGroups[g] !== undefined ? state.openGroups[g] : (!isSub && g==='Intros & Hooks');
@@ -1574,7 +1636,7 @@ function renderLibrary() {
       </div>`;
     }).join('')}</div>`;
   } else {
-    libCount.textContent = `${items.length} sequential slides (01 → ${String(raw.length).padStart(2,'0')}) • Tap card to edit, eye icon to zoom`;
+    libCount.textContent = `${items.length} templates (01 → ${String(raw.length).padStart(2,'0')})`;
     body.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">${items.map(x=>cardHTML(x.t,x.n)).join('')}</div>`;
   }
   requestAnimationFrame(paintMiniPreviews);
@@ -1615,7 +1677,7 @@ function updateSeqNav(){
     posEl.textContent=`${String(idx+1).padStart(2,'0')} / ${String(OUTRO_ICONS.length).padStart(2,'0')}`;
     nameEl.textContent=`Outro • ${OUTRO_ICONS[idx].label}`;
   } else {
-    const list=ALL_TEMPLATES.filter(t=>t.niche===state.niche && t.sec===state.section);
+    const list=state.seqScope==='all'?ALL_TEMPLATES:ALL_TEMPLATES.filter(t=>t.niche===state.niche && t.sec===state.section);
     const idx=Math.max(0,list.findIndex(t=>t.id===state.tplId));
     posEl.textContent=`${String(idx+1).padStart(2,'0')} / ${String(list.length).padStart(2,'0')}`;
     nameEl.textContent=list[idx]?list[idx].name:'';
@@ -1627,10 +1689,10 @@ function stepSeq(dir){
     const ic=OUTRO_ICONS[i]; state.outroIcon=ic.id; state.d.headline=ic.defH; state.d.subheadline=ic.defS;
     updateSeqNav(); redraw(); saveState(true); return;
   }
-  const list=ALL_TEMPLATES.filter(t=>t.niche===state.niche && t.sec===state.section);
+  const list=state.seqScope==='all'?ALL_TEMPLATES:ALL_TEMPLATES.filter(t=>t.niche===state.niche && t.sec===state.section);
   if(!list.length) return;
   const i=(Math.max(0,list.findIndex(t=>t.id===state.tplId))+dir+list.length)%list.length;
-  openTpl(list[i].id);
+  openTpl(list[i].id, state.seqScope);
 }
 
 function renderContextDock() {
@@ -1719,43 +1781,73 @@ function renderContextDock() {
 const ptrs = new Map(); let dragStart=null, lastDist=null, moved=false;
 const toCanvas=(cx,cy)=>{ const r=previewCanvas.getBoundingClientRect(); return { x:((cx-r.left)/r.width)*W, y:((cy-r.top)/r.height)*H }; };
 
+const stageWrapEl=document.getElementById('stageWrap');
+let swStart=null, swLock=false, swBusy=false;
+function animateSeq(dir){
+  if(swBusy) return; swBusy=true;
+  stageWrapEl.style.transform=`translateX(${dir>0?-34:34}px) scale(0.97)`; stageWrapEl.style.opacity='0.35';
+  setTimeout(()=>{
+    stepSeq(dir);
+    stageWrapEl.classList.add('swiping');
+    stageWrapEl.style.transform=`translateX(${dir>0?28:-28}px) scale(0.985)`;
+    requestAnimationFrame(()=>{
+      stageWrapEl.classList.remove('swiping');
+      stageWrapEl.style.transform=''; stageWrapEl.style.opacity='1';
+      setTimeout(()=>{ swBusy=false; },180);
+    });
+  },130);
+}
 previewCanvas.addEventListener('pointerdown', e=>{
   previewCanvas.setPointerCapture(e.pointerId);
   const pt=toCanvas(e.clientX,e.clientY); ptrs.set(e.pointerId,pt); moved=false;
   if(ptrs.size===1){
+    swStart={x:e.clientX,y:e.clientY,t:Date.now(),dx:0}; swLock=false;
     let hit=null;
     for(let i=HIT_REGIONS.length-1;i>=0;i--){ const r=HIT_REGIONS[i]; if(pt.x>=r.x && pt.x<=r.x+r.w && pt.y>=r.y && pt.y<=r.y+r.h){ hit=r; break; } }
     if(hit){
       state.selected={type:hit.type,idx:hit.idx};
-      if(hit.type==='slot'){ state.activeSlot=hit.idx; const s=state.d.slots[state.activeSlot]; dragStart={px:pt.x,py:pt.y,sx:s.x,sy:s.y}; }
+      if(hit.type==='slot'){ state.activeSlot=hit.idx; const s=state.d.slots[state.activeSlot]; dragStart=s&&s.img?{px:pt.x,py:pt.y,sx:s.x,sy:s.y}:null; }
       else dragStart=null;
       renderContextDock(); redraw();
     } else { state.selected=null; dragStart=null; renderContextDock(); redraw(); }
-  } else if(ptrs.size===2){ const [a,b]=Array.from(ptrs.values()); lastDist=Math.hypot(a.x-b.x,a.y-b.y); }
+  } else if(ptrs.size===2){ swStart=null; const [a,b]=Array.from(ptrs.values()); lastDist=Math.hypot(a.x-b.x,a.y-b.y); }
 });
 previewCanvas.addEventListener('pointermove', e=>{
   if(!ptrs.has(e.pointerId)) return;
   const pt=toCanvas(e.clientX,e.clientY); ptrs.set(e.pointerId,pt);
-  if(!state.selected || state.selected.type!=='slot') return;
-  const s=state.d.slots[state.activeSlot]; if(!s||!s.img) return;
-  if(ptrs.size===2){
+  const s=state.selected&&state.selected.type==='slot'?state.d.slots[state.activeSlot]:null;
+  if(ptrs.size===2 && s && s.img){
     const [a,b]=Array.from(ptrs.values()); const dist=Math.hypot(a.x-b.x,a.y-b.y);
     if(lastDist && dist>8){ s.zoom=Math.max(0.5,Math.min(3.5,s.zoom*(dist/lastDist))); const el=document.getElementById('slZ'); if(el){el.value=s.zoom;document.getElementById('vZ').textContent=`${Math.round(s.zoom*100)}%`;} redraw(); }
-    lastDist=dist; moved=true;
-  } else if(ptrs.size===1 && dragStart){
+    lastDist=dist; moved=true; return;
+  }
+  if(ptrs.size===1 && dragStart && s && s.img){
     const dx=pt.x-dragStart.px, dy=pt.y-dragStart.py; if(Math.hypot(dx,dy)>4) moved=true;
     s.x=Math.max(-450,Math.min(450,dragStart.sx+dx)); s.y=Math.max(-450,Math.min(450,dragStart.sy+dy));
     const sx=document.getElementById('slX'); if(sx){sx.value=s.x;document.getElementById('vX').textContent=Math.round(s.x);}
     const sy=document.getElementById('slY'); if(sy){sy.value=s.y;document.getElementById('vY').textContent=Math.round(s.y);}
-    redraw();
+    redraw(); return;
+  }
+  if(ptrs.size===1 && swStart && !dragStart){
+    const dx=e.clientX-swStart.x, dy=e.clientY-swStart.y;
+    if(!swLock && Math.abs(dx)>12 && Math.abs(dx)>Math.abs(dy)*1.25){ swLock=true; stageWrapEl.classList.add('swiping'); }
+    if(swLock){ swStart.dx=dx; moved=true; stageWrapEl.style.transform=`translateX(${dx*0.28}px) scale(0.985)`; stageWrapEl.style.opacity=String(Math.max(0.68,1-Math.abs(dx)/460)); }
   }
 });
 previewCanvas.addEventListener('pointerup', e=>{
   ptrs.delete(e.pointerId); if(ptrs.size<2) lastDist=null;
+  if(swLock && swStart){
+    const dx=swStart.dx, vel=Math.abs(dx)/Math.max(1,Date.now()-swStart.t);
+    stageWrapEl.classList.remove('swiping');
+    if(Math.abs(dx)>70 || (vel>0.45 && Math.abs(dx)>32)){ animateSeq(dx<0?1:-1); }
+    else { stageWrapEl.style.transform=''; stageWrapEl.style.opacity='1'; }
+    swStart=null; swLock=false; dragStart=null; return;
+  }
+  swStart=null; swLock=false;
   if(!moved && state.selected && state.selected.type==='slot' && !state.d.slots[state.activeSlot].img) document.getElementById('hiddenFile').click();
   if(ptrs.size===0){ dragStart=null; if(moved) saveState(); }
 });
-previewCanvas.addEventListener('pointercancel', e=>{ ptrs.delete(e.pointerId); dragStart=null; lastDist=null; });
+previewCanvas.addEventListener('pointercancel', e=>{ ptrs.delete(e.pointerId); dragStart=null; lastDist=null; swStart=null; swLock=false; stageWrapEl.classList.remove('swiping'); stageWrapEl.style.transform=''; stageWrapEl.style.opacity='1'; });
 
 document.getElementById('hiddenFile').addEventListener('change', e=>{
   const f=e.target.files&&e.target.files[0]; if(!f) return;
@@ -1813,8 +1905,11 @@ function openPreview(id){
 document.getElementById('btnClosePv').onclick=()=>dismissModal('previewModal');
 document.getElementById('btnUsePvTpl').onclick=()=>{ closeModals(); openTpl(pvId); };
 
-function openTpl(id){
+function openTpl(id, scope){
+  if(scope) state.seqScope=scope;
+  if(state.tplId!==id) clearSlots();
   state.tplId=id; const t=getTpl(id);
+  if(t.niche) state.niche=t.niche;
   if(t.sec) state.section=t.sec;
   state.d.headline=t.defH; state.d.subheadline=t.defS;
   if(t.badge) state.d.badge=t.badge; if(t.lbl1) state.d.lbl1=t.lbl1; if(t.lbl2) state.d.lbl2=t.lbl2;
@@ -1843,8 +1938,15 @@ document.getElementById('btnBack').onclick=goBack;
 document.getElementById('ctxClear').onclick=()=>{ state.selected=null; renderContextDock(); redraw(); };
 document.getElementById('btnExportTop').onclick=exportHD;
 document.getElementById('btnExportMain').onclick=exportHD;
-document.getElementById('btnSeqPrev').onclick=()=>stepSeq(-1);
-document.getElementById('btnSeqNext').onclick=()=>stepSeq(1);
+document.getElementById('btnSeqPrev').onclick=()=>animateSeq(-1);
+document.getElementById('btnSeqNext').onclick=()=>animateSeq(1);
+document.getElementById('homeTabs').addEventListener('click',e=>{ const b=e.target.closest('.htab-btn'); if(!b)return; state.homeTab=b.dataset.htab; renderHome(); saveState(true); });
+document.getElementById('homeSearch').addEventListener('input',e=>{ state.search=e.target.value; renderHome(); saveState(); });
+document.getElementById('homeBody').addEventListener('click',e=>{
+  const g=e.target.closest('[data-group]'); if(g){ const k=g.dataset.group; state.openGroups[k]=!(state.openGroups[k]!==undefined?state.openGroups[k]:(k==='Intros & Hooks')); renderHome(); saveState(true); return; }
+  const pv=e.target.closest('[data-preview]'); if(pv){ e.stopPropagation(); openPreview(pv.dataset.preview); return; }
+  const tp=e.target.closest('[data-open-tpl]'); if(tp) openTpl(tp.dataset.openTpl,'all');
+});
 document.getElementById('btnSafeZone').onclick=()=>{ state.safeZone=!state.safeZone; document.getElementById('safeOverlay').classList.toggle('hidden',!state.safeZone); saveState(true); };
 document.getElementById('nicheGrid').addEventListener('click',e=>{ const b=e.target.closest('[data-niche]'); if(!b)return; state.niche=b.dataset.niche; state.cat='All'; state.search=''; setView('pick'); });
 document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{ state.section=b.dataset.pick; state.cat='All'; state.search=''; setView('library'); });
@@ -1855,13 +1957,15 @@ document.getElementById('libBody').addEventListener('click',e=>{
   const g=e.target.closest('[data-group]'); if(g){ const k=g.dataset.group; state.openGroups[k]=!(state.openGroups[k]!==undefined?state.openGroups[k]:(k==='Intros & Hooks')); renderLibrary(); saveState(true); return; }
   const pv=e.target.closest('[data-preview]'); if(pv){ e.stopPropagation(); openPreview(pv.dataset.preview); return; }
   const ot=e.target.closest('[data-open-outro]'); if(ot){ state.outroIcon=ot.dataset.openOutro; const ic=OUTRO_ICONS.find(x=>x.id===state.outroIcon); if(ic){state.d.headline=ic.defH;state.d.subheadline=ic.defS;} setView('editor'); return; }
-  const tp=e.target.closest('[data-open-tpl]'); if(tp) openTpl(tp.dataset.openTpl);
+  const tp=e.target.closest('[data-open-tpl]'); if(tp) openTpl(tp.dataset.openTpl,'niche');
 });
 
 ['previewModal','aiModal'].forEach(id=>{
   document.getElementById(id).addEventListener('click',e=>{ if(e.target.id===id) dismissModal(id); });
 });
 document.addEventListener('keydown',e=>{
+  const tag=(e.target&&e.target.tagName)||'';
+  if(state.view==='editor' && !['INPUT','TEXTAREA'].includes(tag) && (e.key==='ArrowLeft'||e.key==='ArrowRight')){ animateSeq(e.key==='ArrowRight'?1:-1); return; }
   if(e.key!=='Escape') return;
   const pvOpen=!document.getElementById('previewModal').classList.contains('hidden');
   const aiOpen=!document.getElementById('aiModal').classList.contains('hidden');
@@ -1886,7 +1990,7 @@ window.addEventListener('popstate',e=>{
   }
 });
 
-window.addEventListener('pagehide',()=>saveState(true));
+window.addEventListener('pagehide',()=>{ clearSlots(); saveState(true); });
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') saveState(true); });
 
 restoreState();
