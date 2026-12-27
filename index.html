@@ -1758,18 +1758,43 @@ function renderContextDock() {
     bodyEl.innerHTML=`<div class="grid grid-cols-5 gap-1.5">${OUTRO_ICONS.map(ic=>`<button data-pick-icon="${ic.id}" class="p-2 rounded-xl flex flex-col items-center gap-1" style="background:${state.outroIcon===ic.id?'#3A050B':'#171314'};border:1.5px solid ${state.outroIcon===ic.id?'#D4AF5A':'rgba(181,148,78,0.22)'};"><img src="${ASSET_SRC[ic.id]}" class="w-8 h-8 object-contain"><span class="text-[9px] font-bold uppercase">${ic.label}</span></button>`).join('')}</div>`;
     bodyEl.querySelectorAll('[data-pick-icon]').forEach(b=>b.onclick=()=>{ state.outroIcon=b.dataset.pickIcon; const ic=OUTRO_ICONS.find(x=>x.id===state.outroIcon); if(ic){d.headline=ic.defH;d.subheadline=ic.defS;} renderContextDock(); redraw(); saveState(true); });
   } else if (sel.type === 'data') {
-    const tpl = getTpl();
-    titleEl.textContent='Cards & Data';
-    if(['timeline_v','checklist','two_col','meme_tier'].includes(tpl.layout)){
-      bodyEl.innerHTML=`<div class="flex justify-end gap-1.5"><button id="dRem" class="w-8 h-7 rounded font-bold" style="background:#1E1617;color:#FF7B87;border:1px solid #A61C28;">−</button><button id="dAdd" class="w-8 h-7 rounded font-bold" style="background:#3A050B;color:#F3DA8A;border:1px solid #D4AF5A;">+</button></div><div class="space-y-1.5 max-h-44 overflow-y-auto slim-scroll">${d.listItems.map((it,i)=>`<div class="p-2 rounded-lg space-y-1" style="background:#181314;border:1px solid rgba(181,148,78,0.2);"><input data-lt="${i}" value="${esc(it.title)}" class="w-full bg-transparent text-xs font-bold uppercase outline-none"><input data-ld="${i}" value="${esc(it.desc)}" class="w-full bg-transparent text-[11px] outline-none" style="color:#9A9284;"></div>`).join('')}</div>`;
-      document.getElementById('dAdd').onclick=()=>{ if(d.listItems.length<5){d.listItems.push({title:'NEW POINT',desc:'Short description'}); renderContextDock(); redraw(); saveState(true);} };
-      document.getElementById('dRem').onclick=()=>{ if(d.listItems.length>1){d.listItems.pop(); renderContextDock(); redraw(); saveState(true);} };
+    const tpl = getTpl(), ly = tpl.layout;
+    const upd=()=>{ renderContextDock(); redraw(); saveState(true); };
+    if(['timeline_v','checklist','two_col','meme_tier'].includes(ly)){
+      const maxL = ly==='two_col'?3:5;
+      titleEl.textContent=`Items (${d.listItems.length}/${maxL})`;
+      bodyEl.innerHTML=`<div class="flex justify-end gap-1.5"><button id="dRem" type="button" class="w-8 h-7 rounded font-bold" style="background:#1E1617;color:#FF7B87;border:1px solid #A61C28;">−</button><button id="dAdd" type="button" class="w-8 h-7 rounded font-bold" style="background:#3A050B;color:#F3DA8A;border:1px solid #D4AF5A;">+</button></div><div class="space-y-1.5 max-h-44 overflow-y-auto slim-scroll">${d.listItems.map((it,i)=>`<div class="p-2 rounded-lg space-y-1" style="background:#181314;border:1px solid rgba(181,148,78,0.2);"><input data-lt="${i}" value="${esc(it.title)}" class="w-full bg-transparent text-xs font-bold uppercase outline-none"><input data-ld="${i}" value="${esc(it.desc)}" class="w-full bg-transparent text-[11px] outline-none" style="color:#9A9284;"></div>`).join('')}</div>`;
+      document.getElementById('dAdd').onclick=()=>{ if(d.listItems.length<maxL){d.listItems.push({title:'NEW POINT',desc:'Short description'}); upd();} else showToast(`Max ${maxL} items`); };
+      document.getElementById('dRem').onclick=()=>{ if(d.listItems.length>1){d.listItems.pop(); upd();} else showToast('Min 1 item'); };
       bodyEl.querySelectorAll('[data-lt]').forEach(e=>e.oninput=()=>{d.listItems[+e.dataset.lt].title=e.value; redraw(); saveState();});
       bodyEl.querySelectorAll('[data-ld]').forEach(e=>e.oninput=()=>{d.listItems[+e.dataset.ld].desc=e.value; redraw(); saveState();});
+    } else if(ly==='table_matrix'){
+      titleEl.textContent=`Rows (${d.tableRows.length}/6)`;
+      bodyEl.innerHTML=`<div class="flex gap-2"><button id="dAddBar" type="button" class="flex-1 py-2 rounded-lg text-xs font-bold uppercase" style="background:#3A050B;border:1px solid #D4AF5A;color:#F3DA8A;">+ Row</button><button id="dRemBar" type="button" class="px-4 py-2 rounded-lg text-xs font-bold uppercase" style="background:#1E1617;border:1px solid #A61C28;color:#FF7B87;">−</button><button id="btnOpenAi" type="button" class="px-3 py-2 rounded-lg text-xs font-bold uppercase" style="background:#171314;border:1px solid #B5944E;color:#F3DA8A;">JSON</button></div>`;
+      document.getElementById('dAddBar').onclick=()=>{ if(d.tableRows.length<6){ d.tableRows.push(d.tableCols.map((_,ci)=>ci===0?'NEW':'—')); upd(); } else showToast('Max 6 rows'); };
+      document.getElementById('dRemBar').onclick=()=>{ if(d.tableRows.length>1){ d.tableRows.pop(); upd(); } else showToast('Min 1 row'); };
+      document.getElementById('btnOpenAi').onclick=openAiModal;
+    } else if(ly==='kpi_deck'){
+      titleEl.textContent=`KPIs (${d.kpis.length}/3)`;
+      bodyEl.innerHTML=`<div class="flex gap-2"><button id="dAddBar" type="button" class="flex-1 py-2 rounded-lg text-xs font-bold uppercase" style="background:#3A050B;border:1px solid #D4AF5A;color:#F3DA8A;">+ KPI</button><button id="dRemBar" type="button" class="px-4 py-2 rounded-lg text-xs font-bold uppercase" style="background:#1E1617;border:1px solid #A61C28;color:#FF7B87;">−</button><button id="btnOpenAi" type="button" class="px-3 py-2 rounded-lg text-xs font-bold uppercase" style="background:#171314;border:1px solid #B5944E;color:#F3DA8A;">JSON</button></div>`;
+      document.getElementById('dAddBar').onclick=()=>{ if(d.kpis.length<3){ d.kpis.push({label:'METRIC',value:'100',delta:'+10%'}); upd(); } else showToast('Max 3 KPIs'); };
+      document.getElementById('dRemBar').onclick=()=>{ if(d.kpis.length>1){ d.kpis.pop(); upd(); } else showToast('Min 1 KPI'); };
+      document.getElementById('btnOpenAi').onclick=openAiModal;
+    } else if(ly==='chart_trend'){
+      titleEl.textContent=`Points (${d.trendLabels.length}/8)`;
+      bodyEl.innerHTML=`<div class="flex gap-2"><button id="dAddBar" type="button" class="flex-1 py-2 rounded-lg text-xs font-bold uppercase" style="background:#3A050B;border:1px solid #D4AF5A;color:#F3DA8A;">+ Point</button><button id="dRemBar" type="button" class="px-4 py-2 rounded-lg text-xs font-bold uppercase" style="background:#1E1617;border:1px solid #A61C28;color:#FF7B87;">−</button><button id="btnOpenAi" type="button" class="px-3 py-2 rounded-lg text-xs font-bold uppercase" style="background:#171314;border:1px solid #B5944E;color:#F3DA8A;">JSON</button></div>`;
+      document.getElementById('dAddBar').onclick=()=>{ if(d.trendLabels.length<8){ const n=d.trendLabels.length+1; d.trendLabels.push(`P${n}`); d.trendSeries1.push(Math.max(10,(d.trendSeries1[d.trendSeries1.length-1]||50)+8)); d.trendSeries2.push(Math.max(10,(d.trendSeries2[d.trendSeries2.length-1]||35)+6)); upd(); } else showToast('Max 8 points'); };
+      document.getElementById('dRemBar').onclick=()=>{ if(d.trendLabels.length>2){ d.trendLabels.pop(); d.trendSeries1.pop(); d.trendSeries2.pop(); upd(); } else showToast('Min 2 points'); };
+      document.getElementById('btnOpenAi').onclick=openAiModal;
+    } else if(['chart_bars','chart_vbars','chart_donut'].includes(ly)){
+      titleEl.textContent=`Bars (${d.bars.length}/7)`;
+      bodyEl.innerHTML=`<div class="flex gap-2"><button id="dAddBar" type="button" class="flex-1 py-2 rounded-lg text-xs font-bold uppercase" style="background:#3A050B;border:1px solid #D4AF5A;color:#F3DA8A;">+ Bar</button><button id="dRemBar" type="button" class="px-4 py-2 rounded-lg text-xs font-bold uppercase" style="background:#1E1617;border:1px solid #A61C28;color:#FF7B87;">−</button><button id="btnOpenAi" type="button" class="px-3 py-2 rounded-lg text-xs font-bold uppercase" style="background:#171314;border:1px solid #B5944E;color:#F3DA8A;">JSON</button></div>`;
+      document.getElementById('dAddBar').onclick=()=>{ if(d.bars.length<7){ d.bars.push({label:`ITEM ${d.bars.length+1}`,value:50}); upd(); } else showToast('Max 7 bars'); };
+      document.getElementById('dRemBar').onclick=()=>{ if(d.bars.length>1){ d.bars.pop(); upd(); } else showToast('Min 1 bar'); };
+      document.getElementById('btnOpenAi').onclick=openAiModal;
     } else {
-      bodyEl.innerHTML=`<div class="flex gap-2"><button id="dAddBar" class="flex-1 py-2 rounded-lg text-xs font-bold uppercase" style="background:#3A050B;border:1px solid #D4AF5A;color:#F3DA8A;">+ Row / Bar</button><button id="dRemBar" class="px-4 py-2 rounded-lg text-xs font-bold uppercase" style="background:#1E1617;border:1px solid #A61C28;color:#FF7B87;">−</button><button id="btnOpenAi" class="px-3 py-2 rounded-lg text-xs font-bold uppercase" style="background:#171314;border:1px solid #B5944E;color:#F3DA8A;">AI JSON</button></div>`;
-      document.getElementById('dAddBar').onclick=()=>{ if(d.bars.length<7){d.bars.push({label:'NEW',value:50}); redraw(); saveState(true);} };
-      document.getElementById('dRemBar').onclick=()=>{ if(d.bars.length>1){d.bars.pop(); redraw(); saveState(true);} };
+      titleEl.textContent='Data';
+      bodyEl.innerHTML=`<div class="flex gap-2"><button id="btnOpenAi" type="button" class="flex-1 py-2 rounded-lg text-xs font-bold uppercase" style="background:#171314;border:1px solid #B5944E;color:#F3DA8A;">Edit via JSON</button></div>`;
       document.getElementById('btnOpenAi').onclick=openAiModal;
     }
   }
