@@ -68,6 +68,21 @@
     transition:transform 0.18s cubic-bezier(0.22,1,0.36,1), opacity 0.18s ease;
   }
   #stageWrap.swiping { transition:none; }
+  #numRail {
+    position:fixed; right:6px; top:50%; transform:translateY(-50%); z-index:55;
+    width:24px; max-height:72vh; padding:8px 0; border-radius:999px;
+    display:flex; flex-direction:column; align-items:center; justify-content:space-between;
+    touch-action:none; user-select:none; -webkit-user-select:none; cursor:ns-resize;
+  }
+  #numRail span { font-size:8px; font-weight:700; line-height:1; color:rgba(243,218,138,0.68); pointer-events:none; }
+  #numBubble {
+    position:fixed; right:38px; top:50%; transform:translateY(-50%) scale(0.9); opacity:0;
+    pointer-events:none; z-index:56; width:46px; height:46px; border-radius:14px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Oswald',sans-serif; font-weight:700; font-size:18px; color:#F3DA8A;
+    transition:opacity 0.14s ease, transform 0.14s ease;
+  }
+  #numBubble.show { opacity:1; transform:translateY(-50%) scale(1); }
   #previewCanvas { width:100%; height:100%; display:block; touch-action:none; cursor:pointer; }
   .safe-grid-overlay {
     position:absolute; inset:0; pointer-events:none;
@@ -281,6 +296,8 @@
   </div>
 </div>
 
+<div id="numRail" class="hidden liquid-glass"></div>
+<div id="numBubble" class="liquid-glass">01</div>
 <div id="toast" class="toast"></div>
 
 <script>
@@ -569,7 +586,8 @@ function buildAllTemplates() {
   ];
   trMid.forEach(([cat,name,ly,sl,h,s],i)=>list.push(mkTpl(`tr_m${i}`,'trending','middle',cat,name,s,ly,sl,h,s,{badge:cat.toUpperCase()})));
 
-  return list;
+  const seen=new Set();
+  return list.filter(t=>{ const k=`${t.niche}|${t.layout}`; if(seen.has(k)) return false; seen.add(k); return true; });
 }
 
 const ALL_TEMPLATES = buildAllTemplates();
@@ -970,7 +988,12 @@ function renderTemplate(ctx, tpl, data, isMini=false, isExport=false) {
     tiers.forEach(([lbl,bgc],i)=>{
       const ty = endH+38+i*148;
       drawCard(ctx,SAFE_L,ty,SAFE_W,126,10,{shadow:!isMini});
-      rr(ctx,SAFE_L,ty,116,126,10); ctx.fillStyle=bgc; ctx.fill();
+      const tg=ctx.createLinearGradient(SAFE_L,ty,SAFE_L+116,ty+126);
+      tg.addColorStop(0,i===0?'#F8E6AC':(i===1?'#EAD29A':(i===2?'#C82333':(i===3?'#7A0D18':'#3A3230'))));
+      tg.addColorStop(1,i===0?'#B5892E':(i===1?'#A68A52':(i===2?'#6E0C16':(i===3?'#340409':'#1E1918'))));
+      ctx.save(); if(!isMini && i<3){ ctx.shadowColor=i<2?'rgba(212,175,90,0.42)':'rgba(196,32,48,0.42)'; ctx.shadowBlur=16; }
+      rr(ctx,SAFE_L,ty,116,126,10); ctx.fillStyle=tg; ctx.fill(); ctx.restore();
+      ctx.save(); rr(ctx,SAFE_L+2,ty+2,112,56,8); ctx.fillStyle='rgba(255,250,240,0.14)'; ctx.fill(); ctx.restore();
       ctx.font='700 56px Oswald,sans-serif'; ctx.fillStyle=i<2?COL.void:COL.white; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(lbl,SAFE_L+58,ty+64);
       const it = data.listItems[i];
       ctx.font='600 28px Inter,sans-serif'; ctx.fillStyle=COL.body; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(it?it.title:`RANK ${lbl} ITEM`, SAFE_L+148, ty+64, SAFE_W-176);
@@ -1070,16 +1093,20 @@ function renderTemplate(ctx, tpl, data, isMini=false, isExport=false) {
     const endH=drawHead(SAFE_L,205,hSz,SAFE_W,ly==='quote_hero'); drawSub(SAFE_L,endH+22,sSz,SAFE_W,ly==='quote_hero');
     drawCard(ctx,SAFE_L,610,SAFE_W,320,14,{shadow:!isMini});
     const isQHero = ly==='quote_hero';
-    if(isQHero){ ctx.fillStyle=COL.ruby; ctx.fillRect(540-44,610,88,6); } else { ctx.fillStyle=COL.ruby; ctx.fillRect(SAFE_L,610,7,320); }
+    if(isQHero){ ctx.fillStyle=COL.ruby; ctx.fillRect(540-44,610,88,6); ctx.save(); ctx.font='700 210px Georgia,serif'; ctx.fillStyle='rgba(212,175,90,0.14)'; ctx.textAlign='center'; ctx.textBaseline='top'; ctx.fillText('“',540,590); ctx.restore(); } else { ctx.fillStyle=COL.ruby; ctx.fillRect(SAFE_L,610,7,320); }
     const qa=resAl(data.quoteAlign,isQHero?'center':'left');
     ctx.save(); ctx.font='italic 500 36px Inter,sans-serif'; ctx.fillStyle=COL.white; ctx.textAlign=qa; ctx.textBaseline='top';
     const qls=wrap(ctx,`“${quoteTxt}”`,SAFE_W-108).slice(0,4); const qy=610+(320-qls.length*50)/2;
     qls.forEach((ln,i)=>ctx.fillText(ln,alX(qa,SAFE_L+52,SAFE_W-104),qy+i*50)); ctx.restore();
     if(rec) addHit('quote',SAFE_L,610,SAFE_W,320);
   } else if (ly === 'big_number') {
-    ctx.save(); ctx.font='700 220px Oswald,sans-serif'; ctx.fillStyle=COL.gold; ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillText((metaTxt||'#01').toUpperCase(),SAFE_L,185); ctx.restore();
-    if(rec) addHit('meta',SAFE_L,185,420,230);
-    const endH=drawHead(SAFE_L,470,hSz,SAFE_W); drawSub(SAFE_L,endH+28,sSz,SAFE_W);
+    drawCard(ctx,SAFE_L,180,SAFE_W,820,20,{shadow:!isMini,top:'rgba(68,26,32,0.48)',bot:'rgba(12,8,10,0.72)'});
+    ctx.save();
+    if(!isMini){ ctx.shadowColor='rgba(243,218,138,0.42)'; ctx.shadowBlur=32; }
+    const ng=ctx.createLinearGradient(SAFE_L,195,SAFE_L,440); ng.addColorStop(0,'#FFF0C2'); ng.addColorStop(0.5,'#D4AF5A'); ng.addColorStop(1,'#8C661F');
+    ctx.font='700 220px Oswald,sans-serif'; ctx.fillStyle=ng; ctx.textAlign='left'; ctx.textBaseline='top'; ctx.fillText((metaTxt||'#01').toUpperCase(),SAFE_L+48,225); ctx.restore();
+    if(rec) addHit('meta',SAFE_L+48,225,420,230);
+    const endH=drawHead(SAFE_L+48,505,Math.min(72,hSz),SAFE_W-96); drawSub(SAFE_L+48,endH+24,sSz,SAFE_W-96);
   } else if (ly === 'two_col') {
     const endH=drawHead(SAFE_L,180,hSz,SAFE_W); drawSub(SAFE_L,endH+14,28,SAFE_W);
     const cw=458, cy=388, ch=680;
@@ -1130,33 +1157,42 @@ function renderTemplate(ctx, tpl, data, isMini=false, isExport=false) {
     const bars=data.bars.slice(0,7), sum=bars.reduce((s,b)=>s+Math.max(0,Number(b.value)||0),0)||1, maxV=Math.max(...bars.map(b=>Math.max(0,Number(b.value)||0)),1);
     if(ly==='chart_bars'){
       bars.forEach((b,i)=>{
-        const by=430+i*84, bw=Math.max(12,(b.value/maxV)*460);
+        const by=430+i*84, bw=Math.max(16,(b.value/maxV)*460);
+        // Frosted liquid-glass track capsule
+        rr(ctx,315,by,460,38,10); ctx.fillStyle='rgba(255,255,255,0.05)'; ctx.fill(); ctx.strokeStyle='rgba(243,218,138,0.14)'; ctx.lineWidth=1; ctx.stroke();
         const bg=ctx.createLinearGradient(315,0,315+bw,0);
-        if(i%2){ bg.addColorStop(0,'#6B0D17'); bg.addColorStop(1,'#C82333'); } else { bg.addColorStop(0,'#9E7930'); bg.addColorStop(1,'#F3DA8A'); }
-        ctx.font='600 20px Inter,sans-serif'; ctx.fillStyle=COL.white; ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.fillText(b.label.toUpperCase(),295,by+18,200);
-        ctx.save(); if(!isMini){ ctx.shadowColor=i%2?'rgba(166,28,40,0.4)':'rgba(212,175,90,0.35)'; ctx.shadowBlur=12; }
-        rr(ctx,315,by,bw,36,6); ctx.fillStyle=bg; ctx.fill(); ctx.restore();
-        ctx.fillStyle=COL.goldHi; ctx.textAlign='left'; ctx.fillText(`${b.value} (${Math.round(b.value/sum*100)}%)`,330+bw,by+18,Math.max(60,SAFE_R-(348+bw)));
+        if(i%2){ bg.addColorStop(0,'rgba(122,13,24,0.88)'); bg.addColorStop(1,'#E12D3F'); } else { bg.addColorStop(0,'rgba(158,118,40,0.88)'); bg.addColorStop(1,'#FFE7A0'); }
+        ctx.font='600 20px Inter,sans-serif'; ctx.fillStyle=COL.white; ctx.textAlign='right'; ctx.textBaseline='middle'; ctx.fillText(b.label.toUpperCase(),295,by+19,200);
+        ctx.save(); if(!isMini){ ctx.shadowColor=i%2?'rgba(225,45,63,0.52)':'rgba(243,218,138,0.48)'; ctx.shadowBlur=18; }
+        rr(ctx,315,by,bw,38,10); ctx.fillStyle=bg; ctx.fill(); ctx.restore();
+        // Top glass specular strip inside each bar
+        ctx.save(); rr(ctx,317,by+2,Math.max(4,bw-4),15,6); ctx.fillStyle='rgba(255,250,240,0.20)'; ctx.fill(); ctx.restore();
+        ctx.fillStyle=COL.goldHi; ctx.textAlign='left'; ctx.fillText(`${b.value} (${Math.round(b.value/sum*100)}%)`,330+bw,by+19,Math.max(60,SAFE_R-(348+bw)));
       });
     } else if(ly==='chart_vbars'){
       const cw=780/Math.max(1,bars.length);
-      ctx.save(); ctx.setLineDash([6,6]); ctx.strokeStyle='rgba(255,255,255,0.09)';
+      ctx.save(); ctx.setLineDash([6,6]); ctx.strokeStyle='rgba(243,218,138,0.12)';
       for(let g=0;g<=4;g++){ const gy=440+g*112.5; ctx.beginPath(); ctx.moveTo(130,gy); ctx.lineTo(950,gy); ctx.stroke(); } ctx.restore();
       bars.forEach((b,i)=>{
-        const bh=Math.max(12,(b.value/maxV)*450), bx=150+i*cw+18, by=890-bh;
+        const bh=Math.max(16,(b.value/maxV)*450), bx=150+i*cw+18, by=890-bh, wBar=cw-36;
+        // Frosted glass column track
+        rr(ctx,bx,440,wBar,450,10); ctx.fillStyle='rgba(255,255,255,0.035)'; ctx.fill(); ctx.strokeStyle='rgba(243,218,138,0.10)'; ctx.lineWidth=1; ctx.stroke();
         const bg=ctx.createLinearGradient(0,by,0,890);
-        if(i%2){ bg.addColorStop(0,'#C82333'); bg.addColorStop(1,'#4E0810'); } else { bg.addColorStop(0,'#F3DA8A'); bg.addColorStop(1,'#8C6A24'); }
-        ctx.save(); if(!isMini){ ctx.shadowColor=i%2?'rgba(166,28,40,0.38)':'rgba(212,175,90,0.32)'; ctx.shadowBlur=12; }
-        rr(ctx,bx,by,cw-36,bh,6); ctx.fillStyle=bg; ctx.fill(); ctx.restore();
-        ctx.font='700 22px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.fillText(String(b.value),bx+(cw-36)/2,by-10);
-        ctx.font='600 16px Inter,sans-serif'; ctx.fillStyle=COL.body; ctx.textBaseline='top'; ctx.fillText(b.label.slice(0,9),bx+(cw-36)/2,908,cw-10);
+        if(i%2){ bg.addColorStop(0,'#E12D3F'); bg.addColorStop(1,'rgba(78,8,16,0.72)'); } else { bg.addColorStop(0,'#FFE7A0'); bg.addColorStop(1,'rgba(140,102,32,0.72)'); }
+        ctx.save(); if(!isMini){ ctx.shadowColor=i%2?'rgba(225,45,63,0.5)':'rgba(243,218,138,0.45)'; ctx.shadowBlur=18; }
+        rr(ctx,bx,by,wBar,bh,10); ctx.fillStyle=bg; ctx.fill(); ctx.restore();
+        ctx.save(); rr(ctx,bx+3,by+3,Math.max(4,wBar*0.36),Math.max(8,bh-6),6); ctx.fillStyle='rgba(255,250,240,0.16)'; ctx.fill(); ctx.restore();
+        ctx.font='700 22px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.fillText(String(b.value),bx+wBar/2,by-10);
+        ctx.font='600 16px Inter,sans-serif'; ctx.fillStyle=COL.body; ctx.textBaseline='top'; ctx.fillText(b.label.slice(0,9),bx+wBar/2,908,cw-10);
       });
     } else if(ly==='chart_donut'){
       const pal=[COL.gold,COL.ruby,COL.goldHi,COL.crimson,COL.rule,COL.muted]; let a=-Math.PI/2;
       ctx.save(); if(!isMini){ ctx.shadowColor='rgba(0,0,0,0.6)'; ctx.shadowBlur=22; }
       bars.forEach((b,i)=>{ const sl=(b.value/sum)*Math.PI*2; ctx.beginPath(); ctx.moveTo(350,710); ctx.arc(350,710,205,a,a+sl); ctx.closePath(); ctx.fillStyle=pal[i%pal.length]; ctx.fill(); a+=sl; });
       ctx.restore();
-      ctx.beginPath(); ctx.arc(350,710,116,0,Math.PI*2); ctx.fillStyle='#100C0D'; ctx.fill(); ctx.strokeStyle='rgba(212,175,90,0.38)'; ctx.lineWidth=2; ctx.stroke();
+      ctx.save(); if(!isMini){ ctx.shadowColor='rgba(243,218,138,0.28)'; ctx.shadowBlur=20; }
+      ctx.beginPath(); ctx.arc(350,710,208,0,Math.PI*2); ctx.strokeStyle='rgba(243,218,138,0.26)'; ctx.lineWidth=2; ctx.stroke(); ctx.restore();
+      ctx.beginPath(); ctx.arc(350,710,116,0,Math.PI*2); ctx.fillStyle='rgba(16,11,13,0.86)'; ctx.fill(); ctx.strokeStyle='rgba(243,218,138,0.48)'; ctx.lineWidth=2.5; ctx.stroke();
       ctx.font='700 50px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('100%',350,710);
       bars.forEach((b,i)=>{ const ly2=475+i*76; rr(ctx,610,ly2,22,22,5); ctx.fillStyle=pal[i%pal.length]; ctx.fill(); ctx.font='600 21px Inter,sans-serif'; ctx.fillStyle=COL.white; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(`${b.label} ${Math.round(b.value/sum*100)}%`,646,ly2+11,SAFE_R-668); });
     } else if(ly==='kpi_deck'){
@@ -1211,8 +1247,9 @@ function renderTemplate(ctx, tpl, data, isMini=false, isExport=false) {
         ctx.strokeStyle=col; ctx.lineWidth=6; ctx.lineJoin='round'; ctx.stroke(); ctx.restore();
         // Glowing dots + crisp numeric labels
         pts.forEach(([x,y,v])=>{
-          ctx.save(); if(!isMini){ ctx.shadowColor=col; ctx.shadowBlur=16; }
-          ctx.beginPath(); ctx.arc(x,y,10,0,Math.PI*2); ctx.fillStyle=col; ctx.fill(); ctx.restore();
+          ctx.save(); if(!isMini){ ctx.shadowColor=col; ctx.shadowBlur=22; }
+          ctx.beginPath(); ctx.arc(x,y,11,0,Math.PI*2); ctx.fillStyle=col; ctx.fill();
+          ctx.shadowBlur=0; ctx.beginPath(); ctx.arc(x,y,4.5,0,Math.PI*2); ctx.fillStyle='#FFF8EA'; ctx.fill(); ctx.restore();
           ctx.font='700 22px Inter,sans-serif'; ctx.fillStyle=col; ctx.textAlign='center';
           ctx.textBaseline=lblDy<0?'bottom':'top'; ctx.fillText(String(v),x,y+lblDy);
         });
@@ -1312,6 +1349,7 @@ function setView(v, opts = {}) {
   state.view = v;
   ['Home','Pick','Library','Editor'].forEach(k=>document.getElementById('view'+k).classList.toggle('hidden',v!==k.toLowerCase()));
   document.getElementById('btnBack').classList.toggle('hidden',v==='home');
+  const nr=document.getElementById('numRail'); if(nr && v!=='home') nr.classList.add('hidden');
   document.getElementById('btnSafeZone').classList.toggle('hidden',v!=='editor');
   document.getElementById('btnExportTop').classList.toggle('hidden',v!=='editor');
   document.getElementById('safeOverlay').classList.toggle('hidden', v!=='editor' || !state.safeZone);
@@ -1415,12 +1453,14 @@ function renderHome() {
   const srch = document.getElementById('homeSearch');
   const hb = document.getElementById('homeBody');
   const ng = document.getElementById('nicheGrid');
+  const rail = document.getElementById('numRail');
   if (tab === 'niches') {
+    if(rail) rail.classList.add('hidden');
     srch.classList.add('hidden'); hb.classList.add('hidden'); ng.classList.remove('hidden');
     ng.innerHTML = NICHES.map(n=>`
       <button data-niche="${n.id}" class="text-left rounded-2xl p-5 liquid-glass transition hover:-translate-y-0.5 active:scale-[0.98]">
         <div class="flex items-center justify-between mb-2">
-          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest" style="background:rgba(122,13,24,0.72);border:1px solid rgba(212,175,90,0.55);color:#F3DA8A;">${n.badge}</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest" style="background:rgba(122,13,24,0.72);border:1px solid rgba(212,175,90,0.55);color:#F3DA8A;">${ALL_TEMPLATES.filter(x=>x.niche===n.id).length}</span>
           <span class="text-xs font-bold uppercase tracking-wider" style="color:#F3DA8A;">→</span>
         </div>
         <h2 class="font-oswald font-bold text-2xl uppercase mb-1" style="color:#F2EFE9;">${n.name}</h2>
@@ -1433,6 +1473,18 @@ function renderHome() {
   const q = state.search.trim().toLowerCase();
   const items = ALL_TEMPLATES.map((t,i)=>({t,n:i+1})).filter(({t})=>!q||t.name.toLowerCase().includes(q)||t.cat.toLowerCase().includes(q)||t.niche.toLowerCase().includes(q));
   hb.innerHTML = tab === 'groups' ? renderGroupsHTML(items) : `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">${items.map(x=>cardHTML(x.t,x.n)).join('')}</div>`;
+  if(rail){
+    const showRail = tab==='sequence' && items.length>=8 && state.view==='home';
+    rail.classList.toggle('hidden', !showRail);
+    if(showRail){
+      const steps = Math.min(12, items.length);
+      rail.dataset.total = String(items.length);
+      rail.innerHTML = Array.from({length:steps},(_,i)=>{
+        const idx = Math.round((i/(steps-1))*(items.length-1));
+        return `<span>${String(items[idx].n).padStart(2,'0')}</span>`;
+      }).join('');
+    }
+  }
   requestAnimationFrame(paintMiniPreviews);
 }
 
@@ -1448,7 +1500,7 @@ function renderPick() {
 
 function cardHTML(t, num) {
   return `
-    <div class="tpl-card p-2.5 flex flex-col gap-2">
+    <div data-seq-num="${num}" class="tpl-card p-2.5 flex flex-col gap-2">
       <button data-open-tpl="${t.id}" class="relative w-full rounded-lg overflow-hidden block" style="aspect-ratio:4/5;background:#0A0A0C;border:1px solid rgba(181,148,78,0.28);">
         <img data-mini="${t.id}" alt="" decoding="async" class="w-full h-full block object-cover" style="background:#110E0F;">
         <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-[9px] font-bold tabular" style="background:rgba(10,10,12,0.88);border:1px solid rgba(212,175,90,0.45);color:#F3DA8A;">${String(num).padStart(2,'0')}</span>
@@ -1966,6 +2018,27 @@ document.getElementById('btnExportMain').onclick=exportHD;
 document.getElementById('btnSeqPrev').onclick=()=>animateSeq(-1);
 document.getElementById('btnSeqNext').onclick=()=>animateSeq(1);
 document.getElementById('homeTabs').addEventListener('click',e=>{ const b=e.target.closest('.htab-btn'); if(!b)return; state.homeTab=b.dataset.htab; renderHome(); saveState(true); });
+(() => {
+  const rail=document.getElementById('numRail'), bub=document.getElementById('numBubble');
+  if(!rail||!bub) return;
+  let scrubbing=false, lastN=0;
+  const scrubAt=cy=>{
+    const r=rail.getBoundingClientRect(), tot=Math.max(1,Number(rail.dataset.total)||1);
+    const p=Math.max(0,Math.min(1,(cy-r.top-8)/Math.max(1,r.height-16)));
+    const cards=Array.from(document.querySelectorAll('#homeBody [data-seq-num]'));
+    if(!cards.length) return;
+    const idx=Math.min(cards.length-1,Math.round(p*(cards.length-1)));
+    const card=cards[idx], n=Number(card.dataset.seqNum)||idx+1;
+    bub.textContent=String(n).padStart(2,'0');
+    bub.style.top=`${Math.max(54,Math.min(window.innerHeight-54,cy))}px`;
+    bub.classList.add('show');
+    if(n!==lastN){ lastN=n; card.scrollIntoView({block:'center',behavior:'auto'}); }
+  };
+  rail.addEventListener('pointerdown',e=>{ scrubbing=true; rail.setPointerCapture(e.pointerId); scrubAt(e.clientY); });
+  rail.addEventListener('pointermove',e=>{ if(scrubbing) scrubAt(e.clientY); });
+  const end=()=>{ scrubbing=false; lastN=0; bub.classList.remove('show'); };
+  rail.addEventListener('pointerup',end); rail.addEventListener('pointercancel',end);
+})();
 document.getElementById('homeSearch').addEventListener('input',e=>{ state.search=e.target.value; renderHome(); saveState(); });
 document.getElementById('homeBody').addEventListener('click',e=>{
   const g=e.target.closest('[data-group]'); if(g){ const k=g.dataset.group; state.openGroups[k]=!(state.openGroups[k]!==undefined?state.openGroups[k]:(k==='Intros & Hooks')); renderHome(); saveState(true); return; }
