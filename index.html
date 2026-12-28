@@ -69,17 +69,27 @@
   }
   #stageWrap.swiping { transition:none; }
   #numRail {
-    position:fixed; right:6px; top:50%; transform:translateY(-50%); z-index:55;
-    width:24px; max-height:72vh; padding:8px 0; border-radius:999px;
-    display:flex; flex-direction:column; align-items:center; justify-content:space-between;
-    touch-action:none; user-select:none; -webkit-user-select:none; cursor:ns-resize;
+    position:fixed; right:4px; top:12vh; bottom:12vh; z-index:55;
+    width:22px; touch-action:none; user-select:none; -webkit-user-select:none;
+    opacity:0; pointer-events:none; transition:opacity 0.24s ease; cursor:ns-resize;
   }
-  #numRail span { font-size:8px; font-weight:700; line-height:1; color:rgba(243,218,138,0.68); pointer-events:none; }
+  #numRail.rail-on { opacity:1; pointer-events:auto; }
+  #numRail.rail-hit { pointer-events:auto; }
+  #numThumb {
+    position:absolute; right:2px; top:0; width:5px; height:44px; border-radius:999px;
+    background:linear-gradient(180deg,#F7E29B,#D4AF5A 55%,#7A0D18);
+    box-shadow:0 0 12px rgba(212,175,90,0.55), 0 0 0 1px rgba(255,248,220,0.35);
+    transition:width 0.14s ease, height 0.14s ease, box-shadow 0.14s ease;
+  }
+  #numRail.dragging #numThumb {
+    width:8px; height:52px;
+    box-shadow:0 0 18px rgba(243,218,138,0.85), 0 0 0 1px rgba(255,248,220,0.6);
+  }
   #numBubble {
-    position:fixed; right:38px; top:50%; transform:translateY(-50%) scale(0.9); opacity:0;
-    pointer-events:none; z-index:56; width:46px; height:46px; border-radius:14px;
+    position:fixed; right:30px; top:50%; transform:translateY(-50%) scale(0.86); opacity:0;
+    pointer-events:none; z-index:56; min-width:44px; height:38px; padding:0 10px; border-radius:12px;
     display:flex; align-items:center; justify-content:center;
-    font-family:'Oswald',sans-serif; font-weight:700; font-size:18px; color:#F3DA8A;
+    font-family:'Oswald',sans-serif; font-weight:700; font-size:16px; color:#F3DA8A;
     transition:opacity 0.14s ease, transform 0.14s ease;
   }
   #numBubble.show { opacity:1; transform:translateY(-50%) scale(1); }
@@ -296,7 +306,7 @@
   </div>
 </div>
 
-<div id="numRail" class="hidden liquid-glass"></div>
+<div id="numRail" class="hidden" aria-label="Jump to template number"><div id="numThumb"></div></div>
 <div id="numBubble" class="liquid-glass">01</div>
 <div id="toast" class="toast"></div>
 
@@ -338,10 +348,18 @@ const grainCanvas = document.createElement('canvas'); grainCanvas.width = 256; g
 // 4 INDEPENDENTLY STRUCTURED NICHES (SAME HZF COLOR THEME, 50+ TEMPLATES EACH!)
 // =========================================================================
 const NICHES = [
-  { id:'movies', name:'Movies & Cinema', badge:'65', desc:'Intro, middle, and outro cinema slides.' },
-  { id:'affairs', name:'Current Affairs', badge:'52', desc:'Newsroom covers, fact checks, and data slides.' },
-  { id:'memes', name:'Memes & Culture', badge:'52', desc:'Captions, tier lists, bingo grids, and chats.' },
-  { id:'trending', name:'Trending Topics', badge:'52', desc:'Explainers, comparisons, and growth charts.' }
+  { id:'movies', name:'Movies & Cinema', badge:'', desc:'Intro hooks, scene breakdowns, and ratings.' },
+  { id:'science', name:'Science & Space', badge:'', desc:'Formulas, discoveries, myths, and data visuals.' },
+  { id:'tech', name:'Tech & AI', badge:'', desc:'Tool stacks, benchmarks, workflows, and roadmaps.' },
+  { id:'finance', name:'Personal Finance', badge:'', desc:'Budgets, compounding charts, and money rules.' },
+  { id:'fitness', name:'Fitness & Health', badge:'', desc:'Workout cards, splits, macros, and habits.' },
+  { id:'business', name:'Business & Growth', badge:'', desc:'Case studies, Plan A/B/C, FAQs, and funnels.' },
+  { id:'history', name:'History & Origins', badge:'', desc:'Era timelines, turning points, and archival notes.' },
+  { id:'travel', name:'Travel & Places', badge:'', desc:'Route maps, itineraries, budgets, and hidden gems.' },
+  { id:'mindset', name:'Mindset & Vocab', badge:'', desc:'Reframe swaps, key terms, checklists, and quotes.' },
+  { id:'affairs', name:'Current Affairs', badge:'', desc:'Newsroom covers, fact checks, and policy data.' },
+  { id:'memes', name:'Memes & Culture', badge:'', desc:'Captions, tier lists, bingo grids, and chats.' },
+  { id:'trending', name:'Trending Topics', badge:'', desc:'Viral explainers, comparisons, and growth charts.' }
 ];
 
 const OUTRO_ICONS = [
@@ -586,11 +604,96 @@ function buildAllTemplates() {
   ];
   trMid.forEach(([cat,name,ly,sl,h,s],i)=>list.push(mkTpl(`tr_m${i}`,'trending','middle',cat,name,s,ly,sl,h,s,{badge:cat.toUpperCase()})));
 
+  // ---------- 5. SCIENCE & SPACE ----------
+  [
+    ['Diagonal Hook','Split-angle hero hook','cover_split_diag',1,'WHY TIME SLOWS','Physics in plain sight'],
+    ['Single Curtain','Dramatic discovery cover','curtain_single',1,'SPACE MYSTERY','What telescopes actually saw'],
+    ['Formula Card','Equation + labeled variables','sci_formula',0,'E = mc² DECODED','Energy equals mass × light speed²'],
+    ['Vocab Decoder','Term, phonetic, definition & example','edu_vocab',0,'ENTROPY','Why disorder always grows'],
+    ['FAQ Breakdown','Q&A myth-buster card','edu_faq',0,'DO STARS FALL?','3 questions everyone asks'],
+    ['Trend Chart','Dual-series data plot','chart_trend',0,'GLOBAL TEMP','Decade-by-decade comparison'],
+    ['DM Keyword CTA','Save-bait + comment trigger','cta_dm_keyword',0,'COMMENT "SPACE"','Get the full visual cheat sheet']
+  ].forEach(([name,best,ly,sl,h,s],i)=>list.push(mkTpl(`sc_t${i}`,'science',ly.startsWith('cover_')||ly.startsWith('curtain_')?'intro':(ly==='cta_dm_keyword'?'cta':'middle'),ly==='cta_dm_keyword'?'Outro & CTA':'Science',name,best,ly,sl,h,s,{badge:ly==='cta_dm_keyword'?'SAVE & DM':'SCIENCE'})));
+
+  // ---------- 6. TECH & AI ----------
+  [
+    ['Diagonal Hook','Bold AI/tech launch cover','cover_split_diag',1,'5 AI TOOLS','Replace 4 hours of busywork'],
+    ['Tech Stack','Layered architecture cards','tech_stack',0,'MODERN AI STACK','From prompt to shipped product'],
+    ['Plan A/B/C','Tiered roadmap options','plan_abc',0,'PICK YOUR PATH','Beginner to builder roadmap'],
+    ['Benchmark Bars','Glowing horizontal bars','chart_bars',0,'MODEL SPEED','Tokens per second comparison'],
+    ['Matrix Table','Feature matrix comparison','table_matrix',0,'TOOL MATRIX','Speed, cost, and context'],
+    ['DM Keyword CTA','Lead-magnet comment trigger','cta_dm_keyword',0,'COMMENT "STACK"','I will send the workflow PDF']
+  ].forEach(([name,best,ly,sl,h,s],i)=>list.push(mkTpl(`tc_t${i}`,'tech',ly.startsWith('cover_')?'intro':(ly==='cta_dm_keyword'?'cta':'middle'),ly==='cta_dm_keyword'?'Outro & CTA':'Tech & AI',name,best,ly,sl,h,s,{badge:ly==='cta_dm_keyword'?'FREE GUIDE':'TECH & AI'})));
+
+  // ---------- 7. PERSONAL FINANCE ----------
+  [
+    ['Diagonal Hook','Stop-the-scroll money hook','cover_split_diag',1,'THE 50/30/20 FIX','Where your paycheck leaks'],
+    ['Budget Split','Proportional allocation bars','fin_budget',0,'MONTHLY SPLIT','Simple rule that actually sticks'],
+    ['Plan A/B/C','3 wealth strategies','plan_abc',0,'MONEY PLAYBOOK','Choose your risk level'],
+    ['KPI Deck','4 key financial stats','kpi_deck',0,'NET WORTH CHECK','Monthly snapshot metrics'],
+    ['FAQ Breakdown','Common money myths','edu_faq',0,'INVESTING FAQ','Answers before you buy'],
+    ['DM Keyword CTA','Spreadsheet DM trigger','cta_dm_keyword',0,'COMMENT "BUDGET"','Get the Notion + Sheet template']
+  ].forEach(([name,best,ly,sl,h,s],i)=>list.push(mkTpl(`fn_t${i}`,'finance',ly.startsWith('cover_')?'intro':(ly==='cta_dm_keyword'?'cta':'middle'),ly==='cta_dm_keyword'?'Outro & CTA':'Finance',name,best,ly,sl,h,s,{badge:ly==='cta_dm_keyword'?'FREE SHEET':'FINANCE'})));
+
+  // ---------- 8. FITNESS & HEALTH ----------
+  [
+    ['Diagonal Hook','High-contrast training hook','cover_split_diag',1,'FIX YOUR POSTURE','10-minute daily reset'],
+    ['Workout Card','Exercise rows with sets & reps','fit_workout',0,'UPPER BODY DAY','Save this for your next session'],
+    ['Checklist','Form cues & habit checklist','checklist',0,'WARM-UP CHECK','Never skip these 4 steps'],
+    ['Vertical Bars','Volume comparison chart','chart_vbars',0,'WEEKLY SETS','Optimal hypertrophy range'],
+    ['Before / After','Split comparison layout','split_compare',0,'BUSY VS SMART','Why 45 minutes beats 2 hours'],
+    ['DM Keyword CTA','Routine DM trigger','cta_dm_keyword',0,'COMMENT "PLAN"','Send the 4-week split']
+  ].forEach(([name,best,ly,sl,h,s],i)=>list.push(mkTpl(`ft_t${i}`,'fitness',ly.startsWith('cover_')?'intro':(ly==='cta_dm_keyword'?'cta':'middle'),ly==='cta_dm_keyword'?'Outro & CTA':'Fitness',name,best,ly,sl,h,s,{badge:ly==='cta_dm_keyword'?'SAVE ROUTINE':'FITNESS'})));
+
+  // ---------- 9. BUSINESS & GROWTH ----------
+  [
+    ['Diagonal Hook','Case-study opener','cover_split_diag',1,'$0 TO $10K/MO','The exact offer breakdown'],
+    ['Plan A/B/C','Offer tier framework','plan_abc',0,'GROWTH PATHS','Pick the model that fits you'],
+    ['Tech Stack','Growth funnel layers','tech_stack',0,'CONTENT FUNNEL','Turn views into leads'],
+    ['FAQ Breakdown','Objection-handling Q&A','edu_faq',0,'BUYER FAQ','Clear doubts before the pitch'],
+    ['Donut Split','Revenue mix chart','chart_donut',0,'REVENUE MIX','Recurring vs one-off sales'],
+    ['DM Keyword CTA','Lead magnet trigger','cta_dm_keyword',0,'COMMENT "PLAYBOOK"','Get the full swipe file']
+  ].forEach(([name,best,ly,sl,h,s],i)=>list.push(mkTpl(`bs_t${i}`,'business',ly.startsWith('cover_')?'intro':(ly==='cta_dm_keyword'?'cta':'middle'),ly==='cta_dm_keyword'?'Outro & CTA':'Business',name,best,ly,sl,h,s,{badge:ly==='cta_dm_keyword'?'PLAYBOOK':'BUSINESS'})));
+
+  // ---------- 10. HISTORY & ORIGINS ----------
+  [
+    ['Diagonal Hook','Archival mystery cover','cover_split_diag',1,'HOW EMPIRES FELL','3 mistakes that repeat'],
+    ['Era Timeline','Year badges + historical milestones','hist_era',0,'KEY TURNING POINTS','A century in four dates'],
+    ['Editorial Quote','Primary-source quote card','quote_editorial',0,'THE LETTER','Words that changed policy'],
+    ['Vocab Decoder','Historical term card','edu_vocab',0,'REALPOLITIK','Power before ideology'],
+    ['Big Stat','Headline historical figure','big_number',0,'1,000 YEARS','Span of the Silk Road'],
+    ['DM Keyword CTA','Reading list trigger','cta_dm_keyword',0,'COMMENT "HISTORY"','Get the 5-book reading list']
+  ].forEach(([name,best,ly,sl,h,s],i)=>list.push(mkTpl(`hs_t${i}`,'history',ly.startsWith('cover_')?'intro':(ly==='cta_dm_keyword'?'cta':'middle'),ly==='cta_dm_keyword'?'Outro & CTA':'History',name,best,ly,sl,h,s,{badge:ly==='cta_dm_keyword'?'READING LIST':'HISTORY'})));
+
+  // ---------- 11. TRAVEL & PLACES ----------
+  [
+    ['Diagonal Hook','Destination hook cover','cover_split_diag',1,'5 DAYS IN TOKYO','Skip the tourist traps'],
+    ['Route Stops','Connected itinerary path card','travel_route',0,'DAY-BY-DAY ROUTE','Morning to sunset stops'],
+    ['Budget Split','Trip cost allocation','fin_budget',0,'TRIP BUDGET','Where your money goes'],
+    ['4-Frame Grid','Highlights photo grid','grid_4',4,'HIDDEN CORNERS','Four spots worth the walk'],
+    ['Checklist','Packing essentials card','checklist',0,'PACK SMART','Carry-on only checklist'],
+    ['DM Keyword CTA','Map link trigger','cta_dm_keyword',0,'COMMENT "MAP"','Get the pinned Google Map']
+  ].forEach(([name,best,ly,sl,h,s],i)=>list.push(mkTpl(`trv_t${i}`,'travel',ly.startsWith('cover_')?'intro':(ly==='cta_dm_keyword'?'cta':'middle'),ly==='cta_dm_keyword'?'Outro & CTA':'Travel',name,best,ly,sl,h,s,{badge:ly==='cta_dm_keyword'?'FREE MAP':'TRAVEL'})));
+
+  // ---------- 12. MINDSET & VOCAB ----------
+  [
+    ['Diagonal Hook','Reframe hook cover','cover_split_diag',1,'STOP OVERTHINKING','One mental shift today'],
+    ['Mindset Swap','Old thought → New reframe arrows','mind_swap',0,'INSTEAD OF THIS...','Say this to yourself'],
+    ['Vocab Decoder','Power word card','edu_vocab',0,'EQUANIMITY','Calm under heavy pressure'],
+    ['Hero Quote','Big typographic takeaway','quote_hero',0,'CLARITY FIRST','Action cures anxiety'],
+    ['FAQ Breakdown','Self-coaching Q&A','edu_faq',0,'STUCK LATELY?','Three honest prompts'],
+    ['DM Keyword CTA','Journal prompt trigger','cta_dm_keyword',0,'COMMENT "RESET"','Get 7 daily prompts']
+  ].forEach(([name,best,ly,sl,h,s],i)=>list.push(mkTpl(`md_t${i}`,'mindset',ly.startsWith('cover_')?'intro':(ly==='cta_dm_keyword'?'cta':'middle'),ly==='cta_dm_keyword'?'Outro & CTA':'Mindset',name,best,ly,sl,h,s,{badge:ly==='cta_dm_keyword'?'PROMPTS':'MINDSET'})));
+
   const seen=new Set();
   return list.filter(t=>{ const k=`${t.niche}|${t.layout}`; if(seen.has(k)) return false; seen.add(k); return true; });
 }
 
 const ALL_TEMPLATES = buildAllTemplates();
+const UNIQUE_TEMPLATES = (() => {
+  const seen = new Set();
+  return ALL_TEMPLATES.filter(t => { if (seen.has(t.layout)) return false; seen.add(t.layout); return true; });
+})();
 
 // =========================================================================
 // STATE
@@ -824,7 +927,7 @@ function renderTemplate(ctx, tpl, data, isMini=false, isExport=false) {
   ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
 
   const ly = tpl.layout;
-  const isOutro = tpl.sec === 'outro';
+  const isOutro = tpl.sec === 'outro' && tpl.layout === 'outro';
   const isCurtain = ly.startsWith('curtain_') || isOutro;
 
   if (!isCurtain) {
@@ -1258,6 +1361,284 @@ function renderTemplate(ctx, tpl, data, isMini=false, isExport=false) {
       plot(s1,COL.goldHi,'rgba(212,175,90,0.30)',-18);
       data.trendLabels.forEach((lb,i)=>{ ctx.font='600 20px Inter,sans-serif'; ctx.fillStyle=COL.body; ctx.textAlign='center'; ctx.textBaseline='top'; ctx.fillText(lb,tx(i,data.trendLabels.length),yB+20); });
     }
+    // ---------- 12 NEW NICHE-SPECIFIC UNIQUE LAYOUTS ----------
+    else if (ly==='cover_split_diag') {
+      // Diagonal split photo hero + angled obsidian crimson panel
+      drawSlot(ctx,0,0,0,W,780,0,data.slots[0],isMini,rec,state.selected,data);
+      ctx.save();
+      ctx.beginPath(); ctx.moveTo(0,660); ctx.lineTo(W,520); ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath();
+      const pg=ctx.createLinearGradient(0,520,0,H);
+      pg.addColorStop(0,'rgba(24,10,14,0.96)'); pg.addColorStop(0.55,'rgba(12,8,10,0.98)'); pg.addColorStop(1,'#070608');
+      ctx.fillStyle=pg; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0,660); ctx.lineTo(W,520);
+      ctx.strokeStyle='#E6C36B'; ctx.lineWidth=4.5;
+      if(!isMini){ ctx.shadowColor='rgba(212,175,90,0.65)'; ctx.shadowBlur=18; }
+      ctx.stroke(); ctx.restore();
+      drawHead(ctx,headTxt,SAFE_L,760,952,isMini?96:98,2.5,COL.white,data.headAlign||'left',rec,true);
+      drawSub(ctx,subTxt,SAFE_L,1010,920,isMini?36:34,COL.champ,data.subAlign||'left',rec,2);
+      drawCard(ctx,SAFE_L,1110,430,72,36,'#7A0D18',COL.gold);
+      ctx.save(); ctx.font='700 24px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText('SWIPE TO BREAK IT DOWN  →',SAFE_L+215,1146); ctx.restore();
+    }
+    else if (ly==='sci_formula') {
+      const hy=drawHead(ctx,headTxt,SAFE_L,230,952,92,2,COL.white,data.headAlign||'center',rec,true);
+      drawSub(ctx,subTxt,SAFE_L,hy+10,952,29,COL.champ,data.subAlign||'center',rec,1);
+      drawCard(ctx,SAFE_L,hy+90,952,250,28,'#260C12',COL.gold);
+      ctx.save();
+      if(!isMini){ ctx.shadowColor='rgba(212,175,90,0.45)'; ctx.shadowBlur=26; }
+      ctx.font='700 108px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText('E  =  m · c²',540,hy+215);
+      ctx.restore();
+      const vars=[['E','Energy','Total mass-energy equivalent'],['m','Mass','Matter at rest (kg)'],['c²','Speed of Light²','Constant × 9×10¹⁶ m²/s²']];
+      vars.forEach(([sym,name,desc],i)=>{
+        const cx=SAFE_L+i*326, cw=300, cy=hy+380;
+        drawCard(ctx,cx,cy,cw,260,22,'rgba(30,14,18,0.86)',COL.goldDim);
+        ctx.save(); ctx.font='700 62px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.textBaseline='top';
+        ctx.fillText(sym,cx+cw/2,cy+30);
+        ctx.font='700 26px Oswald,sans-serif'; ctx.fillStyle=COL.white; ctx.fillText(name.toUpperCase(),cx+cw/2,cy+118);
+        ctx.font='400 21px Inter,sans-serif'; ctx.fillStyle=COL.body;
+        wrap(ctx,desc,cw-36).slice(0,2).forEach((ln,j)=>ctx.fillText(ln,cx+cw/2,cy+164+j*28));
+        ctx.restore();
+      });
+    }
+    else if (ly==='tech_stack') {
+      const hy=drawHead(ctx,headTxt,SAFE_L,220,952,88,2,COL.white,data.headAlign||'left',rec,true);
+      drawSub(ctx,subTxt,SAFE_L,hy+8,952,28,COL.champ,data.subAlign||'left',rec,1);
+      const layers=[
+        ['LAYER 01','INTERFACE','Clean UX, instant feedback & clear prompts','#A61C28'],
+        ['LAYER 02','ORCHESTRATION','Agents, routing, memory & tool calls','#8A5A1E'],
+        ['LAYER 03','MODELS & DATA','Reasoning core + verified retrieval','#7A0D18'],
+        ['LAYER 04','INFRASTRUCTURE','Fast caching, evals & zero-downtime deploy','#5A4620']
+      ];
+      layers.forEach(([tag,title,desc,acc],i)=>{
+        const inset=i*22, cw=952-inset*2, x=SAFE_L+inset, y=hy+85+i*168, ch=142;
+        drawCard(ctx,x,y,cw,ch,22,'rgba(24,14,17,0.9)',COL.gold);
+        ctx.save(); ctx.fillStyle=acc; ctx.beginPath(); rr(ctx,x+16,y+24,10,ch-48,5); ctx.fill();
+        ctx.font='700 18px Inter,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='left'; ctx.textBaseline='top';
+        ctx.fillText(tag,x+44,y+24);
+        ctx.font='700 40px Oswald,sans-serif'; ctx.fillStyle=COL.white; ctx.fillText(title,x+44,y+50);
+        ctx.font='400 22px Inter,sans-serif'; ctx.fillStyle=COL.body; ctx.fillText(desc,x+44,y+100);
+        ctx.restore();
+      });
+    }
+    else if (ly==='fin_budget') {
+      const hy=drawHead(ctx,headTxt,SAFE_L,220,952,88,2,COL.white,data.headAlign||'left',rec,true);
+      drawSub(ctx,subTxt,SAFE_L,hy+8,952,28,COL.champ,data.subAlign||'left',rec,1);
+      const segs=[['NEEDS',50,'#D4AF5A','Rent, bills, groceries & transit'],['WANTS',30,'#A61C28','Dining, hobbies & upgrades'],['SAVE',20,'#E6C36B','Index funds & emergency cash']];
+      const by=hy+86, bh=96;
+      drawCard(ctx,SAFE_L,by,952,bh,22,'rgba(20,12,14,0.92)',COL.gold);
+      let sx=SAFE_L+10; const innerW=932;
+      segs.forEach(([lb,pct,col],i)=>{
+        const sw=Math.round(innerW*(pct/100))-(i<2?6:0);
+        ctx.save(); ctx.fillStyle=col; ctx.globalAlpha=0.88; ctx.beginPath(); rr(ctx,sx,by+12,sw,bh-24,14); ctx.fill();
+        ctx.globalAlpha=1; ctx.font='700 30px Oswald,sans-serif'; ctx.fillStyle=i===1?'#FFF':'#140D0E';
+        ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(`${pct}%`,sx+sw/2,by+bh/2); ctx.restore();
+        sx+=sw+6;
+      });
+      segs.forEach(([lb,pct,col,desc],i)=>{
+        const cy=by+142+i*152;
+        drawCard(ctx,SAFE_L,cy,952,130,20,'rgba(24,14,16,0.88)',COL.goldDim);
+        ctx.save();
+        ctx.font='700 58px Oswald,sans-serif'; ctx.fillStyle=col; ctx.textAlign='left'; ctx.textBaseline='middle';
+        ctx.fillText(`${pct}%`,SAFE_L+36,cy+65);
+        ctx.font='700 34px Oswald,sans-serif'; ctx.fillStyle=COL.white; ctx.fillText(lb,SAFE_L+185,cy+46);
+        ctx.font='400 24px Inter,sans-serif'; ctx.fillStyle=COL.body; ctx.fillText(desc,SAFE_L+185,cy+88);
+        ctx.restore();
+      });
+    }
+    else if (ly==='fit_workout') {
+      const hy=drawHead(ctx,headTxt,SAFE_L,220,952,88,2,COL.white,data.headAlign||'left',rec,true);
+      drawSub(ctx,subTxt,SAFE_L,hy+8,952,28,COL.champ,data.subAlign||'left',rec,1);
+      const ex=[
+        ['01','Incline DB Press','4 × 8–10','90s rest'],
+        ['02','Weighted Pull-Ups','4 × 6–8','120s rest'],
+        ['03','Seated Cable Row','3 × 10–12','75s rest'],
+        ['04','Lateral Raises','3 × 15–20','60s rest'],
+        ['05','Cable Face Pulls','3 × 15','60s rest']
+      ];
+      ex.forEach(([n,name,sets,rest],i)=>{
+        const y=hy+86+i*126;
+        drawCard(ctx,SAFE_L,y,952,106,18,'rgba(22,14,16,0.9)',COL.goldDim);
+        ctx.save();
+        ctx.fillStyle='#7A0D18'; ctx.beginPath(); rr(ctx,SAFE_L+18,y+18,70,70,14); ctx.fill();
+        ctx.strokeStyle=COL.gold; ctx.lineWidth=2; ctx.stroke();
+        ctx.font='700 30px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText(n,SAFE_L+53,y+53);
+        ctx.font='700 32px Oswald,sans-serif'; ctx.fillStyle=COL.white; ctx.textAlign='left'; ctx.fillText(name,SAFE_L+114,y+40);
+        ctx.font='500 20px Inter,sans-serif'; ctx.fillStyle=COL.champ; ctx.fillText(`Rest: ${rest}`,SAFE_L+114,y+76);
+        ctx.fillStyle='rgba(212,175,90,0.16)'; ctx.beginPath(); rr(ctx,SAFE_R-210,y+24,186,58,14); ctx.fill();
+        ctx.strokeStyle=COL.gold; ctx.lineWidth=1.8; ctx.stroke();
+        ctx.font='700 28px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.fillText(sets,SAFE_R-117,y+54);
+        ctx.restore();
+      });
+    }
+    else if (ly==='edu_faq') {
+      const hy=drawHead(ctx,headTxt,SAFE_L,220,952,88,2,COL.white,data.headAlign||'left',rec,true);
+      drawSub(ctx,subTxt,SAFE_L,hy+8,952,28,COL.champ,data.subAlign||'left',rec,1);
+      const qas=[
+        ['Is this actually worth starting now?','Yes — small consistent loops beat waiting for perfect timing.'],
+        ['What is the #1 mistake beginners make?','Skipping fundamentals to chase shortcuts before testing once.'],
+        ['How long before results show up?','Expect visible traction after 4–6 focused weekly iterations.']
+      ];
+      qas.forEach(([q,a],i)=>{
+        const y=hy+86+i*212;
+        drawCard(ctx,SAFE_L,y,952,186,22,'rgba(24,13,16,0.92)',COL.gold);
+        ctx.save();
+        ctx.fillStyle='#A61C28'; ctx.beginPath(); rr(ctx,SAFE_L+26,y+26,48,48,12); ctx.fill();
+        ctx.font='700 28px Oswald,sans-serif'; ctx.fillStyle='#FFF'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText('Q',SAFE_L+50,y+50);
+        ctx.font='700 30px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='left'; ctx.textBaseline='top';
+        ctx.fillText(q,SAFE_L+92,y+30);
+        ctx.fillStyle='rgba(212,175,90,0.22)'; ctx.fillRect(SAFE_L+26,y+92,900,1.5);
+        ctx.font='500 25px Inter,sans-serif'; ctx.fillStyle=COL.white;
+        wrap(ctx,a,860).slice(0,2).forEach((ln,j)=>ctx.fillText(ln,SAFE_L+32,y+110+j*32));
+        ctx.restore();
+      });
+    }
+    else if (ly==='edu_vocab') {
+      drawCard(ctx,SAFE_L,260,952,790,30,'rgba(26,11,15,0.94)',COL.gold);
+      ctx.save();
+      ctx.font='600 22px Inter,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='left'; ctx.textBaseline='top';
+      ctx.fillText('WORD / CONCEPT',SAFE_L+54,316);
+      ctx.font='700 94px Oswald,sans-serif'; ctx.fillStyle=COL.white;
+      ctx.fillText((headTxt||'CONCEPT').split('\n')[0].slice(0,14),SAFE_L+54,358);
+      ctx.font='italic 30px Georgia,serif'; ctx.fillStyle=COL.champ;
+      ctx.fillText('/  key  •  noun  /',SAFE_L+54,484);
+      ctx.fillStyle='rgba(212,175,90,0.38)'; ctx.fillRect(SAFE_L+54,556,844,2);
+      ctx.font='600 20px Inter,sans-serif'; ctx.fillStyle=COL.ruby; ctx.fillText('DEFINITION',SAFE_L+54,592);
+      ctx.font='500 36px Inter,sans-serif'; ctx.fillStyle=COL.white;
+      wrap(ctx,subTxt||'A clear, memorable definition explained in plain language.',830).slice(0,3).forEach((ln,j)=>ctx.fillText(ln,SAFE_L+54,634+j*48));
+      drawCard(ctx,SAFE_L+48,826,856,166,20,'rgba(122,13,24,0.34)',COL.goldDim);
+      ctx.font='600 18px Inter,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.fillText('IN PRACTICE',SAFE_L+80,858);
+      ctx.font='400 26px Inter,sans-serif'; ctx.fillStyle=COL.champ;
+      ctx.fillText('“Use this mental model next time you make a high-stakes call.”',SAFE_L+80,898);
+      ctx.restore();
+    }
+    else if (ly==='plan_abc') {
+      const hy=drawHead(ctx,headTxt,SAFE_L,220,952,88,2,COL.white,data.headAlign||'center',rec,true);
+      drawSub(ctx,subTxt,SAFE_L,hy+8,952,28,COL.champ,data.subAlign||'center',rec,1);
+      const plans=[
+        ['PLAN A','FAST START','Low cost, ship in 48 hours and test demand.','#9A9284',false],
+        ['PLAN B','BEST FIT','Balanced effort, repeatable system, compounding upside.','#D4AF5A',true],
+        ['PLAN C','ALL IN','High leverage play once proof of concept works.','#A61C28',false]
+      ];
+      plans.forEach(([tag,title,desc,col,hi],i)=>{
+        const cw=300, cx=SAFE_L+i*326, cy=hy+(hi?96:132), ch=hi?540:470;
+        drawCard(ctx,cx,cy,cw,ch,26,hi?'rgba(56,12,18,0.92)':'rgba(22,14,16,0.88)',hi?COL.goldHi:COL.goldDim);
+        ctx.save();
+        if(hi){ ctx.fillStyle='#D4AF5A'; ctx.beginPath(); rr(ctx,cx+cw/2-78,cy-18,156,36,18); ctx.fill();
+          ctx.font='700 16px Inter,sans-serif'; ctx.fillStyle='#140D0E'; ctx.textAlign='center'; ctx.textBaseline='middle';
+          ctx.fillText('RECOMMENDED',cx+cw/2,cy); }
+        ctx.font='700 22px Inter,sans-serif'; ctx.fillStyle=col; ctx.textAlign='center'; ctx.textBaseline='top';
+        ctx.fillText(tag,cx+cw/2,cy+50);
+        ctx.font='700 44px Oswald,sans-serif'; ctx.fillStyle=COL.white; ctx.fillText(title,cx+cw/2,cy+98);
+        ctx.fillStyle='rgba(212,175,90,0.28)'; ctx.fillRect(cx+36,cy+170,cw-72,1.5);
+        ctx.font='400 24px Inter,sans-serif'; ctx.fillStyle=COL.body;
+        wrap(ctx,desc,cw-48).slice(0,4).forEach((ln,j)=>ctx.fillText(ln,cx+cw/2,cy+210+j*34));
+        ctx.restore();
+      });
+    }
+    else if (ly==='hist_era') {
+      const hy=drawHead(ctx,headTxt,SAFE_L,220,952,88,2,COL.white,data.headAlign||'left',rec,true);
+      drawSub(ctx,subTxt,SAFE_L,hy+8,952,28,COL.champ,data.subAlign||'left',rec,1);
+      const eras=[
+        ['1450','PRINTING ERA','Knowledge spreads beyond monasteries.'],
+        ['1760','STEAM POWER','Factories reshape cities and trade.'],
+        ['1969','ORBITAL AGE','Humanity lands on another world.'],
+        ['2026','AGENTIC AI','Software begins reasoning and acting.']
+      ];
+      ctx.save(); ctx.strokeStyle='rgba(212,175,90,0.45)'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.moveTo(SAFE_L+175,hy+140); ctx.lineTo(SAFE_L+175,hy+660); ctx.stroke(); ctx.restore();
+      eras.forEach(([yr,title,desc],i)=>{
+        const y=hy+102+i*154;
+        ctx.save();
+        ctx.fillStyle='#7A0D18'; ctx.beginPath(); rr(ctx,SAFE_L,y+24,132,58,14); ctx.fill();
+        ctx.strokeStyle=COL.gold; ctx.lineWidth=2.5; ctx.stroke();
+        ctx.font='700 32px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText(yr,SAFE_L+66,y+53);
+        ctx.beginPath(); ctx.arc(SAFE_L+175,y+53,12,0,Math.PI*2); ctx.fillStyle=COL.goldHi; ctx.fill();
+        ctx.restore();
+        drawCard(ctx,SAFE_L+218,y,734,112,18,'rgba(24,14,16,0.9)',COL.goldDim);
+        ctx.save(); ctx.font='700 32px Oswald,sans-serif'; ctx.fillStyle=COL.white; ctx.textAlign='left'; ctx.textBaseline='top';
+        ctx.fillText(title,SAFE_L+248,y+20);
+        ctx.font='400 22px Inter,sans-serif'; ctx.fillStyle=COL.body; ctx.fillText(desc,SAFE_L+248,y+64); ctx.restore();
+      });
+    }
+    else if (ly==='travel_route') {
+      const hy=drawHead(ctx,headTxt,SAFE_L,220,952,88,2,COL.white,data.headAlign||'left',rec,true);
+      drawSub(ctx,subTxt,SAFE_L,hy+8,952,28,COL.champ,data.subAlign||'left',rec,1);
+      const stops=[
+        ['08:30','COFFEE & MARKET','Start early before crowds arrive.'],
+        ['11:00','OLD QUARTER WALK','Best street photography lighting.'],
+        ['14:30','LOCAL LUNCH SPOT','Two blocks off the main avenue.'],
+        ['17:45','SUNSET VIEWPOINT','Arrive 30 min before golden hour.']
+      ];
+      ctx.save(); ctx.setLineDash([10,10]); ctx.strokeStyle=COL.gold; ctx.lineWidth=3.5;
+      ctx.beginPath(); ctx.moveTo(SAFE_L+52,hy+148); ctx.lineTo(SAFE_L+52,hy+650); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+      stops.forEach(([tm,place,note],i)=>{
+        const y=hy+102+i*154;
+        ctx.save();
+        ctx.fillStyle='#A61C28'; ctx.beginPath(); ctx.arc(SAFE_L+52,y+56,28,0,Math.PI*2); ctx.fill();
+        ctx.strokeStyle=COL.goldHi; ctx.lineWidth=3; ctx.stroke();
+        ctx.font='700 22px Oswald,sans-serif'; ctx.fillStyle='#FFF'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText(String(i+1),SAFE_L+52,y+56);
+        ctx.restore();
+        drawCard(ctx,SAFE_L+108,y,844,116,20,'rgba(24,14,16,0.9)',COL.goldDim);
+        ctx.save();
+        ctx.font='700 20px Inter,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='left'; ctx.textBaseline='top';
+        ctx.fillText(tm,SAFE_L+140,y+20);
+        ctx.font='700 34px Oswald,sans-serif'; ctx.fillStyle=COL.white; ctx.fillText(place,SAFE_L+228,y+14);
+        ctx.font='400 22px Inter,sans-serif'; ctx.fillStyle=COL.body; ctx.fillText(note,SAFE_L+140,y+66);
+        ctx.restore();
+      });
+    }
+    else if (ly==='mind_swap') {
+      const hy=drawHead(ctx,headTxt,SAFE_L,220,952,88,2,COL.white,data.headAlign||'center',rec,true);
+      drawSub(ctx,subTxt,SAFE_L,hy+8,952,28,COL.champ,data.subAlign||'center',rec,1);
+      const swaps=[
+        ['“I’m not ready yet.”','“I learn fastest by shipping v1.”'],
+        ['“What if it fails?”','“What if it works better than planned?”'],
+        ['“I don’t have time.”','“This isn’t my top priority today.”']
+      ];
+      swaps.forEach(([bad,good],i)=>{
+        const y=hy+102+i*192;
+        drawCard(ctx,SAFE_L,y,420,154,22,'rgba(36,12,16,0.86)','rgba(166,28,40,0.65)');
+        drawCard(ctx,SAFE_R-420,y,420,154,22,'rgba(28,22,12,0.9)',COL.gold);
+        ctx.save();
+        ctx.font='700 18px Inter,sans-serif'; ctx.fillStyle='#E86D77'; ctx.textAlign='center'; ctx.textBaseline='top';
+        ctx.fillText('✕  OLD THOUGHT',SAFE_L+210,y+26);
+        ctx.font='500 25px Inter,sans-serif'; ctx.fillStyle=COL.body;
+        wrap(ctx,bad,360).slice(0,2).forEach((ln,j)=>ctx.fillText(ln,SAFE_L+210,y+64+j*32));
+        ctx.font='700 18px Inter,sans-serif'; ctx.fillStyle=COL.goldHi;
+        ctx.fillText('✓  REFRAME',SAFE_R-210,y+26);
+        ctx.font='600 25px Inter,sans-serif'; ctx.fillStyle=COL.white;
+        wrap(ctx,good,360).slice(0,2).forEach((ln,j)=>ctx.fillText(ln,SAFE_R-210,y+64+j*32));
+        ctx.font='700 44px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textBaseline='middle';
+        ctx.fillText('→',540,y+77);
+        ctx.restore();
+      });
+    }
+    else if (ly==='cta_dm_keyword') {
+      drawCard(ctx,SAFE_L,260,952,790,34,'rgba(32,10,15,0.94)',COL.gold);
+      ctx.save();
+      ctx.font='700 22px Inter,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.textBaseline='top';
+      ctx.fillText('FREE RESOURCE  •  INSTANT DELIVERY',540,328);
+      drawHead(ctx,headTxt,SAFE_L+50,390,852,96,2,COL.white,'center',rec,true);
+      drawSub(ctx,subTxt,SAFE_L+70,636,812,32,COL.champ,'center',rec,2);
+      const pillW=560, pillH=116, px=540-pillW/2, py=760;
+      const pg=ctx.createLinearGradient(px,py,px+pillW,py+pillH);
+      pg.addColorStop(0,'#A61C28'); pg.addColorStop(1,'#5C0811');
+      ctx.fillStyle=pg; ctx.beginPath(); rr(ctx,px,py,pillW,pillH,58); ctx.fill();
+      ctx.strokeStyle=COL.goldHi; ctx.lineWidth=3.5;
+      if(!isMini){ ctx.shadowColor='rgba(212,175,90,0.6)'; ctx.shadowBlur=28; }
+      ctx.stroke(); ctx.shadowBlur=0;
+      ctx.font='700 42px Oswald,sans-serif'; ctx.fillStyle='#FFF8E6'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText('SEND ME THE GUIDE  →',540,py+pillH/2);
+      ctx.font='500 22px Inter,sans-serif'; ctx.fillStyle=COL.body;
+      ctx.fillText('Save this post  •  Share with a friend who needs it',540,948);
+      ctx.restore();
+    }
+
   }
 
   drawBracket(ctx,1185,1318);
@@ -1415,15 +1796,15 @@ const GROUP_ORDER = [
 ];
 function getTplGroups(t){
   const g = [];
-  if (t.sec === 'intro' || t.layout.startsWith('curtain_')) g.push('Intros & Hooks');
+  if (t.sec === 'intro' || t.layout.startsWith('curtain_') || t.layout === 'cover_split_diag') g.push('Intros & Hooks');
   if (t.slots >= 1) g.push('Image-Based Carousels');
   if (t.slots === 1) g.push('↳ Single Image');
   if (t.slots === 2) g.push('↳ Double Image (2-Up)');
   if (t.slots >= 3) g.push('↳ Multi-Image & Grids (3+)');
-  if (t.layout.startsWith('chart_') || ['kpi_deck','table_matrix','big_number'].includes(t.layout) || t.cat==='Data & Graphs' || t.cat==='Data & Policy' || t.cat==='Data & Growth') g.push('Graphs & Analytical');
-  if (['split_compare','stack_2','two_col','curtain_split_v','curtain_split_h','curtain_split_lbl'].includes(t.layout) || t.cat==='Comparisons') g.push('Comparisons & Splits');
-  if (['timeline_v','checklist'].includes(t.layout) || t.cat==='Timeline') g.push('Process & Timelines');
-  if (['quote_editorial','quote_hero','photo_quote','photo_side_notes','news_masthead','meme_caption','meme_tier','meme_bingo','meme_chat'].includes(t.layout) || t.cat==='Editorial') g.push('Editorial, Quotes & Lists');
+  if (t.layout.startsWith('chart_') || ['kpi_deck','table_matrix','big_number','sci_formula','fin_budget','tech_stack'].includes(t.layout) || t.cat==='Data & Graphs' || t.cat==='Data & Policy' || t.cat==='Data & Growth') g.push('Graphs & Analytical');
+  if (['split_compare','stack_2','two_col','curtain_split_v','curtain_split_h','curtain_split_lbl','plan_abc','mind_swap'].includes(t.layout) || t.cat==='Comparisons') g.push('Comparisons & Splits');
+  if (['timeline_v','checklist','hist_era','travel_route','fit_workout'].includes(t.layout) || t.cat==='Timeline') g.push('Process & Timelines');
+  if (['quote_editorial','quote_hero','photo_quote','photo_side_notes','news_masthead','meme_caption','meme_tier','meme_bingo','meme_chat','edu_faq','edu_vocab','cta_dm_keyword'].includes(t.layout) || t.cat==='Editorial' || t.cat==='Outro & CTA') g.push('Editorial, Quotes & Lists');
   return g.length ? g : ['Editorial, Quotes & Lists'];
 }
 function renderGroupsHTML(items){
@@ -1471,19 +1852,14 @@ function renderHome() {
   srch.classList.remove('hidden'); if (srch.value !== state.search) srch.value = state.search;
   hb.classList.remove('hidden'); ng.classList.add('hidden');
   const q = state.search.trim().toLowerCase();
-  const items = ALL_TEMPLATES.map((t,i)=>({t,n:i+1})).filter(({t})=>!q||t.name.toLowerCase().includes(q)||t.cat.toLowerCase().includes(q)||t.niche.toLowerCase().includes(q));
+  const items = UNIQUE_TEMPLATES.map((t,i)=>({t,n:i+1})).filter(({t})=>!q||t.name.toLowerCase().includes(q)||t.cat.toLowerCase().includes(q)||t.niche.toLowerCase().includes(q)||t.layout.toLowerCase().includes(q));
   hb.innerHTML = tab === 'groups' ? renderGroupsHTML(items) : `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">${items.map(x=>cardHTML(x.t,x.n)).join('')}</div>`;
   if(rail){
     const showRail = tab==='sequence' && items.length>=8 && state.view==='home';
     rail.classList.toggle('hidden', !showRail);
-    if(showRail){
-      const steps = Math.min(12, items.length);
-      rail.dataset.total = String(items.length);
-      rail.innerHTML = Array.from({length:steps},(_,i)=>{
-        const idx = Math.round((i/(steps-1))*(items.length-1));
-        return `<span>${String(items[idx].n).padStart(2,'0')}</span>`;
-      }).join('');
-    }
+    rail.classList.toggle('rail-hit', showRail);
+    rail.dataset.total = String(items.length);
+    if(typeof window._syncNumThumb === 'function') window._syncNumThumb();
   }
   requestAnimationFrame(paintMiniPreviews);
 }
@@ -1660,15 +2036,15 @@ function renderLibrary() {
     ];
     const tagsOf = t => {
       const g = [];
-      if (t.sec === 'intro' || t.layout.startsWith('curtain_')) g.push('Intros & Hooks');
+      if (t.sec === 'intro' || t.layout.startsWith('curtain_') || t.layout === 'cover_split_diag') g.push('Intros & Hooks');
       if (t.slots >= 1) g.push('Image-Based Carousels');
       if (t.slots === 1) g.push('↳ Single Image');
       if (t.slots === 2) g.push('↳ Double Image (2-Up)');
       if (t.slots >= 3) g.push('↳ Multi-Image & Grids (3+)');
-      if (t.layout.startsWith('chart_') || ['kpi_deck','table_matrix','big_number'].includes(t.layout) || t.cat==='Data & Graphs' || t.cat==='Data & Policy' || t.cat==='Data & Growth') g.push('Graphs & Analytical');
-      if (['split_compare','stack_2','two_col','curtain_split_v','curtain_split_h','curtain_split_lbl'].includes(t.layout) || t.cat==='Comparisons') g.push('Comparisons & Splits');
-      if (['timeline_v','checklist'].includes(t.layout) || t.cat==='Timeline') g.push('Process & Timelines');
-      if (['quote_editorial','quote_hero','photo_quote','photo_side_notes','news_masthead','meme_caption','meme_tier','meme_bingo','meme_chat'].includes(t.layout) || t.cat==='Editorial') g.push('Editorial, Quotes & Lists');
+      if (t.layout.startsWith('chart_') || ['kpi_deck','table_matrix','big_number','sci_formula','fin_budget','tech_stack'].includes(t.layout) || t.cat==='Data & Graphs' || t.cat==='Data & Policy' || t.cat==='Data & Growth') g.push('Graphs & Analytical');
+      if (['split_compare','stack_2','two_col','curtain_split_v','curtain_split_h','curtain_split_lbl','plan_abc','mind_swap'].includes(t.layout) || t.cat==='Comparisons') g.push('Comparisons & Splits');
+      if (['timeline_v','checklist','hist_era','travel_route','fit_workout'].includes(t.layout) || t.cat==='Timeline') g.push('Process & Timelines');
+      if (['quote_editorial','quote_hero','photo_quote','photo_side_notes','news_masthead','meme_caption','meme_tier','meme_bingo','meme_chat','edu_faq','edu_vocab','cta_dm_keyword'].includes(t.layout) || t.cat==='Editorial' || t.cat==='Outro & CTA') g.push('Editorial, Quotes & Lists');
       return g.length ? g : ['Editorial, Quotes & Lists'];
     };
     const grps = {};
@@ -1729,7 +2105,7 @@ function updateSeqNav(){
     posEl.textContent=`${String(idx+1).padStart(2,'0')} / ${String(OUTRO_ICONS.length).padStart(2,'0')}`;
     nameEl.textContent=`Outro • ${OUTRO_ICONS[idx].label}`;
   } else {
-    const list=state.seqScope==='all'?ALL_TEMPLATES:ALL_TEMPLATES.filter(t=>t.niche===state.niche && t.sec===state.section);
+    const list=state.seqScope==='all'?UNIQUE_TEMPLATES:ALL_TEMPLATES.filter(t=>t.niche===state.niche && t.sec===state.section);
     const idx=Math.max(0,list.findIndex(t=>t.id===state.tplId));
     posEl.textContent=`${String(idx+1).padStart(2,'0')} / ${String(list.length).padStart(2,'0')}`;
     nameEl.textContent=list[idx]?list[idx].name:'';
@@ -1741,7 +2117,7 @@ function stepSeq(dir){
     const ic=OUTRO_ICONS[i]; state.outroIcon=ic.id; state.d.headline=ic.defH; state.d.subheadline=ic.defS;
     updateSeqNav(); redraw(); saveState(true); return;
   }
-  const list=state.seqScope==='all'?ALL_TEMPLATES:ALL_TEMPLATES.filter(t=>t.niche===state.niche && t.sec===state.section);
+  const list=state.seqScope==='all'?UNIQUE_TEMPLATES:ALL_TEMPLATES.filter(t=>t.niche===state.niche && t.sec===state.section);
   if(!list.length) return;
   const i=(Math.max(0,list.findIndex(t=>t.id===state.tplId))+dir+list.length)%list.length;
   openTpl(list[i].id, state.seqScope);
@@ -2019,12 +2395,30 @@ document.getElementById('btnSeqPrev').onclick=()=>animateSeq(-1);
 document.getElementById('btnSeqNext').onclick=()=>animateSeq(1);
 document.getElementById('homeTabs').addEventListener('click',e=>{ const b=e.target.closest('.htab-btn'); if(!b)return; state.homeTab=b.dataset.htab; renderHome(); saveState(true); });
 (() => {
-  const rail=document.getElementById('numRail'), bub=document.getElementById('numBubble');
-  if(!rail||!bub) return;
-  let scrubbing=false, lastN=0;
+  const rail=document.getElementById('numRail'), thumb=document.getElementById('numThumb'), bub=document.getElementById('numBubble');
+  if(!rail||!thumb||!bub) return;
+  let scrubbing=false, lastN=0, hideTimer=null;
+  const reveal=()=>{
+    if(rail.classList.contains('hidden')) return;
+    rail.classList.add('rail-on');
+    clearTimeout(hideTimer);
+    if(!scrubbing) hideTimer=setTimeout(()=>rail.classList.remove('rail-on'), 1100);
+  };
+  const syncThumb=()=>{
+    if(rail.classList.contains('hidden')||scrubbing) return;
+    const maxS=Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const p=Math.max(0, Math.min(1, window.scrollY / maxS));
+    const rh=rail.clientHeight || Math.max(120, window.innerHeight*0.76);
+    const th=thumb.offsetHeight || 44;
+    thumb.style.top=`${Math.round(p * Math.max(0, rh - th))}px`;
+  };
+  window._syncNumThumb = syncThumb;
+  window.addEventListener('scroll', ()=>{ if(state.view==='home' && state.homeTab==='sequence'){ syncThumb(); reveal(); } }, {passive:true});
   const scrubAt=cy=>{
-    const r=rail.getBoundingClientRect(), tot=Math.max(1,Number(rail.dataset.total)||1);
-    const p=Math.max(0,Math.min(1,(cy-r.top-8)/Math.max(1,r.height-16)));
+    const r=rail.getBoundingClientRect();
+    const p=Math.max(0,Math.min(1,(cy-r.top)/Math.max(1,r.height)));
+    const th=thumb.offsetHeight || 52;
+    thumb.style.top=`${Math.round(p * Math.max(0, r.height - th))}px`;
     const cards=Array.from(document.querySelectorAll('#homeBody [data-seq-num]'));
     if(!cards.length) return;
     const idx=Math.min(cards.length-1,Math.round(p*(cards.length-1)));
@@ -2034,9 +2428,9 @@ document.getElementById('homeTabs').addEventListener('click',e=>{ const b=e.targ
     bub.classList.add('show');
     if(n!==lastN){ lastN=n; card.scrollIntoView({block:'center',behavior:'auto'}); }
   };
-  rail.addEventListener('pointerdown',e=>{ scrubbing=true; rail.setPointerCapture(e.pointerId); scrubAt(e.clientY); });
+  rail.addEventListener('pointerdown',e=>{ scrubbing=true; clearTimeout(hideTimer); rail.classList.add('rail-on','dragging'); rail.setPointerCapture(e.pointerId); scrubAt(e.clientY); });
   rail.addEventListener('pointermove',e=>{ if(scrubbing) scrubAt(e.clientY); });
-  const end=()=>{ scrubbing=false; lastN=0; bub.classList.remove('show'); };
+  const end=()=>{ scrubbing=false; lastN=0; rail.classList.remove('dragging'); bub.classList.remove('show'); hideTimer=setTimeout(()=>rail.classList.remove('rail-on'), 900); };
   rail.addEventListener('pointerup',end); rail.addEventListener('pointercancel',end);
 })();
 document.getElementById('homeSearch').addEventListener('input',e=>{ state.search=e.target.value; renderHome(); saveState(); });
