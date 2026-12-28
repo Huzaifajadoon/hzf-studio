@@ -377,324 +377,130 @@ function mkTpl(id, niche, sec, cat, name, best, layout, slots, defH, defS, extra
 function buildAllTemplates() {
   const list = [];
 
-  // ---------- 1. MOVIES & CINEMA (12 Intro + 52 Middle + 1 Outro = 65+) ----------
+  // 1. MOVIES & CINEMA — 12 Intros + 22 Middles + 1 Outro (5 Icons) = 35
   [
     ['mv_i1','Curtain Heroes','Single Image','Full-bleed scene behind velvet curtains','curtain_single',1,'MOVIE RED FLAGS','Which one ruins the movie for you?'],
     ['mv_i2','Split & Multi','Two Image','Left vs. Right with gold divider','curtain_split_v',2,'LEFT VS. RIGHT','Which mood wins tonight?'],
-    ['mv_i3','Curtain Heroes','Single + Badge','Hero frame with top crimson badge','curtain_badge',1,'UNDERRATED GEMS','Movies you missed this year',{badge:'TOP PICK'}],
-    ['mv_i4','Split & Multi','Top / Bottom Split','Horizontal split behind curtains','curtain_split_h',2,'EXPECTATION VS REALITY','When the trailer lies to you'],
-    ['mv_i5','Split & Multi','Triple Film Strip','3 vertical film frames','curtain_triple',3,'3 PERFECT OPENINGS','Hooks that win in 60 seconds'],
-    ['mv_i6','Split & Multi','2×2 Contact Hook','4-frame collage teaser','curtain_quad',4,'FOUR MOODS. ONE NIGHT.','Swipe to pick your film'],
-    ['mv_i7','Curtain Heroes','Spotlight Portrait','Circular actor/director frame','curtain_circle',1,'THE GENIUS BEHIND IT','One shot changed cinema'],
-    ['mv_i8','Curtain Heroes','Letterbox 2.39:1','Anamorphic widescreen frame','curtain_letterbox',1,'PURE CINEMA','Why this frame hits so hard'],
-    ['mv_i9','Editorial Hooks','Ranked #1 Hook','Giant watermarked gold #1','curtain_rank',1,'MOST SHOCKING TWISTS','You will never guess #1',{badge:'#1'}],
-    ['mv_i10','Editorial Hooks','Quote Poster','Iconic still + gold quote mark','curtain_quote',1,'ONE LINE. ICONIC.','Dialogue that lives forever'],
-    ['mv_i11','Split & Multi','Then vs. Now','Split with year labels','curtain_split_lbl',2,'THEN VS. NOW','20 years of visual evolution',{lbl1:'1999',lbl2:'2026'}],
-    ['mv_i12','Editorial Hooks','Minimal Stage','Pure spotlight, zero photos','curtain_minimal',0,'STOP SCROLLING','Save this before Friday night']
-  ].forEach(([id,cat,name,best,ly,sl,h,s,ex])=>list.push(mkTpl(id,'movies','intro',cat,name,best,ly,sl,h,s,ex||{})));
+    ['mv_i3','Split & Multi','Two Image Top/Bot','Top vs. Bottom horizontal split','curtain_split_h',2,'THEN VS. NOW','How cinema changed forever.'],
+    ['mv_i4','Split & Multi','Labeled Vs.','Duel cover with crimson VS pills','curtain_split_lbl',2,'HERO VS. VILLAIN','Who stole the whole film?'],
+    ['mv_i5','Split & Multi','3-Image Strip','Three vertical film panels','curtain_triple',3,'3 FILMS. 1 VIBE.','Save this weekend lineup.'],
+    ['mv_i6','Split & Multi','4-Image Quad','2×2 screening contact grid','curtain_quad',4,'PICK ONE TO KEEP','The other three disappear.'],
+    ['mv_i7','Framed & Minimal','Circle Spotlight','Circular medallion hero photo','curtain_circle',1,'HIDDEN MASTERPIECE','Almost nobody talks about this.'],
+    ['mv_i8','Framed & Minimal','Widescreen Frame','Letterboxed 2.39:1 cinema card','curtain_letterbox',1,'ONE PERFECT SHOT','Pause here and look closely.'],
+    ['mv_i9','Framed & Minimal','Badge Drop','Hero photo with top crimson pill','curtain_badge',1,'DIRECTOR BREAKDOWN','How tension gets built silently.'],
+    ['mv_i10','Framed & Minimal','Ranked Cover','Gold #10→#01 countdown opener','curtain_rank',1,'TOP 10 ENDINGS','Ranked by pure emotional impact.'],
+    ['mv_i11','Framed & Minimal','Quote Hook','Dialogue opener on velvet stage','curtain_quote',0,'“WE’RE IN THE ENDGAME NOW.”','Why this line hit like thunder.'],
+    ['mv_i12','Framed & Minimal','Minimal Poster','Pure typography velvet cover','curtain_minimal',0,'STOP SCROLLING','Read this before your next rewatch.']
+  ].forEach(([id,cat,name,best,ly,sl,h,s])=>list.push(mkTpl(id,'movies','intro',cat,name,best,ly,sl,h,s,{badge:'CINEMA'})));
 
   [
-    ['mv_m1','Photos','A • Single Feature','16:9 shot + takeaway','photo_feature',1,'SILENCE BUILDS TENSION','Hold on the face three seconds longer than comfortable.',{badge:'SCENE #01',meta:'01:14 • CLOSE-UP'}],
-    ['mv_m2','Comparisons','B • Split Comparison','If You Loved / Watch Instead','split_compare',2,'MATCHUP','Trade blockbuster polish for raw survival.',{badge:'MATCHUP',lbl1:'IF YOU LOVED',lbl2:'WATCH INSTEAD',t1:'THE MARTIAN',t2:'PROSPECT'}],
-    ['mv_m3','Editorial','C • Prose & Quote','Headline + pull-quote box','quote_editorial',0,'WHY PACING WINS','Great thrillers accelerate through consequence, not noise.',{badge:'TAKEAWAY',quote:'Cinema is what is in the frame and what is left out.'}],
-    ['mv_m4','Grids','D3 • Hero + 2 Grid','1 wide hero + 2 frames','grid_3',3,'LIGHTING IN 3 ACTS','Watch the palette cool as control slips.',{badge:'3-FRAME STUDY'}],
-    ['mv_m5','Grids','D4 • 2×2 Grid','Symmetrical 4-frame sheet','grid_4',4,'SCENE BREAKDOWN','Compare framing across four consecutive cuts.',{badge:'4-FRAME GRID'}],
-    ['mv_m6','Grids','D6 • 2×3 Contact','6-frame motif wall','grid_6',6,'SIX VISUAL MOTIFS','Track repeating color cues across the reel.',{badge:'CONTACT SHEET'}],
-    ['mv_m7','Timeline','E • Process Rail','Vertical numbered stages','timeline_v',0,'HOW A SCENE IS BUILT','From script beat to final grade.',{badge:'PROCESS'}],
-    ['mv_m8','Data & Graphs','F • KPI + Bars','KPI cards + horizontal bars','chart_bars',0,'GLOBAL REVENUE SPLIT','TOTAL GROSS BREAKDOWN ($M)',{badge:'BOX OFFICE'}],
-    ['mv_m9','Data & Graphs','G • Data Matrix','Specs comparison table','table_matrix',0,'FORMAT COMPARISON','IMAX VS DOLBY VS 35MM',{badge:'SPECS'}],
-    ['mv_m10','Data & Graphs','H • Dual Trend','Dual-series line chart','chart_trend',0,'QUARTERLY GROWTH','THEATRICAL VS STREAMING',{badge:'TREND'}]
-  ].forEach(([id,cat,name,best,ly,sl,h,s,ex])=>list.push(mkTpl(id,'movies','middle',cat,name,best,ly,sl,h,s,ex||{})));
+    ['Single Photo','Hero Feature','photo_feature',1,'SCENE BREAKDOWN','One frame that tells the whole story'],
+    ['Single Photo','Tall Portrait','photo_tall',1,'CHARACTER STUDY','Framing, lighting, and subtext'],
+    ['Single Photo','Widescreen 16:9','photo_wide',1,'2.39:1 ANAMORPHIC','Why aspect ratio sets the mood'],
+    ['Single Photo','Square Archive','photo_square',1,'CLASSIC STILL','Timeless blocking and balance'],
+    ['Single Photo','Photo + Quote','photo_quote',1,'THE TURNING POINT','“Every detail was placed on purpose.”'],
+    ['Single Photo','Top Headline','photo_top_head',1,'VISUAL CLUE','Spot what changed in the background'],
+    ['Single Photo','Circle Focus','photo_circle',1,'ACTOR SPOTLIGHT','A performance built on silence'],
+    ['Single Photo','Side Notes','photo_side_notes',1,'DIRECTOR NOTES','Three cues hiding in plain sight'],
+    ['Double Photo','Stacked 2-Up','stack_2',2,'ACT I VS. ACT III','Notice how the color temperature shifts'],
+    ['Double Photo','Side-by-Side','two_col',2,'SHOT / REVERSE SHOT','How editing builds tension'],
+    ['Comparisons','Split Compare','split_compare',2,'THEATRICAL VS. CUT','Which version landed harder?'],
+    ['Multi-Image','3-Image Grid','grid_3',3,'THREE KEY BEATS','Setup, twist, and payoff'],
+    ['Multi-Image','3-Grid Inverted','grid_3_inv',3,'LIGHTING TRIPTYCH','From warm safety to cold dread'],
+    ['Multi-Image','3-Strip Film','strip_3',3,'FRAME PROGRESSION','Three consecutive cuts analyzed'],
+    ['Multi-Image','3-Portrait Row','portrait_3',3,'TRIO ARCHETYPE','How the cast mirrors each other'],
+    ['Multi-Image','4-Frame Grid','grid_4',4,'CONTACT SHEET','Four cuts side by side'],
+    ['Multi-Image','6-Frame Board','grid_6',6,'MOOD BOARD','Full visual palette study'],
+    ['Editorial','Editorial Quote','quote_editorial',0,'SCREENWRITING NOTE','Write subtext, not exposition'],
+    ['Editorial','Hero Quote','quote_hero',0,'SHOW, DON’T TELL','Let the camera do the talking'],
+    ['Timeline','Production Arc','timeline_v',0,'HOW A SCENE IS BUILT','Four-stage film production flow'],
+    ['Frameworks','Watchlist Check','checklist',0,'REWATCH CHECKLIST','Four details to catch tonight'],
+    ['Frameworks','IMDb / Score','big_number',0,'9.2 / 10','Why critics & fans both agreed']
+  ].forEach(([cat,name,ly,sl,h,s],i)=>list.push(mkTpl(`mv_m${i}`,'movies','middle',cat,name,s,ly,sl,h,s,{badge:cat.toUpperCase()})));
+  list.push(mkTpl('mv_o1','movies','outro','Outros & CTAs','Velvet 5-Icon Outro','Share, Save, Comment, Like, Reshare','outro',0,'SAVE THIS FOR\nLATER TONIGHT.','Bookmark before you scroll.',{badge:'CINEMA'}));
 
-  const mvExtraNames = [
-    ['Photos','Full-Stage Portrait','photo_tall',1],['Photos','Anamorphic 2.39:1','photo_wide',1],['Photos','Square Classic 1:1','photo_square',1],
-    ['Photos','Photo + Quote Card','photo_quote',1],['Photos','Headline Over Still','photo_top_head',1],['Photos','Director Medallion','photo_circle',1],
-    ['Photos','Timecode Clue Shot','photo_feature',1],['Photos','Poster + Verdict','photo_side_notes',1],['Comparisons','Then vs. Now','split_compare',2],
-    ['Comparisons','Expectation vs Reality','split_compare',2],['Comparisons','Horizontal Frame Duel','stack_2',2],['Comparisons','Strengths vs. Flaws','two_col',0],
-    ['Comparisons','Myth vs. Fact','two_col',0],['Comparisons','Book vs. Movie','two_col',0],['Comparisons','Line vs. Subtext','two_col',0],
-    ['Comparisons','Hero vs. Villain','split_compare',2],['Grids','2 Top + 1 Wide Hero','grid_3_inv',3],['Grids','3-Panel Film Strip','strip_3',3],
-    ['Grids','Cast Trio (3 Portraits)','portrait_3',3],['Grids','Mood Board 4-Up','grid_4',4],['Grids','Mini Top 4 Grid','grid_4',4],
-    ['Grids','Motif Sheet 6-Up','grid_6',6],['Grids','Twin Landscape Grade','stack_2',2],['Editorial','Countdown Rank #04','big_number',0],
-    ['Editorial','3-Point Red Flags','checklist',0],['Editorial','5-Rule Film Guide','checklist',0],['Editorial','Iconic Quote Card','quote_hero',0],
-    ['Editorial','Spoiler / Twist Alert','quote_editorial',0],['Editorial','Behind-the-Scenes Fact','quote_editorial',0],['Editorial','Final Verdict 9.4','big_number',0],
-    ['Editorial','Watch Order Rail','timeline_v',0],['Timeline','3-Act Structure','timeline_v',0],['Timeline','Career Milestones','timeline_v',0],
-    ['Timeline','Decade Genre Shift','timeline_v',0],['Timeline','Release Rollout','timeline_v',0],['Data & Graphs','Donut Share Split','chart_donut',0],
-    ['Data & Graphs','3-KPI Stat Deck','kpi_deck',0],['Data & Graphs','Ranked Box Office','chart_bars',0],['Data & Graphs','Scorecard / 100','chart_bars',0],
-    ['Data & Graphs','Budget vs. Gross','chart_bars',0],['Data & Graphs','Runtime Columns','chart_vbars',0],['Data & Graphs','Custom Graph Image','photo_feature',1]
-  ];
-  mvExtraNames.forEach(([cat,name,ly,sl],i)=>list.push(mkTpl(`mv_mx${i}`,'movies','middle',cat,name,`Cinema ${cat.toLowerCase()} layout`,ly,sl,name.toUpperCase(),'Replace with your film breakdown copy.',{badge:cat.toUpperCase()})));
-
-  // ---------- 2. CURRENT AFFAIRS (NO curtains! Editorial Newsroom Masthead — 52 Templates) ----------
+  // 2. CURRENT AFFAIRS — 1 Intro + 7 Middles + 1 Outro = 9
+  list.push(mkTpl('af_i1','affairs','intro','News & Briefing','Newsroom Cover','Editorial briefing opener with hero photo','news_cover',1,'WHAT ACTUALLY HAPPENED','Three verified facts in 60 seconds',{badge:'BRIEFING'}));
   [
-    ['ca_i1','Breaking Cover','Breaking News Lead','Full-width headline masthead + hero photo','news_cover',1,'THE SHIFT NO ONE SAW','Full briefing in 60 seconds',{badge:'BREAKING'}],
-    ['ca_i2','Breaking Cover','Special Report','No-photo bold serif-free editorial cover','news_masthead',0,'DEEP BRIEFING: 2026','What actually changed & why it matters',{badge:'REPORT'}],
-    ['ca_i3','Breaking Cover','Side-by-Side Issue','Two opposing headlines / sides','split_compare',2,'TWO SIDES. ONE BILL.','Swipe for facts without spin',{badge:'DEBATE',lbl1:'SIDE A',lbl2:'SIDE B',t1:'CLAIM',t2:'DATA'}],
-    ['ca_i4','Breaking Cover','Key Figure Cover','Single huge stat stopping the scroll','big_number',0,'THAT CHANGED POLICY','Read the verified numbers inside',{badge:'KEY STAT',meta:'$42B'}],
-    ['ca_i5','Breaking Cover','Photo Dispatch','Clean wide photo + dateline bar','photo_top_head',1,'ON THE GROUND','Verified dispatches & timeline',{badge:'DISPATCH'}],
-    ['ca_i6','Breaking Cover','Fact Check Cover','Bold ruby alert stamp cover','quote_hero',0,'RUMOR VS. RECORD','Separating viral claims from facts',{badge:'FACT CHECK',quote:'Here is what the official filing actually states.'}]
-  ].forEach(([id,cat,name,best,ly,sl,h,s,ex])=>list.push(mkTpl(id,'affairs','intro',cat,name,best,ly,sl,h,s,ex||{})));
+    ['Editorial','Masthead Brief','news_masthead',0,'THE BOTTOM LINE','Plain-English summary without spin'],
+    ['Data & Graphs','Horizontal Bars','chart_bars',0,'POLICY IMPACT','Breakdown by sector & share'],
+    ['Data & Graphs','Vertical Bars','chart_vbars',0,'YEARLY SHIFT','Side-by-side annual comparison'],
+    ['Data & Graphs','Dual Trend Line','chart_trend',0,'QUARTERLY TREND','Two-series historical view'],
+    ['Data & Graphs','Donut Split','chart_donut',0,'BUDGET SHARE','How funds are allocated'],
+    ['Data & Graphs','Data Matrix','table_matrix',0,'KEY FIGURES','Verified numbers side by side'],
+    ['Data & Graphs','KPI Snapshot','kpi_deck',0,'AT A GLANCE','Three headline metrics']
+  ].forEach(([cat,name,ly,sl,h,s],i)=>list.push(mkTpl(`af_m${i}`,'affairs','middle',cat,name,s,ly,sl,h,s,{badge:'DATA'})));
+  list.push(mkTpl('af_o1','affairs','outro','Outros & CTAs','Press Briefing CTA','Source citation + live bulletin sign-off','outro_briefing',0,'STAY INFORMED.\nNOT OVERWHELMED.','Save this briefing and follow for weekly verified updates.',{badge:'VERIFIED'}));
 
-  const caMid = [
-    ['Briefing','5W1H Summary Card','checklist',0,'WHO • WHAT • WHERE','Core verified facts in one scan'],
-    ['Briefing','30-Second TL;DR','checklist',0,'THE SHORT BRIEF','Three bullet points that explain the story'],
-    ['Briefing','Executive Context','photo_feature',1,'BACKGROUND CONTEXT','Why this moment matters beyond the headline'],
-    ['Briefing','Dateline Dispatch','photo_top_head',1,'KEY DEVELOPMENT','Latest confirmed update on record'],
-    ['Briefing','Document Pull-Quote','quote_editorial',0,'ON THE RECORD','Direct excerpt from official statement'],
-    ['Fact Check','Claim vs. Reality','two_col',0,'CLAIM VS. REALITY','Viral assertion next to verified record'],
-    ['Fact Check','Myth vs. Verified Data','two_col',0,'MYTH VS. FACT','Side-by-side correction for clarity'],
-    ['Fact Check','Confirmed vs. Pending','two_col',0,'WHAT WE KNOW','Confirmed facts vs open questions'],
-    ['Fact Check','Source Quote Audit','photo_quote',1,'SOURCE CHECK','Full context around the viral clip'],
-    ['Data & Policy','Budget Impact Bars','chart_bars',0,'WHERE IT GOES','Fiscal allocation breakdown'],
-    ['Data & Policy','Key Economic Stats','kpi_deck',0,'BY THE NUMBERS','Three verified indicators at a glance'],
-    ['Data & Policy','Trend Line Report','chart_trend',0,'MULTI-YEAR TREND','Historical trajectory vs current quarter'],
-    ['Data & Policy','Share Breakdown Donut','chart_donut',0,'POPULATION SHARE','Proportional survey or budget split'],
-    ['Data & Policy','Policy Matrix Table','table_matrix',0,'STAKEHOLDER MATRIX','Who is affected and how'],
-    ['Data & Policy','Regional Comparison','chart_vbars',0,'REGIONAL SHIFT','Column comparison across regions'],
-    ['Data & Policy','Custom Chart Slot','photo_feature',1,'VERIFIED CHART','Place your own exported chart image'],
-    ['Timeline','How It Unfolded','timeline_v',0,'EVENT TIMELINE','Chronological sequence of verified dates'],
-    ['Timeline','Before & After Vote','split_compare',2,'BEFORE / AFTER','Visual shift following the decision'],
-    ['Timeline','Next 90 Days','timeline_v',0,'WHAT TO WATCH','Upcoming deadlines and key votes'],
-    ['Timeline','Escalation Milestones','timeline_v',0,'KEY TURNING POINTS','Three dates that reshaped the issue'],
-    ['Impact','Winners vs. Losers','two_col',0,'WHO IT AFFECTS','Immediate impacts across groups'],
-    ['Impact','Short vs. Long Term','two_col',0,'HORIZON IMPACT','This quarter vs next five years'],
-    ['Impact','Local vs. Global View','split_compare',2,'LOCAL VS. GLOBAL','Domestic framing vs global reaction'],
-    ['Impact','Field Evidence (2×2)','grid_4',4,'FIELD SNAPSHOT','Four verified photographic angles'],
-    ['Impact','Photo Triad (1+2)','grid_3',3,'VISUAL EVIDENCE','Lead image plus two supporting frames'],
-    ['Impact','Six-Frame Brief','grid_6',6,'ARCHIVE CONTACT','Six moments tracing the full story'],
-    ['Impact','Lead Stat Callout','big_number',0,'MAJORITY SHARE','Single headline metric for high readability'],
-    ['Impact','Official Quote Card','quote_hero',0,'KEY STATEMENT','Pull quote worth saving or sharing'],
-    ['Impact','Pros vs. Cons Policy','two_col',0,'ARGUMENTS FOR / AGAINST','Balanced two-column policy review'],
-    ['Impact','Question to Watch','news_masthead',0,'THE OPEN QUESTION','What remains undecided heading forward'],
-    ['Briefing','Headline + Photo Strip','strip_3',3,'THREE KEY MOMENTS','Stacked widescreen sequence'],
-    ['Briefing','Portrait Profile','photo_circle',1,'KEY FIGURE','Who is leading the decision'],
-    ['Briefing','Vertical Brief Card','photo_tall',1,'PHOTO REPORT','Tall editorial frame + caption'],
-    ['Briefing','Scope Panorama','photo_wide',1,'WIDE DISPATCH','2.39:1 scene + short analysis'],
-    ['Fact Check','Two-Side Quotes','two_col',0,'TWO PERSPECTIVES','Side A vs Side B in their own words'],
-    ['Fact Check','Correction Log','checklist',0,'KEY CORRECTIONS','Errors removed from viral threads'],
-    ['Data & Policy','Poll Results Bars','chart_bars',0,'SURVEY SNAPSHOT','Latest polling shares summed to 100%'],
-    ['Data & Policy','Vote Split Donut','chart_donut',0,'VOTE BREAKDOWN','Final tally proportions'],
-    ['Data & Policy','Quarterly Table','table_matrix',0,'PERIOD COMPARISON','Structured quarter-over-quarter ledger'],
-    ['Timeline','Decade Context','timeline_v',0,'HISTORICAL ARC','How we arrived at today'],
-    ['Impact','Actionable Takeaway','checklist',0,'WHAT IT MEANS','Practical takeaways for readers'],
-    ['Impact','Saveable Briefing Recap','checklist',0,'FULL RECAP','All key takeaways in one card'],
-    ['Impact','Two-Frame Update','stack_2',2,'SITE COMPARISON','Then vs now satellite or street view'],
-    ['Briefing','Archive Portrait','photo_square',1,'ARCHIVAL RECORD','1:1 archival frame + caption'],
-    ['Briefing','Side Notes Brief','photo_side_notes',1,'ANALYST BRIEF','Image paired with concise notes'],
-    ['Impact','Follow-Up Alert','quote_editorial',0,'DEVELOPING STORY','What updates to watch next']
-  ];
-  caMid.forEach(([cat,name,ly,sl,h,s],i)=>list.push(mkTpl(`ca_m${i}`,'affairs','middle',cat,name,s,ly,sl,h,s,{badge:cat.toUpperCase()})));
-
-  // ---------- 3. MEMES & CULTURE (NO curtains! Bold Viral Meme Structures — 52 Templates) ----------
+  // 3. MEMES & CULTURE — 1 Intro + 3 Middles + 1 Outro = 5
+  list.push(mkTpl('mm_i1','memes','intro','Memes & Culture','Meme Caption Cover','Bold centered reaction caption + hero image','meme_caption',1,'POV: YOU SAID\n“JUST ONE EPISODE”','And now it is 3:47 AM.',{badge:'MEME'}));
   [
-    ['mm_i1','Viral Covers','Classic Meme Caption','Bold top caption + full photo frame','meme_caption',1,'WHEN YOU SAY "ONE EPISODE"','And suddenly it is 4:00 AM',{badge:'RELATABLE'}],
-    ['mm_i2','Viral Covers','POV Card','POV headline hook + dark frame','news_cover',1,'POV: FRIDAY NIGHT PLANS','You already know which one wins',{badge:'POV'}],
-    ['mm_i3','Viral Covers','Reaction Split (2-Up)','Me vs. My Friend comparison','split_compare',2,'WHICH ONE ARE YOU?','Tag them in the comments',{badge:'POLL',lbl1:'ME',lbl2:'MY FRIEND',t1:'CALM',t2:'CHAOS'}],
-    ['mm_i4','Viral Covers','Starter Pack 2×2','4-panel culture starter pack','grid_4',4,'THE STARTER PACK','Every single group chat has this',{badge:'STARTER PACK'}],
-    ['mm_i5','Viral Covers','Hot Take Cover','Bold punchline card, zero photo','quote_hero',0,'UNPOPULAR OPINION','We all know this is actually true.',{badge:'HOT TAKE',quote:'Swipe if you are brave enough to disagree.'}],
-    ['mm_i6','Viral Covers','Rate 1–10 Prompt','Engagement bait cover card','big_number',0,'RATE THIS HONESTLY','Be brutal in the comments',{badge:'POLL',meta:'1–10'}]
-  ].forEach(([id,cat,name,best,ly,sl,h,s,ex])=>list.push(mkTpl(id,'memes','intro',cat,name,best,ly,sl,h,s,ex||{})));
+    ['Memes & Culture','Tier List (S–F)','meme_tier',0,'INTERNET TIER LIST','Undisputed rankings'],
+    ['Memes & Culture','Bingo Card 3×3','meme_bingo',0,'GROUP CHAT BINGO','Mark how many you hit'],
+    ['Memes & Culture','Chat Thread','meme_chat',0,'ACTUAL TEXTS','Caught in 4K']
+  ].forEach(([cat,name,ly,sl,h,s],i)=>list.push(mkTpl(`mm_m${i}`,'memes','middle',cat,name,s,ly,sl,h,s,{badge:'CULTURE'})));
+  list.push(mkTpl('mm_o1','memes','outro','Outros & CTAs','Comment Poll CTA','A vs B voting pills for engagement','outro_poll',0,'SETTLE THE DEBATE.\nVOTE BELOW.','Comment A or B — worst take gets pinned.',{badge:'VOTE'}));
 
-  const mmMid = [
-    ['Reactions','POV Photo Frame','meme_caption',1,'POV: YOU CHECKED TIME','One quick break turned into two hours'],
-    ['Reactions','Expectation vs. Reality','split_compare',2,'EXPECTATION / REALITY','What you planned vs what happened'],
-    ['Reactions','Before vs. After','stack_2',2,'MONDAY VS. FRIDAY','Two completely different energy levels'],
-    ['Reactions','3-Stage Escalation','strip_3',3,'IT ESCALATED FAST','Stage 1 confidence to Stage 3 regret'],
-    ['Reactions','Brain at 3 AM','photo_top_head',1,'3 AM OVERTHINKING','No reason to remember this right now'],
-    ['Reactions','Me Explaining Card','photo_side_notes',1,'ME EXPLAINING IT','Nobody asked and I wrote three paragraphs'],
-    ['Tier & Rankings','S-Tier / F-Tier List','meme_tier',0,'ULTIMATE TIER LIST','Official ranking—argue in the comments'],
-    ['Tier & Rankings','Ranked #1 Chaos','big_number',0,'UNDEFEATED CHAMP','Still undefeated in 2026'],
-    ['Tier & Rankings','Top 3 Offenders','timeline_v',0,'TOP 3 SIGNS','You have seen all three this week'],
-    ['Tier & Rankings','Red Flag Score / 100','chart_bars',0,'RED FLAG METER','Mathematically verified toxicity'],
-    ['Tier & Rankings','Group Chat Roles','checklist',0,'EVERY GROUP CHAT','The four people you definitely know'],
-    ['Starter Packs','2×2 Starter Pack','grid_4',4,'CLASSIC STARTER PACK','Four essentials, zero exceptions'],
-    ['Starter Packs','6-Tile Mood Wall','grid_6',6,'WEEKEND MOOD BOARD','Tag your exact personality tile'],
-    ['Starter Packs','Trio Energy (3-Up)','portrait_3',3,'THE THREE FRIENDS','Every trio matches this exact energy'],
-    ['Starter Packs','1+2 Combo Meme','grid_3',3,'THE SETUP & PAYOFF','Two small clues then total chaos'],
-    ['Starter Packs','2+1 Plot Twist','grid_3_inv',3,'WAIT FOR PANEL 3','Read bottom panel carefully'],
-    ['Hot Takes','Cold vs. Hot Take','two_col',0,'SAFE VS. SPICY TAKE','Which side are you defending?'],
-    ['Hot Takes','What I Say / Think','two_col',0,'SAID VS. THOUGHT','Polite version vs inner monologue'],
-    ['Hot Takes','Green vs. Red Flags','two_col',0,'GREEN VS. RED FLAGS','Be honest with your score'],
-    ['Hot Takes','Text Back Translation','two_col',0,'TEXT VS. REALITY','Decoded for the group chat'],
-    ['Hot Takes','Unpopular Opinion Box','quote_editorial',0,'UNPOPULAR OPINION','Somebody had to say it out loud'],
-    ['Hot Takes','Quote of the Day','quote_hero',0,'DAILY REMINDER','Screenshot and send without context'],
-    ['Polls & Bingo','This or That Poll','split_compare',2,'THIS OR THAT','Comment A or B right now'],
-    ['Polls & Bingo','Bingo Card 3×3','meme_bingo',0,'WEEKLY BINGO','Mark how many you hit this week'],
-    ['Polls & Bingo','Chat Thread Mockup','meme_chat',0,'ACTUAL CONVERSATION','Every single time without fail'],
-    ['Polls & Bingo','Compatibility Donut','chart_donut',0,'VIBE BREAKDOWN','100% scientifically inaccurate'],
-    ['Polls & Bingo','Statistically Accurate','kpi_deck',0,'HIGHLY SCIENTIFIC','Totally verified vibes only'],
-    ['Polls & Bingo','Weekly Energy Curve','chart_trend',0,'ENERGY LEVEL CURVE','Monday peak panic to Sunday dread'],
-    ['Polls & Bingo','Excuses Matrix','table_matrix',0,'EXCUSE GENERATOR','Official ranking of classic replies'],
-    ['Polls & Bingo','Bar Chart Joke','chart_vbars',0,'PRODUCTIVITY REPORT','Real chart of how the day went'],
-    ['Reactions','Tall Reaction Shot','photo_tall',1,'PURE DISBELIEF','No caption even needed honestly'],
-    ['Reactions','Dramatic Zoom Shot','photo_square',1,'INSTANT REGRET','Zoom in on that facial expression'],
-    ['Reactions','Wide Awkward Silence','photo_wide',1,'AWKWARD SILENCE','You can hear this frame in 4K'],
-    ['Reactions','Round Profile Meme','photo_circle',1,'MAIN CHARACTER','Energy unmatched since 2019'],
-    ['Reactions','Meme + Side Punchline','photo_quote',1,'THE PUNCHLINE','Wait for the second sentence'],
-    ['Reactions','Split Label Joke','split_compare',2,'THEN VS. NOW','How fast standards drop'],
-    ['Hot Takes','5 Rules of Life','checklist',0,'5 UNSPOKEN RULES','Break #3 at your own risk'],
-    ['Hot Takes','Checklist Joke','checklist',0,'DID YOU SURVIVE?','Count your checkmarks below'],
-    ['Hot Takes','Big Score Stamp','big_number',0,'CERTIFIED CLASSIC','Zero skips, instant send'],
-    ['Starter Packs','Twin Panel Joke','stack_2',2,'SAME ENERGY','Spot the difference (impossible)'],
-    ['Tier & Rankings','Hall of Fame Rail','timeline_v',0,'PROGRESSION ARC','From rookie mistake to pro'],
-    ['Polls & Bingo','Final Meme Verdict','news_masthead',0,'CASE CLOSED','Send this to the exact person'],
-    ['Reactions','Featured Screenshot','photo_feature',1,'SCREENSHOT GOLD','Frame this and hang it up'],
-    ['Reactions','Late Night Thought','quote_editorial',0,'SHOWER THOUGHT','Wait actually think about this'],
-    ['Tier & Rankings','Drama Leaderboard','chart_bars',0,'DRAMA RANKINGS','Who started it vs who ended it'],
-    ['Starter Packs','Weekend Starter 4','grid_4',4,'FRIDAY ESSENTIALS','All four required by law']
-  ];
-  mmMid.forEach(([cat,name,ly,sl,h,s],i)=>list.push(mkTpl(`mm_m${i}`,'memes','middle',cat,name,s,ly,sl,h,s,{badge:cat.toUpperCase()})));
+  // 4. TRENDING TOPICS — 1 Intro + 2 Middles + 1 Outro = 4
+  list.push(mkTpl('tr_i1','trending','intro','Trend Pulse','Trend Pulse Cover','Live velocity pill + hero frame','trend_pulse_cover',1,'EVERYONE IS TALKING\nABOUT THIS','Here is why it exploded overnight.',{badge:'TRENDING'}));
+  list.push(mkTpl('tr_m0','trending','middle','Frameworks','Hype Quadrant','2×2 Hype vs Staying Power matrix','trend_radar',0,'SIGNAL VS. NOISE','Where this trend actually sits',{badge:'ANALYSIS'}));
+  list.push(mkTpl('tr_m1','trending','middle','Timeline','Adoption Curve','4-stage Niche → Peak → Mainstream curve','trend_velocity',0,'WHERE WE ARE NOW','Early wave vs mainstream peak',{badge:'VELOCITY'}));
+  list.push(mkTpl('tr_o1','trending','outro','Outros & CTAs','Bookmark Vault CTA','High-save vault card with crest','outro_bookmark',0,'SAVE THIS BEFORE\nIT GOES MAINSTREAM.','Send to someone building in this space.',{badge:'SAVE VAULT'}));
 
-  // ---------- 4. TRENDING TOPICS (NO curtains! High-Save Explainer System — 52 Templates) ----------
-  [
-    ['tr_i1','Hook Covers','Why It Is Blowing Up','Curiosity-gap explainer cover','news_cover',1,'WHY EVERYONE IS TALKING','The 60-second explainer',{badge:'TRENDING'}],
-    ['tr_i2','Hook Covers','Big Stat Hook','Viral number cover stopping the scroll','big_number',0,'SURGE IN 30 DAYS','What actually triggered the spike',{badge:'VIRAL STAT',meta:'+420%'}],
-    ['tr_i3','Hook Covers','Before / After Shift','Visual transformation hook','split_compare',2,'THE BIG SHIFT','Swipe to see what changed',{badge:'SHIFT',lbl1:'OLD WAY',lbl2:'NEW WAY',t1:'2023',t2:'2026'}],
-    ['tr_i4','Hook Covers','Cheat Sheet Cover','High-save editorial cover','news_masthead',0,'THE COMPLETE CHEAT SHEET','Everything you need on one topic',{badge:'SAVE THIS'}],
-    ['tr_i5','Hook Covers','Myth-Bust Hook','Contrarian opinion opener','quote_hero',0,'STOP BELIEVING THIS','What actually works right now',{badge:'MYTH BUST',quote:'The loudest headline missed the real story.'}],
-    ['tr_i6','Hook Covers','3-Frame Signal Hook','Three visual proof points','grid_3',3,'3 SIGNALS TO WATCH','Early clues most people missed',{badge:'SIGNALS'}]
-  ].forEach(([id,cat,name,best,ly,sl,h,s,ex])=>list.push(mkTpl(id,'trending','intro',cat,name,best,ly,sl,h,s,ex||{})));
+  // 5. SCIENCE & SPACE — 1 Intro + 2 Middles + 1 Outro = 4
+  list.push(mkTpl('sc_i1','science','intro','Science & Space','Orbital Blueprint Cover','Coordinate reticle + framed space/lab hero','sci_cover',1,'WHY TIME SLOWS\nNEAR BLACK HOLES','Physics explained in plain English.',{badge:'SCIENCE'}));
+  list.push(mkTpl('sc_m0','science','middle','Frameworks','Formula Decoder','Glowing equation + 3 variable cards','sci_formula',0,'E = mc² DECODED','Energy equals mass times light speed squared',{badge:'EQUATION'}));
+  list.push(mkTpl('sc_m1','science','middle','Process & Timelines','Lab Sheet Card','Hypothesis → Method → Result breakdown','sci_experiment',0,'HOW WE PROVED IT','Three steps from theory to data',{badge:'LAB NOTE'}));
+  list.push(mkTpl('sc_o1','science','outro','Outros & CTAs','Science Stamp CTA','Key takeaway + Comment SPACE trigger','sci_outro',0,'COMMENT “SPACE”\nFOR THE SHEET.','Get the high-res physics cheat sheet in your DMs.',{badge:'CHEAT SHEET'}));
 
-  const trMid = [
-    ['Explainers','30-Second TL;DR','checklist',0,'30-SECOND TL;DR','All the context without the fluff'],
-    ['Explainers','How It Works (Steps)','timeline_v',0,'HOW IT WORKS','Step-by-step simple breakdown'],
-    ['Explainers','Core Feature Frame','photo_feature',1,'THE CORE MECHANIC','One visual showing how it operates'],
-    ['Explainers','Headline Over Visual','photo_top_head',1,'THE BIG IDEA','Why adoption spiked overnight'],
-    ['Explainers','Visual + Insight Box','photo_quote',1,'KEY INSIGHT','The detail everyone scrolled past'],
-    ['Explainers','Why Now?','quote_editorial',0,'WHY IT MATTERS NOW','Three converging trends made this inevitable'],
-    ['Comparisons','Old vs. New Way','two_col',0,'OLD VS. NEW','What gets replaced first'],
-    ['Comparisons','Who Wins vs. Loses','two_col',0,'WINNERS VS. LOSERS','Clear incentives across the market'],
-    ['Comparisons','Hype vs. Reality','two_col',0,'HYPE VS. REALITY','Separate signal from social noise'],
-    ['Comparisons','Myth vs. Truth','two_col',0,'MYTH VS. TRUTH','Common mistakes corrected cleanly'],
-    ['Comparisons','Side-by-Side Split','split_compare',2,'OPTION A VS. B','Quick visual decision helper'],
-    ['Comparisons','Stacked Contrast','stack_2',2,'BEFORE / AFTER','Same input, completely new outcome'],
-    ['Data & Growth','Viral Growth Curve','chart_trend',0,'ADOPTION CURVE','Momentum over consecutive quarters'],
-    ['Data & Growth','Market Share Donut','chart_donut',0,'SHARE BREAKDOWN','Where the attention actually goes'],
-    ['Data & Growth','Key Metric Trio','kpi_deck',0,'THREE KEY STATS','Numbers that explain the trend'],
-    ['Data & Growth','Ranked Leaders Bars','chart_bars',0,'TOP LEADERS','Horizontal ranked comparison'],
-    ['Data & Growth','Feature Matrix Table','table_matrix',0,'COMPARISON MATRIX','Side-by-side specs & strengths'],
-    ['Data & Growth','Column Comparison','chart_vbars',0,'GROWTH BY PERIOD','Bold vertical column chart'],
-    ['Data & Growth','Custom Data Image','photo_feature',1,'CUSTOM VISUAL','Drop your own chart graphic here'],
-    ['Timeline','Rise Timeline','timeline_v',0,'HOW IT EXPLODED','Key viral milestones in order'],
-    ['Timeline','Next Phase Roadmap','timeline_v',0,'WHAT COMES NEXT','Expected shifts over the next year'],
-    ['Timeline','Adoption Curve Steps','timeline_v',0,'ADOPTION PHASES','From early adopters to mainstream'],
-    ['Frameworks','Saveable Checklist','checklist',0,'ACTION CHECKLIST','Keep this handy to apply today'],
-    ['Frameworks','5-Rule Playbook','checklist',0,'5 KEY TAKEAWAYS','Core rules worth bookmarking'],
-    ['Frameworks','Single Big Prediction','big_number',0,'2027 OUTLOOK','Bold forecast backed by current slope'],
-    ['Frameworks','Expert Pull-Quote','quote_hero',0,'EXPERT INSIGHT','Concise summary quote worth sharing'],
-    ['Frameworks','3-Frame Case Study','strip_3',3,'CASE STUDY CUTS','Three visual proof moments'],
-    ['Frameworks','2×2 Examples Grid','grid_4',4,'REAL EXAMPLES','Four standout cases in one view'],
-    ['Frameworks','6-Signal Contact Wall','grid_6',6,'SIX EARLY SIGNALS','Spotting momentum before peaks'],
-    ['Frameworks','Hero + 2 Examples','grid_3',3,'PRIMARY & SUPPORT','Top example plus two proofs'],
-    ['Frameworks','2 Top + 1 Payoff','grid_3_inv',3,'CAUSE TO EFFECT','Two drivers creating one outcome'],
-    ['Frameworks','Three Pillars (3-Up)','portrait_3',3,'THREE PILLARS','The trio driving the trend'],
-    ['Explainers','Spotlight Figure','photo_circle',1,'WHO BUILT IT','The creator behind the movement'],
-    ['Explainers','Vertical Case Card','photo_tall',1,'SNAPSHOT CASE','Tall visual showcase + takeaway'],
-    ['Explainers','Wide Panorama','photo_wide',1,'MACRO VIEW','Wide frame capturing the scale'],
-    ['Explainers','Square Breakdown','photo_square',1,'CLOSE LOOK','1:1 detail shot + crisp caption'],
-    ['Explainers','Side Notes Explainer','photo_side_notes',1,'ANNOTATED VIEW','Image paired with fast bullet notes'],
-    ['Comparisons','Pros vs. Cons','two_col',0,'PROS VS. CONS','Balanced evaluation before jumping in'],
-    ['Comparisons','Free vs. Paid','two_col',0,'FREE VS. PAID','What you actually need to know'],
-    ['Data & Growth','Category Share Bars','chart_bars',0,'CATEGORY SHARE','Audience split by segment'],
-    ['Data & Growth','Platform Matrix','table_matrix',0,'PLATFORM GUIDE','Best fit by use case'],
-    ['Data & Growth','Retention Donut','chart_donut',0,'RETENTION SPLIT','Returning vs one-time viewers'],
-    ['Timeline','Quick History Arc','timeline_v',0,'ORIGIN STORY','From niche forum to mainstream'],
-    ['Frameworks','Summary Score','big_number',0,'HYPE SCORE','Real staying power rating'],
-    ['Frameworks','Final Cheat Sheet','checklist',0,'SAVE FOR LATER','Complete recap in one slide'],
-    ['Frameworks','One-Line Verdict','news_masthead',0,'FINAL VERDICT','Bottom line in plain English']
-  ];
-  trMid.forEach(([cat,name,ly,sl,h,s],i)=>list.push(mkTpl(`tr_m${i}`,'trending','middle',cat,name,s,ly,sl,h,s,{badge:cat.toUpperCase()})));
+  // 6. TECH & AI — 1 Intro + 2 Middles + 1 Outro = 4
+  list.push(mkTpl('tc_i1','tech','intro','Tech & AI','Terminal HUD Cover','Command-bar pill + crisp tech visual','tech_cover',1,'5 AI WORKFLOWS\nTHAT SAVE HOURS','Stop doing this manually in 2026.',{badge:'TECH & AI'}));
+  list.push(mkTpl('tc_m0','tech','middle','Frameworks','Architecture Stack','4-layer modern product stack cards','tech_stack',0,'MODERN AI STACK','From prompt interface to deployment',{badge:'STACK'}));
+  list.push(mkTpl('tc_m1','tech','middle','Process & Timelines','Pipeline Workflow','Input → Process → Output connected nodes','tech_workflow',0,'AUTOMATED PIPELINE','How one prompt ships three assets',{badge:'WORKFLOW'}));
+  list.push(mkTpl('tc_o1','tech','outro','Outros & CTAs','Terminal Copy CTA','Code-block DM trigger: Comment STACK','tech_outro',0,'COMMENT “STACK”\nFOR THE PROMPTS.','Copy-paste templates sent instantly.',{badge:'FREE PROMPTS'}));
 
-  // ---------- 5. SCIENCE & SPACE ----------
-  [
-    ['Diagonal Hook','Split-angle hero hook','cover_split_diag',1,'WHY TIME SLOWS','Physics in plain sight'],
-    ['Single Curtain','Dramatic discovery cover','curtain_single',1,'SPACE MYSTERY','What telescopes actually saw'],
-    ['Formula Card','Equation + labeled variables','sci_formula',0,'E = mc² DECODED','Energy equals mass × light speed²'],
-    ['Vocab Decoder','Term, phonetic, definition & example','edu_vocab',0,'ENTROPY','Why disorder always grows'],
-    ['FAQ Breakdown','Q&A myth-buster card','edu_faq',0,'DO STARS FALL?','3 questions everyone asks'],
-    ['Trend Chart','Dual-series data plot','chart_trend',0,'GLOBAL TEMP','Decade-by-decade comparison'],
-    ['DM Keyword CTA','Save-bait + comment trigger','cta_dm_keyword',0,'COMMENT "SPACE"','Get the full visual cheat sheet']
-  ].forEach(([name,best,ly,sl,h,s],i)=>list.push(mkTpl(`sc_t${i}`,'science',ly.startsWith('cover_')||ly.startsWith('curtain_')?'intro':(ly==='cta_dm_keyword'?'cta':'middle'),ly==='cta_dm_keyword'?'Outro & CTA':'Science',name,best,ly,sl,h,s,{badge:ly==='cta_dm_keyword'?'SAVE & DM':'SCIENCE'})));
+  // 7. PERSONAL FINANCE — 1 Intro + 2 Middles + 1 Outro = 4
+  list.push(mkTpl('fn_i1','finance','intro','Personal Finance','Ledger Statement Cover','Gold statement stripe + finance visual','fin_cover',1,'WHERE YOUR\nPAYCHECK LEAKS','Fix three silent money traps.',{badge:'FINANCE'}));
+  list.push(mkTpl('fn_m0','finance','middle','Data & Graphs','50/30/20 Budget Split','Proportional bar + 3 bucket cards','fin_budget',0,'MONTHLY SPLIT','Simple allocation rule that sticks',{badge:'BUDGET'}));
+  list.push(mkTpl('fn_m1','finance','middle','Data & Graphs','Compounding Ladder','Year 1 → Year 30 exponential steps','fin_compound',0,'TIME BEATS TIMING','Watch small habits compound',{badge:'COMPOUND'}));
+  list.push(mkTpl('fn_o1','finance','outro','Outros & CTAs','Gold Receipt CTA','Summary ledger + Comment BUDGET trigger','fin_outro',0,'COMMENT “BUDGET”\nFOR THE SHEET.','Free Google Sheet tracker delivered via DM.',{badge:'FREE SHEET'}));
 
-  // ---------- 6. TECH & AI ----------
-  [
-    ['Diagonal Hook','Bold AI/tech launch cover','cover_split_diag',1,'5 AI TOOLS','Replace 4 hours of busywork'],
-    ['Tech Stack','Layered architecture cards','tech_stack',0,'MODERN AI STACK','From prompt to shipped product'],
-    ['Plan A/B/C','Tiered roadmap options','plan_abc',0,'PICK YOUR PATH','Beginner to builder roadmap'],
-    ['Benchmark Bars','Glowing horizontal bars','chart_bars',0,'MODEL SPEED','Tokens per second comparison'],
-    ['Matrix Table','Feature matrix comparison','table_matrix',0,'TOOL MATRIX','Speed, cost, and context'],
-    ['DM Keyword CTA','Lead-magnet comment trigger','cta_dm_keyword',0,'COMMENT "STACK"','I will send the workflow PDF']
-  ].forEach(([name,best,ly,sl,h,s],i)=>list.push(mkTpl(`tc_t${i}`,'tech',ly.startsWith('cover_')?'intro':(ly==='cta_dm_keyword'?'cta':'middle'),ly==='cta_dm_keyword'?'Outro & CTA':'Tech & AI',name,best,ly,sl,h,s,{badge:ly==='cta_dm_keyword'?'FREE GUIDE':'TECH & AI'})));
+  // 8. FITNESS & HEALTH — 1 Intro + 2 Middles + 1 Outro = 4
+  list.push(mkTpl('ft_i1','fitness','intro','Fitness & Health','Training Log Cover','Diagonal accent cut + athlete hero photo','fit_cover',1,'FIX YOUR POSTURE\nIN 10 MINUTES','Simple daily reset that lasts.',{badge:'FITNESS'}));
+  list.push(mkTpl('ft_m0','fitness','middle','Process & Timelines','Workout Routine Card','5 exercises with sets/reps/rest pills','fit_workout',0,'UPPER BODY DAY','Save this before your next session',{badge:'WORKOUT'}));
+  list.push(mkTpl('ft_m1','fitness','middle','Data & Graphs','Macro Split Card','Protein / Carbs / Fats horizontal bars','fit_macros',0,'DAILY MACROS','Hit your protein target first',{badge:'NUTRITION'}));
+  list.push(mkTpl('ft_o1','fitness','outro','Outros & CTAs','Gym Timer CTA','Save-to-folder badge + Comment PLAN','fit_outro',0,'COMMENT “PLAN”\nFOR THE 4-WEEK SPLIT.','Printable gym log sent straight to your inbox.',{badge:'FREE PLAN'}));
 
-  // ---------- 7. PERSONAL FINANCE ----------
-  [
-    ['Diagonal Hook','Stop-the-scroll money hook','cover_split_diag',1,'THE 50/30/20 FIX','Where your paycheck leaks'],
-    ['Budget Split','Proportional allocation bars','fin_budget',0,'MONTHLY SPLIT','Simple rule that actually sticks'],
-    ['Plan A/B/C','3 wealth strategies','plan_abc',0,'MONEY PLAYBOOK','Choose your risk level'],
-    ['KPI Deck','4 key financial stats','kpi_deck',0,'NET WORTH CHECK','Monthly snapshot metrics'],
-    ['FAQ Breakdown','Common money myths','edu_faq',0,'INVESTING FAQ','Answers before you buy'],
-    ['DM Keyword CTA','Spreadsheet DM trigger','cta_dm_keyword',0,'COMMENT "BUDGET"','Get the Notion + Sheet template']
-  ].forEach(([name,best,ly,sl,h,s],i)=>list.push(mkTpl(`fn_t${i}`,'finance',ly.startsWith('cover_')?'intro':(ly==='cta_dm_keyword'?'cta':'middle'),ly==='cta_dm_keyword'?'Outro & CTA':'Finance',name,best,ly,sl,h,s,{badge:ly==='cta_dm_keyword'?'FREE SHEET':'FINANCE'})));
+  // 9. BUSINESS & GROWTH — 1 Intro + 2 Middles + 1 Outro = 4
+  list.push(mkTpl('bs_i1','business','intro','Business & Growth','Case Study Cover','Diagonal split photo + bold revenue hook','biz_cover',1,'$0 TO $10K/MO\nBREAKDOWN','The exact offer structure that scaled.',{badge:'CASE STUDY'}));
+  list.push(mkTpl('bs_m0','business','middle','Comparisons','Plan A / B / C','Three-column tiered strategy framework','plan_abc',0,'PICK YOUR PATH','Choose the growth model that fits',{badge:'STRATEGY'}));
+  list.push(mkTpl('bs_m1','business','middle','Data & Graphs','Conversion Funnel','4-stage shrinking trapezoid funnel','biz_funnel',0,'CONTENT FUNNEL','Turn casual views into booked calls',{badge:'FUNNEL'}));
+  list.push(mkTpl('bs_o1','business','outro','Outros & CTAs','Playbook DM CTA','Crimson pill trigger: Comment PLAYBOOK','biz_outro',0,'COMMENT “PLAYBOOK”\nFOR THE SWIPE FILE.','Full messaging & pricing deck included.',{badge:'PLAYBOOK'}));
 
-  // ---------- 8. FITNESS & HEALTH ----------
-  [
-    ['Diagonal Hook','High-contrast training hook','cover_split_diag',1,'FIX YOUR POSTURE','10-minute daily reset'],
-    ['Workout Card','Exercise rows with sets & reps','fit_workout',0,'UPPER BODY DAY','Save this for your next session'],
-    ['Checklist','Form cues & habit checklist','checklist',0,'WARM-UP CHECK','Never skip these 4 steps'],
-    ['Vertical Bars','Volume comparison chart','chart_vbars',0,'WEEKLY SETS','Optimal hypertrophy range'],
-    ['Before / After','Split comparison layout','split_compare',0,'BUSY VS SMART','Why 45 minutes beats 2 hours'],
-    ['DM Keyword CTA','Routine DM trigger','cta_dm_keyword',0,'COMMENT "PLAN"','Send the 4-week split']
-  ].forEach(([name,best,ly,sl,h,s],i)=>list.push(mkTpl(`ft_t${i}`,'fitness',ly.startsWith('cover_')?'intro':(ly==='cta_dm_keyword'?'cta':'middle'),ly==='cta_dm_keyword'?'Outro & CTA':'Fitness',name,best,ly,sl,h,s,{badge:ly==='cta_dm_keyword'?'SAVE ROUTINE':'FITNESS'})));
+  // 10. HISTORY & ORIGINS — 1 Intro + 2 Middles + 1 Outro = 4
+  list.push(mkTpl('hs_i1','history','intro','History & Origins','Archival Dossier Cover','Framed archival photo + gold year stamp','hist_cover',1,'HOW EMPIRES FELL\nFROM WITHIN','Three patterns history keeps repeating.',{badge:'ARCHIVE'}));
+  list.push(mkTpl('hs_m0','history','middle','Timeline','Era Timeline','4-date vertical timeline with year badges','hist_era',0,'KEY TURNING POINTS','Four centuries on one vertical rail',{badge:'TIMELINE'}));
+  list.push(mkTpl('hs_m1','history','middle','Editorial','Artifact Plaque','Museum-style photo + historical caption','hist_artifact',1,'PRIMARY SOURCE','What survived tells the real story',{badge:'ARTIFACT'}));
+  list.push(mkTpl('hs_o1','history','outro','Outros & CTAs','Reading List CTA','Archival seal + Comment HISTORY trigger','hist_outro',0,'COMMENT “HISTORY”\nFOR 5 BOOKS.','Curated primary-source reading list.',{badge:'BOOKS'}));
 
-  // ---------- 9. BUSINESS & GROWTH ----------
-  [
-    ['Diagonal Hook','Case-study opener','cover_split_diag',1,'$0 TO $10K/MO','The exact offer breakdown'],
-    ['Plan A/B/C','Offer tier framework','plan_abc',0,'GROWTH PATHS','Pick the model that fits you'],
-    ['Tech Stack','Growth funnel layers','tech_stack',0,'CONTENT FUNNEL','Turn views into leads'],
-    ['FAQ Breakdown','Objection-handling Q&A','edu_faq',0,'BUYER FAQ','Clear doubts before the pitch'],
-    ['Donut Split','Revenue mix chart','chart_donut',0,'REVENUE MIX','Recurring vs one-off sales'],
-    ['DM Keyword CTA','Lead magnet trigger','cta_dm_keyword',0,'COMMENT "PLAYBOOK"','Get the full swipe file']
-  ].forEach(([name,best,ly,sl,h,s],i)=>list.push(mkTpl(`bs_t${i}`,'business',ly.startsWith('cover_')?'intro':(ly==='cta_dm_keyword'?'cta':'middle'),ly==='cta_dm_keyword'?'Outro & CTA':'Business',name,best,ly,sl,h,s,{badge:ly==='cta_dm_keyword'?'PLAYBOOK':'BUSINESS'})));
+  // 11. TRAVEL & PLACES — 1 Intro + 2 Middles + 1 Outro = 4
+  list.push(mkTpl('trv_i1','travel','intro','Travel & Places','Boarding Pass Cover','Route header + postcard photo frame','trv_cover',1,'5 DAYS IN TOKYO\nNO TOURIST TRAPS','Exact neighborhood route we walked.',{badge:'ITINERARY'}));
+  list.push(mkTpl('trv_m0','travel','middle','Timeline','Route Stops Card','Dashed itinerary path + numbered pins','travel_route',0,'DAY-BY-DAY ROUTE','Morning coffee to golden-hour view',{badge:'ROUTE'}));
+  list.push(mkTpl('trv_m1','travel','middle','Frameworks','Local Tips Grid','2×2 Know Before You Go stamp cards','trv_tips',0,'BEFORE YOU GO','Four rules locals wish tourists knew',{badge:'TIPS'}));
+  list.push(mkTpl('trv_o1','travel','outro','Outros & CTAs','Luggage Tag CTA','Pinned map card + Comment MAP trigger','trv_outro',0,'COMMENT “MAP”\nFOR ALL 18 PINS.','Direct Google Maps link sent via DM.',{badge:'FREE MAP'}));
 
-  // ---------- 10. HISTORY & ORIGINS ----------
-  [
-    ['Diagonal Hook','Archival mystery cover','cover_split_diag',1,'HOW EMPIRES FELL','3 mistakes that repeat'],
-    ['Era Timeline','Year badges + historical milestones','hist_era',0,'KEY TURNING POINTS','A century in four dates'],
-    ['Editorial Quote','Primary-source quote card','quote_editorial',0,'THE LETTER','Words that changed policy'],
-    ['Vocab Decoder','Historical term card','edu_vocab',0,'REALPOLITIK','Power before ideology'],
-    ['Big Stat','Headline historical figure','big_number',0,'1,000 YEARS','Span of the Silk Road'],
-    ['DM Keyword CTA','Reading list trigger','cta_dm_keyword',0,'COMMENT "HISTORY"','Get the 5-book reading list']
-  ].forEach(([name,best,ly,sl,h,s],i)=>list.push(mkTpl(`hs_t${i}`,'history',ly.startsWith('cover_')?'intro':(ly==='cta_dm_keyword'?'cta':'middle'),ly==='cta_dm_keyword'?'Outro & CTA':'History',name,best,ly,sl,h,s,{badge:ly==='cta_dm_keyword'?'READING LIST':'HISTORY'})));
+  // 12. MINDSET & VOCAB — 1 Intro + 3 Middles + 1 Outro = 5
+  list.push(mkTpl('md_i1','mindset','intro','Mindset & Vocab','Glass Journal Cover','Serene centered quote-style hook card','mind_cover',0,'STOP OVERTHINKING.\nSTART SHIPPING V1.','One mental shift to kill hesitation.',{badge:'MINDSET'}));
+  list.push(mkTpl('md_m0','mindset','middle','Comparisons','Mindset Swap','Old Thought → Reframe dual arrow cards','mind_swap',0,'INSTEAD OF THIS...','Say this to yourself under pressure',{badge:'REFRAME'}));
+  list.push(mkTpl('md_m1','mindset','middle','Editorial','Vocab Decoder','Word, phonetic, definition & practice box','edu_vocab',0,'EQUANIMITY','Staying composed when stakes spike',{badge:'VOCAB'}));
+  list.push(mkTpl('md_m2','mindset','middle','Editorial','Self-Coach FAQ','3-card Q&A myth-buster stack','edu_faq',0,'STUCK LATELY?','Three honest questions to reset fast',{badge:'FAQ'}));
+  list.push(mkTpl('md_o1','mindset','outro','Outros & CTAs','7-Day Reset CTA','Calm reflection card + Comment RESET','mind_outro',0,'COMMENT “RESET”\nFOR 7 PROMPTS.','One daily journal question for a week.',{badge:'PROMPTS'}));
 
-  // ---------- 11. TRAVEL & PLACES ----------
-  [
-    ['Diagonal Hook','Destination hook cover','cover_split_diag',1,'5 DAYS IN TOKYO','Skip the tourist traps'],
-    ['Route Stops','Connected itinerary path card','travel_route',0,'DAY-BY-DAY ROUTE','Morning to sunset stops'],
-    ['Budget Split','Trip cost allocation','fin_budget',0,'TRIP BUDGET','Where your money goes'],
-    ['4-Frame Grid','Highlights photo grid','grid_4',4,'HIDDEN CORNERS','Four spots worth the walk'],
-    ['Checklist','Packing essentials card','checklist',0,'PACK SMART','Carry-on only checklist'],
-    ['DM Keyword CTA','Map link trigger','cta_dm_keyword',0,'COMMENT "MAP"','Get the pinned Google Map']
-  ].forEach(([name,best,ly,sl,h,s],i)=>list.push(mkTpl(`trv_t${i}`,'travel',ly.startsWith('cover_')?'intro':(ly==='cta_dm_keyword'?'cta':'middle'),ly==='cta_dm_keyword'?'Outro & CTA':'Travel',name,best,ly,sl,h,s,{badge:ly==='cta_dm_keyword'?'FREE MAP':'TRAVEL'})));
-
-  // ---------- 12. MINDSET & VOCAB ----------
-  [
-    ['Diagonal Hook','Reframe hook cover','cover_split_diag',1,'STOP OVERTHINKING','One mental shift today'],
-    ['Mindset Swap','Old thought → New reframe arrows','mind_swap',0,'INSTEAD OF THIS...','Say this to yourself'],
-    ['Vocab Decoder','Power word card','edu_vocab',0,'EQUANIMITY','Calm under heavy pressure'],
-    ['Hero Quote','Big typographic takeaway','quote_hero',0,'CLARITY FIRST','Action cures anxiety'],
-    ['FAQ Breakdown','Self-coaching Q&A','edu_faq',0,'STUCK LATELY?','Three honest prompts'],
-    ['DM Keyword CTA','Journal prompt trigger','cta_dm_keyword',0,'COMMENT "RESET"','Get 7 daily prompts']
-  ].forEach(([name,best,ly,sl,h,s],i)=>list.push(mkTpl(`md_t${i}`,'mindset',ly.startsWith('cover_')?'intro':(ly==='cta_dm_keyword'?'cta':'middle'),ly==='cta_dm_keyword'?'Outro & CTA':'Mindset',name,best,ly,sl,h,s,{badge:ly==='cta_dm_keyword'?'PROMPTS':'MINDSET'})));
-
-  const seen=new Set();
-  return list.filter(t=>{ const k=`${t.niche}|${t.layout}`; if(seen.has(k)) return false; seen.add(k); return true; });
+  return list;
 }
 
 const ALL_TEMPLATES = buildAllTemplates();
-const UNIQUE_TEMPLATES = (() => {
-  const seen = new Set();
-  return ALL_TEMPLATES.filter(t => { if (seen.has(t.layout)) return false; seen.add(t.layout); return true; });
-})();
-
+const UNIQUE_TEMPLATES = ALL_TEMPLATES;
 // =========================================================================
 // STATE
 // =========================================================================
@@ -1252,7 +1058,7 @@ function renderTemplate(ctx, tpl, data, isMini=false, isExport=false) {
       ctx.fillText(it.desc||'',SAFE_L+116,iy+Math.max(58,ch*0.52),SAFE_W-148);
     });
     if(rec) addHit('data',SAFE_L,ty,SAFE_W,items.length*sh);
-  } else {
+  } else if (['chart_bars','chart_vbars','chart_trend','chart_donut','table_matrix','kpi_deck'].includes(ly)) {
     // Data / Graphs
     const endH=drawHead(SAFE_L,176,hSz,SAFE_W); drawSub(SAFE_L,endH+10,23,SAFE_W);
     drawCard(ctx,SAFE_L,352,SAFE_W,720,16,{shadow:!isMini});
@@ -1361,284 +1167,437 @@ function renderTemplate(ctx, tpl, data, isMini=false, isExport=false) {
       plot(s1,COL.goldHi,'rgba(212,175,90,0.30)',-18);
       data.trendLabels.forEach((lb,i)=>{ ctx.font='600 20px Inter,sans-serif'; ctx.fillStyle=COL.body; ctx.textAlign='center'; ctx.textBaseline='top'; ctx.fillText(lb,tx(i,data.trendLabels.length),yB+20); });
     }
-    // ---------- 12 NEW NICHE-SPECIFIC UNIQUE LAYOUTS ----------
-    else if (ly==='cover_split_diag') {
-      // Diagonal split photo hero + angled obsidian crimson panel
-      drawSlot(ctx,0,0,0,W,780,0,data.slots[0],isMini,rec,state.selected,data);
-      ctx.save();
-      ctx.beginPath(); ctx.moveTo(0,660); ctx.lineTo(W,520); ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath();
-      const pg=ctx.createLinearGradient(0,520,0,H);
-      pg.addColorStop(0,'rgba(24,10,14,0.96)'); pg.addColorStop(0.55,'rgba(12,8,10,0.98)'); pg.addColorStop(1,'#070608');
-      ctx.fillStyle=pg; ctx.fill();
-      ctx.beginPath(); ctx.moveTo(0,660); ctx.lineTo(W,520);
-      ctx.strokeStyle='#E6C36B'; ctx.lineWidth=4.5;
-      if(!isMini){ ctx.shadowColor='rgba(212,175,90,0.65)'; ctx.shadowBlur=18; }
-      ctx.stroke(); ctx.restore();
-      drawHead(ctx,headTxt,SAFE_L,760,952,isMini?96:98,2.5,COL.white,data.headAlign||'left',rec,true);
-      drawSub(ctx,subTxt,SAFE_L,1010,920,isMini?36:34,COL.champ,data.subAlign||'left',rec,2);
-      drawCard(ctx,SAFE_L,1110,430,72,36,'#7A0D18',COL.gold);
-      ctx.save(); ctx.font='700 24px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText('SWIPE TO BREAK IT DOWN  →',SAFE_L+215,1146); ctx.restore();
-    }
-    else if (ly==='sci_formula') {
-      const hy=drawHead(ctx,headTxt,SAFE_L,230,952,92,2,COL.white,data.headAlign||'center',rec,true);
-      drawSub(ctx,subTxt,SAFE_L,hy+10,952,29,COL.champ,data.subAlign||'center',rec,1);
-      drawCard(ctx,SAFE_L,hy+90,952,250,28,'#260C12',COL.gold);
-      ctx.save();
-      if(!isMini){ ctx.shadowColor='rgba(212,175,90,0.45)'; ctx.shadowBlur=26; }
-      ctx.font='700 108px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText('E  =  m · c²',540,hy+215);
-      ctx.restore();
-      const vars=[['E','Energy','Total mass-energy equivalent'],['m','Mass','Matter at rest (kg)'],['c²','Speed of Light²','Constant × 9×10¹⁶ m²/s²']];
-      vars.forEach(([sym,name,desc],i)=>{
-        const cx=SAFE_L+i*326, cw=300, cy=hy+380;
-        drawCard(ctx,cx,cy,cw,260,22,'rgba(30,14,18,0.86)',COL.goldDim);
-        ctx.save(); ctx.font='700 62px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.textBaseline='top';
-        ctx.fillText(sym,cx+cw/2,cy+30);
-        ctx.font='700 26px Oswald,sans-serif'; ctx.fillStyle=COL.white; ctx.fillText(name.toUpperCase(),cx+cw/2,cy+118);
-        ctx.font='400 21px Inter,sans-serif'; ctx.fillStyle=COL.body;
-        wrap(ctx,desc,cw-36).slice(0,2).forEach((ln,j)=>ctx.fillText(ln,cx+cw/2,cy+164+j*28));
-        ctx.restore();
-      });
-    }
-    else if (ly==='tech_stack') {
-      const hy=drawHead(ctx,headTxt,SAFE_L,220,952,88,2,COL.white,data.headAlign||'left',rec,true);
-      drawSub(ctx,subTxt,SAFE_L,hy+8,952,28,COL.champ,data.subAlign||'left',rec,1);
-      const layers=[
-        ['LAYER 01','INTERFACE','Clean UX, instant feedback & clear prompts','#A61C28'],
-        ['LAYER 02','ORCHESTRATION','Agents, routing, memory & tool calls','#8A5A1E'],
-        ['LAYER 03','MODELS & DATA','Reasoning core + verified retrieval','#7A0D18'],
-        ['LAYER 04','INFRASTRUCTURE','Fast caching, evals & zero-downtime deploy','#5A4620']
-      ];
-      layers.forEach(([tag,title,desc,acc],i)=>{
-        const inset=i*22, cw=952-inset*2, x=SAFE_L+inset, y=hy+85+i*168, ch=142;
-        drawCard(ctx,x,y,cw,ch,22,'rgba(24,14,17,0.9)',COL.gold);
-        ctx.save(); ctx.fillStyle=acc; ctx.beginPath(); rr(ctx,x+16,y+24,10,ch-48,5); ctx.fill();
-        ctx.font='700 18px Inter,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='left'; ctx.textBaseline='top';
-        ctx.fillText(tag,x+44,y+24);
-        ctx.font='700 40px Oswald,sans-serif'; ctx.fillStyle=COL.white; ctx.fillText(title,x+44,y+50);
-        ctx.font='400 22px Inter,sans-serif'; ctx.fillStyle=COL.body; ctx.fillText(desc,x+44,y+100);
-        ctx.restore();
-      });
-    }
-    else if (ly==='fin_budget') {
-      const hy=drawHead(ctx,headTxt,SAFE_L,220,952,88,2,COL.white,data.headAlign||'left',rec,true);
-      drawSub(ctx,subTxt,SAFE_L,hy+8,952,28,COL.champ,data.subAlign||'left',rec,1);
-      const segs=[['NEEDS',50,'#D4AF5A','Rent, bills, groceries & transit'],['WANTS',30,'#A61C28','Dining, hobbies & upgrades'],['SAVE',20,'#E6C36B','Index funds & emergency cash']];
-      const by=hy+86, bh=96;
-      drawCard(ctx,SAFE_L,by,952,bh,22,'rgba(20,12,14,0.92)',COL.gold);
-      let sx=SAFE_L+10; const innerW=932;
-      segs.forEach(([lb,pct,col],i)=>{
-        const sw=Math.round(innerW*(pct/100))-(i<2?6:0);
-        ctx.save(); ctx.fillStyle=col; ctx.globalAlpha=0.88; ctx.beginPath(); rr(ctx,sx,by+12,sw,bh-24,14); ctx.fill();
-        ctx.globalAlpha=1; ctx.font='700 30px Oswald,sans-serif'; ctx.fillStyle=i===1?'#FFF':'#140D0E';
-        ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(`${pct}%`,sx+sw/2,by+bh/2); ctx.restore();
-        sx+=sw+6;
-      });
-      segs.forEach(([lb,pct,col,desc],i)=>{
-        const cy=by+142+i*152;
-        drawCard(ctx,SAFE_L,cy,952,130,20,'rgba(24,14,16,0.88)',COL.goldDim);
-        ctx.save();
-        ctx.font='700 58px Oswald,sans-serif'; ctx.fillStyle=col; ctx.textAlign='left'; ctx.textBaseline='middle';
-        ctx.fillText(`${pct}%`,SAFE_L+36,cy+65);
-        ctx.font='700 34px Oswald,sans-serif'; ctx.fillStyle=COL.white; ctx.fillText(lb,SAFE_L+185,cy+46);
-        ctx.font='400 24px Inter,sans-serif'; ctx.fillStyle=COL.body; ctx.fillText(desc,SAFE_L+185,cy+88);
-        ctx.restore();
-      });
-    }
-    else if (ly==='fit_workout') {
-      const hy=drawHead(ctx,headTxt,SAFE_L,220,952,88,2,COL.white,data.headAlign||'left',rec,true);
-      drawSub(ctx,subTxt,SAFE_L,hy+8,952,28,COL.champ,data.subAlign||'left',rec,1);
-      const ex=[
-        ['01','Incline DB Press','4 × 8–10','90s rest'],
-        ['02','Weighted Pull-Ups','4 × 6–8','120s rest'],
-        ['03','Seated Cable Row','3 × 10–12','75s rest'],
-        ['04','Lateral Raises','3 × 15–20','60s rest'],
-        ['05','Cable Face Pulls','3 × 15','60s rest']
-      ];
-      ex.forEach(([n,name,sets,rest],i)=>{
-        const y=hy+86+i*126;
-        drawCard(ctx,SAFE_L,y,952,106,18,'rgba(22,14,16,0.9)',COL.goldDim);
-        ctx.save();
-        ctx.fillStyle='#7A0D18'; ctx.beginPath(); rr(ctx,SAFE_L+18,y+18,70,70,14); ctx.fill();
-        ctx.strokeStyle=COL.gold; ctx.lineWidth=2; ctx.stroke();
-        ctx.font='700 30px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.textBaseline='middle';
-        ctx.fillText(n,SAFE_L+53,y+53);
-        ctx.font='700 32px Oswald,sans-serif'; ctx.fillStyle=COL.white; ctx.textAlign='left'; ctx.fillText(name,SAFE_L+114,y+40);
-        ctx.font='500 20px Inter,sans-serif'; ctx.fillStyle=COL.champ; ctx.fillText(`Rest: ${rest}`,SAFE_L+114,y+76);
-        ctx.fillStyle='rgba(212,175,90,0.16)'; ctx.beginPath(); rr(ctx,SAFE_R-210,y+24,186,58,14); ctx.fill();
-        ctx.strokeStyle=COL.gold; ctx.lineWidth=1.8; ctx.stroke();
-        ctx.font='700 28px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.fillText(sets,SAFE_R-117,y+54);
-        ctx.restore();
-      });
-    }
-    else if (ly==='edu_faq') {
-      const hy=drawHead(ctx,headTxt,SAFE_L,220,952,88,2,COL.white,data.headAlign||'left',rec,true);
-      drawSub(ctx,subTxt,SAFE_L,hy+8,952,28,COL.champ,data.subAlign||'left',rec,1);
-      const qas=[
-        ['Is this actually worth starting now?','Yes — small consistent loops beat waiting for perfect timing.'],
-        ['What is the #1 mistake beginners make?','Skipping fundamentals to chase shortcuts before testing once.'],
-        ['How long before results show up?','Expect visible traction after 4–6 focused weekly iterations.']
-      ];
-      qas.forEach(([q,a],i)=>{
-        const y=hy+86+i*212;
-        drawCard(ctx,SAFE_L,y,952,186,22,'rgba(24,13,16,0.92)',COL.gold);
-        ctx.save();
-        ctx.fillStyle='#A61C28'; ctx.beginPath(); rr(ctx,SAFE_L+26,y+26,48,48,12); ctx.fill();
-        ctx.font='700 28px Oswald,sans-serif'; ctx.fillStyle='#FFF'; ctx.textAlign='center'; ctx.textBaseline='middle';
-        ctx.fillText('Q',SAFE_L+50,y+50);
-        ctx.font='700 30px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='left'; ctx.textBaseline='top';
-        ctx.fillText(q,SAFE_L+92,y+30);
-        ctx.fillStyle='rgba(212,175,90,0.22)'; ctx.fillRect(SAFE_L+26,y+92,900,1.5);
-        ctx.font='500 25px Inter,sans-serif'; ctx.fillStyle=COL.white;
-        wrap(ctx,a,860).slice(0,2).forEach((ln,j)=>ctx.fillText(ln,SAFE_L+32,y+110+j*32));
-        ctx.restore();
-      });
-    }
-    else if (ly==='edu_vocab') {
-      drawCard(ctx,SAFE_L,260,952,790,30,'rgba(26,11,15,0.94)',COL.gold);
-      ctx.save();
-      ctx.font='600 22px Inter,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='left'; ctx.textBaseline='top';
-      ctx.fillText('WORD / CONCEPT',SAFE_L+54,316);
-      ctx.font='700 94px Oswald,sans-serif'; ctx.fillStyle=COL.white;
-      ctx.fillText((headTxt||'CONCEPT').split('\n')[0].slice(0,14),SAFE_L+54,358);
-      ctx.font='italic 30px Georgia,serif'; ctx.fillStyle=COL.champ;
-      ctx.fillText('/  key  •  noun  /',SAFE_L+54,484);
-      ctx.fillStyle='rgba(212,175,90,0.38)'; ctx.fillRect(SAFE_L+54,556,844,2);
-      ctx.font='600 20px Inter,sans-serif'; ctx.fillStyle=COL.ruby; ctx.fillText('DEFINITION',SAFE_L+54,592);
-      ctx.font='500 36px Inter,sans-serif'; ctx.fillStyle=COL.white;
-      wrap(ctx,subTxt||'A clear, memorable definition explained in plain language.',830).slice(0,3).forEach((ln,j)=>ctx.fillText(ln,SAFE_L+54,634+j*48));
-      drawCard(ctx,SAFE_L+48,826,856,166,20,'rgba(122,13,24,0.34)',COL.goldDim);
-      ctx.font='600 18px Inter,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.fillText('IN PRACTICE',SAFE_L+80,858);
-      ctx.font='400 26px Inter,sans-serif'; ctx.fillStyle=COL.champ;
-      ctx.fillText('“Use this mental model next time you make a high-stakes call.”',SAFE_L+80,898);
-      ctx.restore();
-    }
-    else if (ly==='plan_abc') {
-      const hy=drawHead(ctx,headTxt,SAFE_L,220,952,88,2,COL.white,data.headAlign||'center',rec,true);
-      drawSub(ctx,subTxt,SAFE_L,hy+8,952,28,COL.champ,data.subAlign||'center',rec,1);
-      const plans=[
-        ['PLAN A','FAST START','Low cost, ship in 48 hours and test demand.','#9A9284',false],
-        ['PLAN B','BEST FIT','Balanced effort, repeatable system, compounding upside.','#D4AF5A',true],
-        ['PLAN C','ALL IN','High leverage play once proof of concept works.','#A61C28',false]
-      ];
-      plans.forEach(([tag,title,desc,col,hi],i)=>{
-        const cw=300, cx=SAFE_L+i*326, cy=hy+(hi?96:132), ch=hi?540:470;
-        drawCard(ctx,cx,cy,cw,ch,26,hi?'rgba(56,12,18,0.92)':'rgba(22,14,16,0.88)',hi?COL.goldHi:COL.goldDim);
-        ctx.save();
-        if(hi){ ctx.fillStyle='#D4AF5A'; ctx.beginPath(); rr(ctx,cx+cw/2-78,cy-18,156,36,18); ctx.fill();
-          ctx.font='700 16px Inter,sans-serif'; ctx.fillStyle='#140D0E'; ctx.textAlign='center'; ctx.textBaseline='middle';
-          ctx.fillText('RECOMMENDED',cx+cw/2,cy); }
-        ctx.font='700 22px Inter,sans-serif'; ctx.fillStyle=col; ctx.textAlign='center'; ctx.textBaseline='top';
-        ctx.fillText(tag,cx+cw/2,cy+50);
-        ctx.font='700 44px Oswald,sans-serif'; ctx.fillStyle=COL.white; ctx.fillText(title,cx+cw/2,cy+98);
-        ctx.fillStyle='rgba(212,175,90,0.28)'; ctx.fillRect(cx+36,cy+170,cw-72,1.5);
-        ctx.font='400 24px Inter,sans-serif'; ctx.fillStyle=COL.body;
-        wrap(ctx,desc,cw-48).slice(0,4).forEach((ln,j)=>ctx.fillText(ln,cx+cw/2,cy+210+j*34));
-        ctx.restore();
-      });
-    }
-    else if (ly==='hist_era') {
-      const hy=drawHead(ctx,headTxt,SAFE_L,220,952,88,2,COL.white,data.headAlign||'left',rec,true);
-      drawSub(ctx,subTxt,SAFE_L,hy+8,952,28,COL.champ,data.subAlign||'left',rec,1);
-      const eras=[
-        ['1450','PRINTING ERA','Knowledge spreads beyond monasteries.'],
-        ['1760','STEAM POWER','Factories reshape cities and trade.'],
-        ['1969','ORBITAL AGE','Humanity lands on another world.'],
-        ['2026','AGENTIC AI','Software begins reasoning and acting.']
-      ];
-      ctx.save(); ctx.strokeStyle='rgba(212,175,90,0.45)'; ctx.lineWidth=3;
-      ctx.beginPath(); ctx.moveTo(SAFE_L+175,hy+140); ctx.lineTo(SAFE_L+175,hy+660); ctx.stroke(); ctx.restore();
-      eras.forEach(([yr,title,desc],i)=>{
-        const y=hy+102+i*154;
-        ctx.save();
-        ctx.fillStyle='#7A0D18'; ctx.beginPath(); rr(ctx,SAFE_L,y+24,132,58,14); ctx.fill();
-        ctx.strokeStyle=COL.gold; ctx.lineWidth=2.5; ctx.stroke();
-        ctx.font='700 32px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.textBaseline='middle';
-        ctx.fillText(yr,SAFE_L+66,y+53);
-        ctx.beginPath(); ctx.arc(SAFE_L+175,y+53,12,0,Math.PI*2); ctx.fillStyle=COL.goldHi; ctx.fill();
-        ctx.restore();
-        drawCard(ctx,SAFE_L+218,y,734,112,18,'rgba(24,14,16,0.9)',COL.goldDim);
-        ctx.save(); ctx.font='700 32px Oswald,sans-serif'; ctx.fillStyle=COL.white; ctx.textAlign='left'; ctx.textBaseline='top';
-        ctx.fillText(title,SAFE_L+248,y+20);
-        ctx.font='400 22px Inter,sans-serif'; ctx.fillStyle=COL.body; ctx.fillText(desc,SAFE_L+248,y+64); ctx.restore();
-      });
-    }
-    else if (ly==='travel_route') {
-      const hy=drawHead(ctx,headTxt,SAFE_L,220,952,88,2,COL.white,data.headAlign||'left',rec,true);
-      drawSub(ctx,subTxt,SAFE_L,hy+8,952,28,COL.champ,data.subAlign||'left',rec,1);
-      const stops=[
-        ['08:30','COFFEE & MARKET','Start early before crowds arrive.'],
-        ['11:00','OLD QUARTER WALK','Best street photography lighting.'],
-        ['14:30','LOCAL LUNCH SPOT','Two blocks off the main avenue.'],
-        ['17:45','SUNSET VIEWPOINT','Arrive 30 min before golden hour.']
-      ];
-      ctx.save(); ctx.setLineDash([10,10]); ctx.strokeStyle=COL.gold; ctx.lineWidth=3.5;
-      ctx.beginPath(); ctx.moveTo(SAFE_L+52,hy+148); ctx.lineTo(SAFE_L+52,hy+650); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
-      stops.forEach(([tm,place,note],i)=>{
-        const y=hy+102+i*154;
-        ctx.save();
-        ctx.fillStyle='#A61C28'; ctx.beginPath(); ctx.arc(SAFE_L+52,y+56,28,0,Math.PI*2); ctx.fill();
-        ctx.strokeStyle=COL.goldHi; ctx.lineWidth=3; ctx.stroke();
-        ctx.font='700 22px Oswald,sans-serif'; ctx.fillStyle='#FFF'; ctx.textAlign='center'; ctx.textBaseline='middle';
-        ctx.fillText(String(i+1),SAFE_L+52,y+56);
-        ctx.restore();
-        drawCard(ctx,SAFE_L+108,y,844,116,20,'rgba(24,14,16,0.9)',COL.goldDim);
-        ctx.save();
-        ctx.font='700 20px Inter,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='left'; ctx.textBaseline='top';
-        ctx.fillText(tm,SAFE_L+140,y+20);
-        ctx.font='700 34px Oswald,sans-serif'; ctx.fillStyle=COL.white; ctx.fillText(place,SAFE_L+228,y+14);
-        ctx.font='400 22px Inter,sans-serif'; ctx.fillStyle=COL.body; ctx.fillText(note,SAFE_L+140,y+66);
-        ctx.restore();
-      });
-    }
-    else if (ly==='mind_swap') {
-      const hy=drawHead(ctx,headTxt,SAFE_L,220,952,88,2,COL.white,data.headAlign||'center',rec,true);
-      drawSub(ctx,subTxt,SAFE_L,hy+8,952,28,COL.champ,data.subAlign||'center',rec,1);
-      const swaps=[
-        ['“I’m not ready yet.”','“I learn fastest by shipping v1.”'],
-        ['“What if it fails?”','“What if it works better than planned?”'],
-        ['“I don’t have time.”','“This isn’t my top priority today.”']
-      ];
-      swaps.forEach(([bad,good],i)=>{
-        const y=hy+102+i*192;
-        drawCard(ctx,SAFE_L,y,420,154,22,'rgba(36,12,16,0.86)','rgba(166,28,40,0.65)');
-        drawCard(ctx,SAFE_R-420,y,420,154,22,'rgba(28,22,12,0.9)',COL.gold);
-        ctx.save();
-        ctx.font='700 18px Inter,sans-serif'; ctx.fillStyle='#E86D77'; ctx.textAlign='center'; ctx.textBaseline='top';
-        ctx.fillText('✕  OLD THOUGHT',SAFE_L+210,y+26);
-        ctx.font='500 25px Inter,sans-serif'; ctx.fillStyle=COL.body;
-        wrap(ctx,bad,360).slice(0,2).forEach((ln,j)=>ctx.fillText(ln,SAFE_L+210,y+64+j*32));
-        ctx.font='700 18px Inter,sans-serif'; ctx.fillStyle=COL.goldHi;
-        ctx.fillText('✓  REFRAME',SAFE_R-210,y+26);
-        ctx.font='600 25px Inter,sans-serif'; ctx.fillStyle=COL.white;
-        wrap(ctx,good,360).slice(0,2).forEach((ln,j)=>ctx.fillText(ln,SAFE_R-210,y+64+j*32));
-        ctx.font='700 44px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textBaseline='middle';
-        ctx.fillText('→',540,y+77);
-        ctx.restore();
-      });
-    }
-    else if (ly==='cta_dm_keyword') {
-      drawCard(ctx,SAFE_L,260,952,790,34,'rgba(32,10,15,0.94)',COL.gold);
-      ctx.save();
-      ctx.font='700 22px Inter,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.textBaseline='top';
-      ctx.fillText('FREE RESOURCE  •  INSTANT DELIVERY',540,328);
-      drawHead(ctx,headTxt,SAFE_L+50,390,852,96,2,COL.white,'center',rec,true);
-      drawSub(ctx,subTxt,SAFE_L+70,636,812,32,COL.champ,'center',rec,2);
-      const pillW=560, pillH=116, px=540-pillW/2, py=760;
-      const pg=ctx.createLinearGradient(px,py,px+pillW,py+pillH);
-      pg.addColorStop(0,'#A61C28'); pg.addColorStop(1,'#5C0811');
-      ctx.fillStyle=pg; ctx.beginPath(); rr(ctx,px,py,pillW,pillH,58); ctx.fill();
-      ctx.strokeStyle=COL.goldHi; ctx.lineWidth=3.5;
-      if(!isMini){ ctx.shadowColor='rgba(212,175,90,0.6)'; ctx.shadowBlur=28; }
-      ctx.stroke(); ctx.shadowBlur=0;
-      ctx.font='700 42px Oswald,sans-serif'; ctx.fillStyle='#FFF8E6'; ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText('SEND ME THE GUIDE  →',540,py+pillH/2);
-      ctx.font='500 22px Inter,sans-serif'; ctx.fillStyle=COL.body;
-      ctx.fillText('Save this post  •  Share with a friend who needs it',540,948);
-      ctx.restore();
-    }
 
+  } else if (ly==='biz_cover') {
+    drawSlot(ctx, data.slots[0], 0, 0, W, 760, {slotIndex:0, border:false, record:rec, mini:isMini, placeholder:'CASE STUDY PHOTO'});
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(0,650); ctx.lineTo(W,520); ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath();
+    const pg=ctx.createLinearGradient(0,520,0,H);
+    pg.addColorStop(0,'rgba(26,11,14,0.96)'); pg.addColorStop(0.55,'rgba(12,8,10,0.98)'); pg.addColorStop(1,'#070608');
+    ctx.fillStyle=pg; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0,650); ctx.lineTo(W,520); ctx.strokeStyle=COL.goldHi; ctx.lineWidth=4.5;
+    if(!isMini){ ctx.shadowColor='rgba(212,175,90,0.6)'; ctx.shadowBlur=18; } ctx.stroke(); ctx.restore();
+    const eh=drawHead(SAFE_L, 730, Math.min(84,hSz+14), SAFE_W);
+    drawSub(SAFE_L, eh+14, 30, SAFE_W);
+    drawCard(ctx, SAFE_L, 1045, SAFE_W, 96, 16, {shadow:!isMini, top:'rgba(122,13,24,0.52)'});
+    ctx.save(); ctx.font='700 26px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('CASE STUDY  •  REVENUE BREAKDOWN  •  SWIPE →', 540, 1093); ctx.restore();
+  } else if (ly==='trend_pulse_cover') {
+    const eh=drawHead(SAFE_L, 176, Math.min(76,hSz+6), SAFE_W);
+    drawSub(SAFE_L, eh+10, 26, SAFE_W);
+    drawSlot(ctx, data.slots[0], SAFE_L, 415, SAFE_W, 560, {slotIndex:0, radius:18, borderWidth:3.8, record:rec, mini:isMini, placeholder:'TREND VISUAL'});
+    drawCard(ctx, SAFE_L, 1015, SAFE_W, 118, 20, {shadow:!isMini, top:'rgba(166,28,40,0.34)'});
+    ctx.save();
+    ctx.beginPath(); ctx.arc(SAFE_L+48, 1074, 12, 0, Math.PI*2); ctx.fillStyle='#FF4D5E'; ctx.fill();
+    ctx.font='700 24px Inter,sans-serif'; ctx.fillStyle=COL.white; ctx.textAlign='left'; ctx.textBaseline='middle';
+    ctx.fillText('MOMENTUM: HIGH VELOCITY', SAFE_L+76, 1074);
+    ctx.font='700 28px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='right';
+    ctx.fillText('↑ +312%', SAFE_R-36, 1074); ctx.restore();
+  } else if (ly==='sci_cover') {
+    const eh=drawHead(SAFE_L, 172, Math.min(78,hSz+8), SAFE_W, true);
+    drawSub(SAFE_L, eh+10, 26, SAFE_W, true);
+    // Orbital reticle behind circular hero photo
+    ctx.save(); ctx.strokeStyle='rgba(212,175,90,0.32)'; ctx.lineWidth=2; ctx.setLineDash([8,8]);
+    ctx.beginPath(); ctx.arc(540, 725, 315, 0, Math.PI*2); ctx.stroke();
+    ctx.setLineDash([]); ctx.strokeStyle='rgba(166,28,40,0.45)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.ellipse(540, 725, 375, 130, -0.25, 0, Math.PI*2); ctx.stroke(); ctx.restore();
+    drawSlot(ctx, data.slots[0], 540-265, 460, 530, 530, {slotIndex:0, circle:true, borderWidth:4.2, borderColor:COL.goldHi, record:rec, mini:isMini, placeholder:'SPACE / LAB'});
+    ctx.save(); ctx.font='600 20px Inter,sans-serif'; ctx.fillStyle=COL.champ; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('FIELD NOTE  •  COORDINATE 42.3°N  •  SWIPE TO DECODE', 540, 1110); ctx.restore();
+  } else if (ly==='tech_cover') {
+    drawCard(ctx, SAFE_L, 180, SAFE_W, 955, 24, {shadow:!isMini});
+    // Terminal header dots
+    ctx.save(); ['#A61C28','#D4AF5A','#6B655D'].forEach((c,i)=>{ ctx.beginPath(); ctx.arc(SAFE_L+38+i*28,220,8,0,Math.PI*2); ctx.fillStyle=c; ctx.fill(); });
+    ctx.font='600 18px Inter,sans-serif'; ctx.fillStyle=COL.muted; ctx.textAlign='right'; ctx.textBaseline='middle';
+    ctx.fillText('hzf-ai://workflow-v2', SAFE_R-34, 220);
+    ctx.fillStyle='rgba(212,175,90,0.2)'; ctx.fillRect(SAFE_L+24,252,SAFE_W-48,1.5); ctx.restore();
+    const eh=drawHead(SAFE_L+40, 286, Math.min(78,hSz+8), SAFE_W-80);
+    drawSub(SAFE_L+40, eh+10, 26, SAFE_W-80);
+    drawSlot(ctx, data.slots[0], SAFE_L+40, 540, SAFE_W-80, 470, {slotIndex:0, radius:16, borderWidth:3.8, record:rec, mini:isMini, placeholder:'UI / DEMO SCREEN'});
+    ctx.save(); ctx.font='700 22px Inter,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='left'; ctx.textBaseline='middle';
+    ctx.fillText('> RUN BREAKDOWN_SERIES --SWIPE', SAFE_L+44, 1072); ctx.restore();
+  } else if (ly==='fin_cover') {
+    drawCard(ctx, SAFE_L, 178, SAFE_W, 250, 20, {shadow:!isMini, top:'rgba(122,13,24,0.36)'});
+    const eh=drawHead(SAFE_L+38, 210, Math.min(76,hSz+6), SAFE_W-76);
+    drawSub(SAFE_L+38, eh+8, 24, SAFE_W-76);
+    drawSlot(ctx, data.slots[0], SAFE_L, 466, SAFE_W, 520, {slotIndex:0, radius:18, borderWidth:3.8, record:rec, mini:isMini, placeholder:'FINANCE VISUAL'});
+    [['SAVE','50%'],['INVEST','30%'],['ENJOY','20%']].forEach(([lb,val],i)=>{
+      const cw=300, cx=SAFE_L+i*326;
+      drawCard(ctx, cx, 1022, cw, 114, 16, {shadow:!isMini});
+      ctx.save(); ctx.font='600 18px Inter,sans-serif'; ctx.fillStyle=COL.muted; ctx.textAlign='center'; ctx.fillText(lb, cx+cw/2, 1054);
+      ctx.font='700 42px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.fillText(val, cx+cw/2, 1100); ctx.restore();
+    });
+  } else if (ly==='fit_cover') {
+    drawSlot(ctx, data.slots[0], SAFE_L, 176, SAFE_W, 640, {slotIndex:0, radius:20, borderWidth:3.8, record:rec, mini:isMini, placeholder:'TRAINING PHOTO'});
+    ctx.save(); rr(ctx, SAFE_L+24, 202, 220, 46, 23); ctx.fillStyle='rgba(122,13,24,0.88)'; ctx.fill();
+    ctx.strokeStyle=COL.goldHi; ctx.lineWidth=2; ctx.stroke();
+    ctx.font='700 20px Inter,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('10-MIN RESET', SAFE_L+134, 225); ctx.restore();
+    const eh=drawHead(SAFE_L, 858, Math.min(80,hSz+10), SAFE_W);
+    drawSub(SAFE_L, eh+12, 28, SAFE_W);
+  } else if (ly==='hist_cover') {
+    drawCard(ctx, SAFE_L, 178, SAFE_W, 956, 16, {shadow:!isMini});
+    ctx.save(); rr(ctx, 540-96, 212, 192, 46, 8); ctx.fillStyle='rgba(122,13,24,0.75)'; ctx.fill();
+    ctx.strokeStyle=COL.gold; ctx.lineWidth=2; ctx.stroke();
+    ctx.font='700 22px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('ARCHIVE  •  EST. 1450', 540, 235); ctx.restore();
+    drawSlot(ctx, data.slots[0], SAFE_L+44, 288, SAFE_W-88, 490, {slotIndex:0, radius:10, borderWidth:3.8, borderColor:COL.gold, record:rec, mini:isMini, placeholder:'ARCHIVAL PHOTO'});
+    const eh=drawHead(SAFE_L+44, 818, Math.min(76,hSz+6), SAFE_W-88, true);
+    drawSub(SAFE_L+44, eh+10, 26, SAFE_W-88, true);
+  } else if (ly==='trv_cover') {
+    drawCard(ctx, SAFE_L, 180, SAFE_W, 950, 26, {shadow:!isMini});
+    ctx.save(); ctx.font='700 22px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='left'; ctx.textBaseline='middle';
+    ctx.fillText('ISB  ✈  TYO', SAFE_L+38, 228);
+    ctx.font='600 18px Inter,sans-serif'; ctx.fillStyle=COL.muted; ctx.textAlign='right';
+    ctx.fillText('BOARDING PASS  •  5 DAYS', SAFE_R-38, 228);
+    ctx.setLineDash([8,8]); ctx.strokeStyle='rgba(212,175,90,0.38)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(SAFE_L+24,264); ctx.lineTo(SAFE_R-24,264); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+    drawSlot(ctx, data.slots[0], SAFE_L+32, 294, SAFE_W-64, 520, {slotIndex:0, radius:16, borderWidth:3.8, record:rec, mini:isMini, placeholder:'DESTINATION PHOTO'});
+    const eh=drawHead(SAFE_L+38, 852, Math.min(74,hSz+4), SAFE_W-76);
+    drawSub(SAFE_L+38, eh+10, 25, SAFE_W-76);
+  } else if (ly==='mind_cover') {
+    drawCard(ctx, SAFE_L+20, 220, SAFE_W-40, 860, 32, {shadow:!isMini, top:'rgba(54,24,28,0.42)'});
+    ctx.save(); ctx.font='700 140px Georgia,serif'; ctx.fillStyle='rgba(212,175,90,0.16)'; ctx.textAlign='center'; ctx.textBaseline='top';
+    ctx.fillText('“', 540, 250); ctx.restore();
+    const eh=drawHead(SAFE_L+70, 440, Math.min(88,hSz+18), SAFE_W-140, true);
+    drawSub(SAFE_L+70, eh+28, 32, SAFE_W-140, true);
+    ctx.save(); ctx.fillStyle=COL.gold; ctx.fillRect(540-60, 920, 120, 4);
+    ctx.font='600 20px Inter,sans-serif'; ctx.fillStyle=COL.champ; ctx.textAlign='center';
+    ctx.fillText('DAILY REFRAME  •  SWIPE SLOWLY', 540, 968); ctx.restore();
+  } else if (ly==='sci_formula') {
+    const eh=drawHead(SAFE_L, 176, hSz, SAFE_W, true);
+    drawSub(SAFE_L, eh+10, 25, SAFE_W, true);
+    drawCard(ctx, SAFE_L, eh+92, SAFE_W, 250, 24, {shadow:!isMini, top:'rgba(122,13,24,0.38)'});
+    ctx.save(); if(!isMini){ ctx.shadowColor='rgba(212,175,90,0.48)'; ctx.shadowBlur=24; }
+    ctx.font='700 104px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('E  =  m · c²', 540, eh+217); ctx.restore();
+    [['E','Energy','Total mass-energy'],['m','Mass','Matter at rest (kg)'],['c²','Light²','9 × 10¹⁶ m²/s²']].forEach(([sym,name,desc],i)=>{
+      const cw=300, cx=SAFE_L+i*326, cy=eh+382;
+      drawCard(ctx, cx, cy, cw, 270, 20, {shadow:!isMini});
+      ctx.save(); ctx.font='700 60px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.textBaseline='top';
+      ctx.fillText(sym, cx+cw/2, cy+34);
+      ctx.font='700 26px Oswald,sans-serif'; ctx.fillStyle=COL.white; ctx.fillText(name.toUpperCase(), cx+cw/2, cy+122);
+      ctx.font='400 21px Inter,sans-serif'; ctx.fillStyle=COL.body;
+      wrap(ctx,desc,cw-36).slice(0,2).forEach((ln,j)=>ctx.fillText(ln,cx+cw/2,cy+170+j*28)); ctx.restore();
+    });
+  } else if (ly==='sci_experiment') {
+    const eh=drawHead(SAFE_L, 176, hSz, SAFE_W);
+    drawSub(SAFE_L, eh+10, 24, SAFE_W);
+    [['01','HYPOTHESIS','Gravity bends the path of light around massive objects.','#A61C28'],
+     ['02','METHOD','Measure apparent star positions during the 1919 solar eclipse.','#D4AF5A'],
+     ['03','RESULT','Observed deflection matched Einstein’s prediction exactly.','#E6C36B']].forEach(([n,lbl,txt,col],i)=>{
+      const y=eh+88+i*212;
+      drawCard(ctx, SAFE_L, y, SAFE_W, 182, 20, {shadow:!isMini});
+      ctx.save(); ctx.fillStyle=col; rr(ctx, SAFE_L+20, y+28, 10, 126, 5); ctx.fill();
+      ctx.font='700 20px Inter,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='left'; ctx.textBaseline='top';
+      ctx.fillText(`STEP ${n}  •  ${lbl}`, SAFE_L+52, y+30);
+      ctx.font='500 28px Inter,sans-serif'; ctx.fillStyle=COL.white;
+      wrap(ctx,txt,SAFE_W-96).slice(0,2).forEach((ln,j)=>ctx.fillText(ln,SAFE_L+52,y+76+j*38)); ctx.restore();
+    });
+  } else if (ly==='tech_stack') {
+    const eh=drawHead(SAFE_L, 176, hSz, SAFE_W);
+    drawSub(SAFE_L, eh+10, 24, SAFE_W);
+    [['LAYER 01','INTERFACE','Clean UX, instant feedback & clear prompts','#A61C28'],
+     ['LAYER 02','ORCHESTRATION','Agents, routing, memory & tool calls','#B5892E'],
+     ['LAYER 03','MODELS & DATA','Reasoning core + verified retrieval','#7A0D18'],
+     ['LAYER 04','INFRASTRUCTURE','Fast caching, evals & zero-downtime deploy','#6E5626']].forEach(([tag,title,desc,acc],i)=>{
+      const inset=i*24, cw=SAFE_W-inset*2, x=SAFE_L+inset, y=eh+84+i*168, ch=142;
+      drawCard(ctx, x, y, cw, ch, 20, {shadow:!isMini});
+      ctx.save(); ctx.fillStyle=acc; rr(ctx, x+16, y+24, 10, ch-48, 5); ctx.fill();
+      ctx.font='700 18px Inter,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='left'; ctx.textBaseline='top';
+      ctx.fillText(tag, x+44, y+22);
+      ctx.font='700 38px Oswald,sans-serif'; ctx.fillStyle=COL.white; ctx.fillText(title, x+44, y+48);
+      ctx.font='400 21px Inter,sans-serif'; ctx.fillStyle=COL.body; ctx.fillText(desc, x+44, y+98, cw-68); ctx.restore();
+    });
+  } else if (ly==='tech_workflow') {
+    const eh=drawHead(SAFE_L, 176, hSz, SAFE_W, true);
+    drawSub(SAFE_L, eh+10, 24, SAFE_W, true);
+    [['INPUT','Raw brief + constraints','📄'],['PROCESS','AI structures & verifies','⚡'],['OUTPUT','Ship-ready carousel','✦']].forEach(([lbl,desc,ico],i)=>{
+      const y=eh+96+i*220;
+      drawCard(ctx, SAFE_L+40, y, SAFE_W-80, 152, 22, {shadow:!isMini, top:i===1?'rgba(122,13,24,0.44)':undefined});
+      ctx.save(); ctx.font='700 40px Inter,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(ico, SAFE_L+118, y+76);
+      ctx.font='700 36px Oswald,sans-serif'; ctx.fillStyle=COL.white; ctx.textAlign='left'; ctx.fillText(lbl, SAFE_L+176, y+56);
+      ctx.font='400 24px Inter,sans-serif'; ctx.fillStyle=COL.body; ctx.fillText(desc, SAFE_L+176, y+100);
+      if(i<2){ ctx.font='700 44px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.fillText('↓', 540, y+186); }
+      ctx.restore();
+    });
+  } else if (ly==='fin_budget') {
+    const eh=drawHead(SAFE_L, 176, hSz, SAFE_W);
+    drawSub(SAFE_L, eh+10, 24, SAFE_W);
+    const segs=[['NEEDS',50,'#D4AF5A','Rent, bills, groceries & transit'],['WANTS',30,'#A61C28','Dining, hobbies & upgrades'],['SAVE',20,'#E6C36B','Index funds & emergency cash']];
+    const by=eh+84, bh=96;
+    drawCard(ctx, SAFE_L, by, SAFE_W, bh, 20, {shadow:!isMini});
+    let sx=SAFE_L+12; const innerW=SAFE_W-24;
+    segs.forEach(([,pct,col],i)=>{
+      const sw=Math.round(innerW*(pct/100))-(i<2?6:0);
+      ctx.save(); ctx.fillStyle=col; rr(ctx, sx, by+12, sw, bh-24, 12); ctx.fill();
+      ctx.font='700 30px Oswald,sans-serif'; ctx.fillStyle=i===1?'#FFF':'#140D0E'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(`${pct}%`, sx+sw/2, by+bh/2); ctx.restore(); sx+=sw+6;
+    });
+    segs.forEach(([lb,pct,col,desc],i)=>{
+      const cy=by+136+i*150;
+      drawCard(ctx, SAFE_L, cy, SAFE_W, 128, 18, {shadow:!isMini});
+      ctx.save(); ctx.font='700 56px Oswald,sans-serif'; ctx.fillStyle=col; ctx.textAlign='left'; ctx.textBaseline='middle';
+      ctx.fillText(`${pct}%`, SAFE_L+36, cy+64);
+      ctx.font='700 34px Oswald,sans-serif'; ctx.fillStyle=COL.white; ctx.fillText(lb, SAFE_L+180, cy+44);
+      ctx.font='400 23px Inter,sans-serif'; ctx.fillStyle=COL.body; ctx.fillText(desc, SAFE_L+180, cy+86); ctx.restore();
+    });
+  } else if (ly==='fin_compound') {
+    const eh=drawHead(SAFE_L, 176, hSz, SAFE_W);
+    drawSub(SAFE_L, eh+10, 24, SAFE_W);
+    drawCard(ctx, SAFE_L, eh+80, SAFE_W, 640, 22, {shadow:!isMini});
+    [['YR 1','$3.6K',0.14],['YR 5','$21K',0.28],['YR 10','$52K',0.44],['YR 20','$152K',0.7],['YR 30','$365K',1.0]].forEach(([yr,val,p],i)=>{
+      const bw=142, bx=SAFE_L+54+i*172, bh=Math.round(p*420), by=eh+610-bh;
+      const g=ctx.createLinearGradient(0,by,0,eh+610); g.addColorStop(0,i===4?'#F7E29B':'#C82333'); g.addColorStop(1,i===4?'#B5892E':'#5C0811');
+      ctx.save(); if(!isMini && i===4){ ctx.shadowColor='rgba(212,175,90,0.55)'; ctx.shadowBlur=22; }
+      rr(ctx, bx, by, bw, bh, 12); ctx.fillStyle=g; ctx.fill(); ctx.restore();
+      ctx.save(); ctx.font='700 24px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.fillText(val, bx+bw/2, by-16);
+      ctx.font='600 20px Inter,sans-serif'; ctx.fillStyle=COL.body; ctx.fillText(yr, bx+bw/2, eh+648); ctx.restore();
+    });
+  } else if (ly==='fit_workout') {
+    const eh=drawHead(SAFE_L, 176, hSz, SAFE_W);
+    drawSub(SAFE_L, eh+10, 24, SAFE_W);
+    [['01','Incline DB Press','4 × 8–10','90s rest'],
+     ['02','Weighted Pull-Ups','4 × 6–8','120s rest'],
+     ['03','Seated Cable Row','3 × 10–12','75s rest'],
+     ['04','Lateral Raises','3 × 15–20','60s rest'],
+     ['05','Cable Face Pulls','3 × 15','60s rest']].forEach(([n,name,sets,rest],i)=>{
+      const y=eh+82+i*126;
+      drawCard(ctx, SAFE_L, y, SAFE_W, 106, 18, {shadow:!isMini});
+      ctx.save(); ctx.fillStyle='#7A0D18'; rr(ctx, SAFE_L+18, y+18, 70, 70, 14); ctx.fill();
+      ctx.strokeStyle=COL.gold; ctx.lineWidth=2; ctx.stroke();
+      ctx.font='700 30px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(n, SAFE_L+53, y+53);
+      ctx.font='700 32px Oswald,sans-serif'; ctx.fillStyle=COL.white; ctx.textAlign='left'; ctx.fillText(name, SAFE_L+114, y+40);
+      ctx.font='500 20px Inter,sans-serif'; ctx.fillStyle=COL.champ; ctx.fillText(`Rest: ${rest}`, SAFE_L+114, y+76);
+      rr(ctx, SAFE_R-210, y+24, 186, 58, 14); ctx.fillStyle='rgba(212,175,90,0.16)'; ctx.fill();
+      ctx.strokeStyle=COL.gold; ctx.lineWidth=1.8; ctx.stroke();
+      ctx.font='700 28px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.fillText(sets, SAFE_R-117, y+54); ctx.restore();
+    });
+  } else if (ly==='fit_macros') {
+    const eh=drawHead(SAFE_L, 176, hSz, SAFE_W);
+    drawSub(SAFE_L, eh+10, 24, SAFE_W);
+    [['PROTEIN','160g','40%','#D4AF5A',0.8],['CARBS','200g','35%','#A61C28',0.68],['FATS','65g','25%','#E6C36B',0.46]].forEach(([lb,val,pct,col,p],i)=>{
+      const y=eh+104+i*198;
+      drawCard(ctx, SAFE_L, y, SAFE_W, 168, 22, {shadow:!isMini});
+      ctx.save(); ctx.font='700 30px Oswald,sans-serif'; ctx.fillStyle=COL.white; ctx.textAlign='left'; ctx.textBaseline='top';
+      ctx.fillText(lb, SAFE_L+36, y+30);
+      ctx.font='700 42px Oswald,sans-serif'; ctx.fillStyle=col; ctx.textAlign='right'; ctx.fillText(`${val} (${pct})`, SAFE_R-36, y+24);
+      rr(ctx, SAFE_L+36, y+104, SAFE_W-72, 28, 14); ctx.fillStyle='rgba(255,255,255,0.06)'; ctx.fill();
+      rr(ctx, SAFE_L+36, y+104, Math.round((SAFE_W-72)*p), 28, 14); ctx.fillStyle=col; ctx.fill(); ctx.restore();
+    });
+  } else if (ly==='plan_abc') {
+    const eh=drawHead(SAFE_L, 176, hSz, SAFE_W, true);
+    drawSub(SAFE_L, eh+10, 24, SAFE_W, true);
+    [['PLAN A','FAST START','Low cost, ship in 48 hours and test demand.','#9A9284',false],
+     ['PLAN B','BEST FIT','Balanced effort, repeatable system, real upside.','#D4AF5A',true],
+     ['PLAN C','ALL IN','High leverage play once proof works.','#A61C28',false]].forEach(([tag,title,desc,col,hi],i)=>{
+      const cw=300, cx=SAFE_L+i*326, cy=eh+(hi?104:140), ch=hi?540:470;
+      drawCard(ctx, cx, cy, cw, ch, 24, {shadow:!isMini, top:hi?'rgba(122,13,24,0.48)':undefined, solidStroke:hi?COL.goldHi:undefined});
+      ctx.save();
+      if(hi){ rr(ctx, cx+cw/2-78, cy-18, 156, 36, 18); ctx.fillStyle='#D4AF5A'; ctx.fill();
+        ctx.font='700 16px Inter,sans-serif'; ctx.fillStyle='#140D0E'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText('RECOMMENDED', cx+cw/2, cy); }
+      ctx.font='700 22px Inter,sans-serif'; ctx.fillStyle=col; ctx.textAlign='center'; ctx.textBaseline='top';
+      ctx.fillText(tag, cx+cw/2, cy+52);
+      ctx.font='700 42px Oswald,sans-serif'; ctx.fillStyle=COL.white; ctx.fillText(title, cx+cw/2, cy+98);
+      ctx.fillStyle='rgba(212,175,90,0.28)'; ctx.fillRect(cx+36, cy+168, cw-72, 1.5);
+      ctx.font='400 23px Inter,sans-serif'; ctx.fillStyle=COL.body;
+      wrap(ctx,desc,cw-48).slice(0,4).forEach((ln,j)=>ctx.fillText(ln,cx+cw/2,cy+206+j*34)); ctx.restore();
+    });
+  } else if (ly==='biz_funnel') {
+    const eh=drawHead(SAFE_L, 176, hSz, SAFE_W, true);
+    drawSub(SAFE_L, eh+10, 24, SAFE_W, true);
+    [['DISCOVER','100%','Reels, carousels & hooks',952,'#A61C28'],
+     ['ENGAGE','32%','Saves, shares & replies',780,'#8A0E1B'],
+     ['TRUST','12%','DM keyword lead magnet',608,'#B5892E'],
+     ['CONVERT','4%','Clients & recurring buyers',440,'#D4AF5A']].forEach(([lb,pct,desc,fw,col],i)=>{
+      const x=540-fw/2, y=eh+96+i*154, h=124;
+      drawCard(ctx, x, y, fw, h, 20, {shadow:!isMini, solidStroke:col});
+      ctx.save(); ctx.font='700 34px Oswald,sans-serif'; ctx.fillStyle=col; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(`${lb}  •  ${pct}`, 540, y+46);
+      ctx.font='400 22px Inter,sans-serif'; ctx.fillStyle=COL.body; ctx.fillText(desc, 540, y+88); ctx.restore();
+    });
+  } else if (ly==='hist_era') {
+    const eh=drawHead(SAFE_L, 176, hSz, SAFE_W);
+    drawSub(SAFE_L, eh+10, 24, SAFE_W);
+    ctx.save(); ctx.strokeStyle='rgba(212,175,90,0.45)'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(SAFE_L+175, eh+138); ctx.lineTo(SAFE_L+175, eh+650); ctx.stroke(); ctx.restore();
+    [['1450','PRINTING ERA','Knowledge spreads beyond monasteries.'],
+     ['1760','STEAM POWER','Factories reshape cities and trade.'],
+     ['1969','ORBITAL AGE','Humanity lands on another world.'],
+     ['2026','AGENTIC AI','Software begins reasoning and acting.']].forEach(([yr,title,desc],i)=>{
+      const y=eh+100+i*152;
+      ctx.save(); rr(ctx, SAFE_L, y+24, 132, 58, 14); ctx.fillStyle='#7A0D18'; ctx.fill();
+      ctx.strokeStyle=COL.gold; ctx.lineWidth=2.5; ctx.stroke();
+      ctx.font='700 32px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(yr, SAFE_L+66, y+53);
+      ctx.beginPath(); ctx.arc(SAFE_L+175, y+53, 12, 0, Math.PI*2); ctx.fillStyle=COL.goldHi; ctx.fill(); ctx.restore();
+      drawCard(ctx, SAFE_L+218, y, 734, 112, 18, {shadow:!isMini});
+      ctx.save(); ctx.font='700 32px Oswald,sans-serif'; ctx.fillStyle=COL.white; ctx.textAlign='left'; ctx.textBaseline='top';
+      ctx.fillText(title, SAFE_L+248, y+20);
+      ctx.font='400 22px Inter,sans-serif'; ctx.fillStyle=COL.body; ctx.fillText(desc, SAFE_L+248, y+64); ctx.restore();
+    });
+  } else if (ly==='hist_artifact') {
+    const eh=drawHead(SAFE_L, 176, hSz, SAFE_W);
+    drawSlot(ctx, data.slots[0], SAFE_L, eh+24, SAFE_W, 560, {slotIndex:0, radius:14, borderWidth:3.8, borderColor:COL.gold, record:rec, mini:isMini, placeholder:'ARTIFACT PHOTO'});
+    drawCard(ctx, SAFE_L, eh+612, SAFE_W, 198, 18, {shadow:!isMini});
+    ctx.save(); ctx.font='700 18px Inter,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='left'; ctx.textBaseline='top';
+    ctx.fillText('MUSEUM PLAQUE  •  CIRCA 1600s', SAFE_L+36, eh+640);
+    ctx.restore();
+    drawSub(SAFE_L+36, eh+678, 26, SAFE_W-72);
+  } else if (ly==='travel_route') {
+    const eh=drawHead(SAFE_L, 176, hSz, SAFE_W);
+    drawSub(SAFE_L, eh+10, 24, SAFE_W);
+    ctx.save(); ctx.setLineDash([10,10]); ctx.strokeStyle=COL.gold; ctx.lineWidth=3.5;
+    ctx.beginPath(); ctx.moveTo(SAFE_L+52, eh+148); ctx.lineTo(SAFE_L+52, eh+650); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+    [['08:30','COFFEE & MARKET','Start early before crowds arrive.'],
+     ['11:00','OLD QUARTER WALK','Best street photography lighting.'],
+     ['14:30','LOCAL LUNCH SPOT','Two blocks off the main avenue.'],
+     ['17:45','SUNSET VIEWPOINT','Arrive 30 min before golden hour.']].forEach(([tm,place,note],i)=>{
+      const y=eh+100+i*152;
+      ctx.save(); ctx.fillStyle='#A61C28'; ctx.beginPath(); ctx.arc(SAFE_L+52, y+56, 28, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle=COL.goldHi; ctx.lineWidth=3; ctx.stroke();
+      ctx.font='700 22px Oswald,sans-serif'; ctx.fillStyle='#FFF'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(String(i+1), SAFE_L+52, y+56); ctx.restore();
+      drawCard(ctx, SAFE_L+108, y, 844, 116, 20, {shadow:!isMini});
+      ctx.save(); ctx.font='700 20px Inter,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='left'; ctx.textBaseline='top';
+      ctx.fillText(tm, SAFE_L+140, y+20);
+      ctx.font='700 34px Oswald,sans-serif'; ctx.fillStyle=COL.white; ctx.fillText(place, SAFE_L+228, y+14);
+      ctx.font='400 22px Inter,sans-serif'; ctx.fillStyle=COL.body; ctx.fillText(note, SAFE_L+140, y+66); ctx.restore();
+    });
+  } else if (ly==='trv_tips') {
+    const eh=drawHead(SAFE_L, 176, hSz, SAFE_W);
+    drawSub(SAFE_L, eh+10, 24, SAFE_W);
+    [['01','TRANSIT CARD','Buy IC card at arrival gate.'],
+     ['02','CASH BACKUP','Carry small notes for street stalls.'],
+     ['03','OFF-PEAK','Visit shrines before 8:00 AM.'],
+     ['04','ESIM READY','Activate data before landing.']].forEach(([n,t,d],i)=>{
+      const cx=SAFE_L+(i%2)*490, cy=eh+92+Math.floor(i/2)*282, cw=462, ch=250;
+      drawCard(ctx, cx, cy, cw, ch, 22, {shadow:!isMini});
+      ctx.save(); ctx.font='700 44px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='left'; ctx.textBaseline='top';
+      ctx.fillText(n, cx+34, cy+30);
+      ctx.font='700 30px Oswald,sans-serif'; ctx.fillStyle=COL.white; ctx.fillText(t, cx+34, cy+102);
+      ctx.font='400 23px Inter,sans-serif'; ctx.fillStyle=COL.body;
+      wrap(ctx,d,cw-68).slice(0,2).forEach((ln,j)=>ctx.fillText(ln,cx+34,cy+154+j*32)); ctx.restore();
+    });
+  } else if (ly==='trend_radar') {
+    const eh=drawHead(SAFE_L, 176, hSz, SAFE_W, true);
+    drawSub(SAFE_L, eh+10, 24, SAFE_W, true);
+    [['SLEEPER HIT','Low hype • High value'],['MEGA TREND','High hype • High value'],
+     ['DEAD NOISE','Low hype • Low value'],['FLASH PAN','High hype • Low value']].forEach(([t,d],i)=>{
+      const cx=SAFE_L+(i%2)*490, cy=eh+92+Math.floor(i/2)*284, cw=462, ch=256;
+      drawCard(ctx, cx, cy, cw, ch, 20, {shadow:!isMini, top:i===1?'rgba(122,13,24,0.46)':undefined, solidStroke:i===1?COL.goldHi:undefined});
+      ctx.save(); ctx.font='700 36px Oswald,sans-serif'; ctx.fillStyle=i===1?COL.goldHi:COL.white; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(t, cx+cw/2, cy+106);
+      ctx.font='500 23px Inter,sans-serif'; ctx.fillStyle=COL.champ; ctx.fillText(d, cx+cw/2, cy+156); ctx.restore();
+    });
+  } else if (ly==='trend_velocity') {
+    const eh=drawHead(SAFE_L, 176, hSz, SAFE_W);
+    drawSub(SAFE_L, eh+10, 24, SAFE_W);
+    drawCard(ctx, SAFE_L, eh+86, SAFE_W, 590, 22, {shadow:!isMini});
+    const pts=[[150,eh+560,'NICHE'],[390,eh+420,'EARLY WAVE'],[650,eh+220,'PEAK HYPE'],[910,eh+350,'SATURATED']];
+    ctx.save(); ctx.beginPath(); pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+    ctx.strokeStyle=COL.goldHi; ctx.lineWidth=6; ctx.lineJoin='round'; if(!isMini){ ctx.shadowColor='rgba(212,175,90,0.6)'; ctx.shadowBlur=18; } ctx.stroke(); ctx.restore();
+    pts.forEach(([x,y,lb],i)=>{
+      ctx.save(); ctx.beginPath(); ctx.arc(x,y,14,0,Math.PI*2); ctx.fillStyle=i===2?'#A61C28':COL.goldHi; ctx.fill();
+      ctx.strokeStyle='#FFF'; ctx.lineWidth=2.5; ctx.stroke();
+      ctx.font='700 20px Inter,sans-serif'; ctx.fillStyle=COL.white; ctx.textAlign='center'; ctx.fillText(lb,x,y-30); ctx.restore();
+    });
+  } else if (ly==='mind_swap') {
+    const eh=drawHead(SAFE_L, 176, hSz, SAFE_W, true);
+    drawSub(SAFE_L, eh+10, 24, SAFE_W, true);
+    [['“I’m not ready yet.”','“I learn fastest by shipping v1.”'],
+     ['“What if it fails?”','“What if it works better than planned?”'],
+     ['“I don’t have time.”','“This isn’t my top priority today.”']].forEach(([bad,good],i)=>{
+      const y=eh+104+i*192;
+      drawCard(ctx, SAFE_L, y, 420, 154, 22, {shadow:!isMini, top:'rgba(56,14,18,0.6)', solidStroke:'rgba(166,28,40,0.65)'});
+      drawCard(ctx, SAFE_R-420, y, 420, 154, 22, {shadow:!isMini, top:'rgba(42,30,14,0.62)', solidStroke:COL.gold});
+      ctx.save();
+      ctx.font='700 18px Inter,sans-serif'; ctx.fillStyle='#FF7B87'; ctx.textAlign='center'; ctx.textBaseline='top';
+      ctx.fillText('✕  OLD THOUGHT', SAFE_L+210, y+26);
+      ctx.font='500 24px Inter,sans-serif'; ctx.fillStyle=COL.body;
+      wrap(ctx,bad,360).slice(0,2).forEach((ln,j)=>ctx.fillText(ln,SAFE_L+210,y+64+j*32));
+      ctx.font='700 18px Inter,sans-serif'; ctx.fillStyle=COL.goldHi;
+      ctx.fillText('✓  REFRAME', SAFE_R-210, y+26);
+      ctx.font='600 24px Inter,sans-serif'; ctx.fillStyle=COL.white;
+      wrap(ctx,good,360).slice(0,2).forEach((ln,j)=>ctx.fillText(ln,SAFE_R-210,y+64+j*32));
+      ctx.font='700 44px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textBaseline='middle';
+      ctx.fillText('→', 540, y+77); ctx.restore();
+    });
+  } else if (ly==='edu_vocab') {
+    drawCard(ctx, SAFE_L, 218, SAFE_W, 830, 28, {shadow:!isMini});
+    ctx.save(); ctx.font='600 20px Inter,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='left'; ctx.textBaseline='top';
+    ctx.fillText('WORD / CONCEPT', SAFE_L+54, 276); ctx.restore();
+    const eh=drawHead(SAFE_L+54, 326, Math.min(88,hSz+18), SAFE_W-108);
+    ctx.save(); ctx.font='italic 28px Georgia,serif'; ctx.fillStyle=COL.champ; ctx.textAlign='left'; ctx.textBaseline='top';
+    ctx.fillText('/  key concept  •  noun  /', SAFE_L+54, eh+14);
+    ctx.fillStyle='rgba(212,175,90,0.34)'; ctx.fillRect(SAFE_L+54, eh+72, SAFE_W-108, 2);
+    ctx.font='600 19px Inter,sans-serif'; ctx.fillStyle=COL.ruby; ctx.fillText('DEFINITION', SAFE_L+54, eh+106); ctx.restore();
+    drawSub(SAFE_L+54, eh+146, 34, SAFE_W-108);
+    drawCard(ctx, SAFE_L+48, 822, SAFE_W-96, 162, 18, {shadow:!isMini, top:'rgba(122,13,24,0.38)'});
+    ctx.save(); ctx.font='600 18px Inter,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='left';
+    ctx.fillText('IN PRACTICE', SAFE_L+80, 856);
+    ctx.font='400 25px Inter,sans-serif'; ctx.fillStyle=COL.champ;
+    ctx.fillText('“Use this mental model on your next big call.”', SAFE_L+80, 902); ctx.restore();
+  } else if (ly==='edu_faq') {
+    const eh=drawHead(SAFE_L, 176, hSz, SAFE_W);
+    drawSub(SAFE_L, eh+10, 24, SAFE_W);
+    [['Is this worth starting now?','Yes — small loops beat waiting for perfect timing.'],
+     ['What is the #1 mistake?','Skipping fundamentals to chase quick hacks.'],
+     ['How soon do results show?','Visible traction usually hits in 4–6 focused weeks.']].forEach(([q,a],i)=>{
+      const y=eh+88+i*208;
+      drawCard(ctx, SAFE_L, y, SAFE_W, 182, 20, {shadow:!isMini});
+      ctx.save(); rr(ctx, SAFE_L+26, y+26, 48, 48, 12); ctx.fillStyle='#A61C28'; ctx.fill();
+      ctx.font='700 28px Oswald,sans-serif'; ctx.fillStyle='#FFF'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText('Q', SAFE_L+50, y+50);
+      ctx.font='700 30px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='left'; ctx.textBaseline='top';
+      ctx.fillText(q, SAFE_L+92, y+30);
+      ctx.fillStyle='rgba(212,175,90,0.22)'; ctx.fillRect(SAFE_L+26, y+92, SAFE_W-52, 1.5);
+      ctx.font='500 25px Inter,sans-serif'; ctx.fillStyle=COL.white;
+      wrap(ctx,a,SAFE_W-84).slice(0,2).forEach((ln,j)=>ctx.fillText(ln,SAFE_L+32,y+112+j*32)); ctx.restore();
+    });
+  } else if (['outro_briefing','outro_poll','outro_bookmark','sci_outro','tech_outro','fin_outro','fit_outro','biz_outro','hist_outro','trv_outro','mind_outro'].includes(ly)) {
+    const meta = {
+      outro_briefing: ['PRESS BRIEFING  •  VERIFIED', 'FOLLOW FOR WEEKLY BRIEFS', 'Sources verified before publishing'],
+      outro_poll:     ['COMMUNITY VOTE  •  A OR B', 'DROP A OR B BELOW  ↓', 'Best take gets pinned tonight'],
+      outro_bookmark: ['HIGH-SAVE VAULT', 'SAVE FOR LATER  ✦', 'Keep this slide in your collection'],
+      sci_outro:      ['LAB SHEET  •  DM TRIGGER', 'COMMENT “SPACE”  →', 'Cheat sheet delivered instantly'],
+      tech_outro:     ['PROMPT PACK  •  DM TRIGGER', 'COMMENT “STACK”  →', 'Copy-paste templates in your DMs'],
+      fin_outro:      ['FREE TRACKER  •  DM TRIGGER', 'COMMENT “BUDGET”  →', 'Google Sheet sent immediately'],
+      fit_outro:      ['GYM LOG  •  DM TRIGGER', 'COMMENT “PLAN”  →', '4-week split sent to your inbox'],
+      biz_outro:      ['SWIPE FILE  •  DM TRIGGER', 'COMMENT “PLAYBOOK”  →', 'Full offer deck delivered via DM'],
+      hist_outro:     ['READING LIST  •  DM TRIGGER', 'COMMENT “HISTORY”  →', '5 primary-source books sent'],
+      trv_outro:      ['GOOGLE MAPS  •  DM TRIGGER', 'COMMENT “MAP”  →', 'All 18 pinned stops included'],
+      mind_outro:     ['JOURNAL PACK  •  DM TRIGGER', 'COMMENT “RESET”  →', '7 daily prompts delivered via DM']
+    }[ly];
+    drawCard(ctx, SAFE_L, 224, SAFE_W, 820, 32, {shadow:!isMini, top:'rgba(122,13,24,0.42)'});
+    ctx.save(); ctx.font='700 21px Inter,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.textBaseline='top';
+    ctx.fillText(meta[0], 540, 290); ctx.restore();
+    const eh=drawHead(SAFE_L+54, 344, Math.min(86,hSz+16), SAFE_W-108, true);
+    drawSub(SAFE_L+64, eh+24, 30, SAFE_W-128, true);
+    if (ly === 'outro_poll') {
+      [['OPTION A','Classic wins'],['OPTION B','New era wins']].forEach(([lb,ds],i)=>{
+        const cx=SAFE_L+54+i*436;
+        drawCard(ctx, cx, 710, 408, 134, 22, {shadow:!isMini, top:i===0?'rgba(122,13,24,0.52)':'rgba(48,36,16,0.52)', solidStroke:COL.goldHi});
+        ctx.save(); ctx.font='700 34px Oswald,sans-serif'; ctx.fillStyle=COL.goldHi; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText(lb, cx+204, 756);
+        ctx.font='500 22px Inter,sans-serif'; ctx.fillStyle=COL.white; ctx.fillText(ds, cx+204, 800); ctx.restore();
+      });
+    } else {
+      const pw=580, ph=112, px=540-pw/2, py=728;
+      ctx.save();
+      const pg=ctx.createLinearGradient(px,py,px+pw,py+ph);
+      pg.addColorStop(0,'#A61C28'); pg.addColorStop(1,'#5C0811');
+      rr(ctx, px, py, pw, ph, 56); ctx.fillStyle=pg; ctx.fill();
+      ctx.strokeStyle=COL.goldHi; ctx.lineWidth=3.5;
+      if(!isMini){ ctx.shadowColor='rgba(212,175,90,0.58)'; ctx.shadowBlur=26; } ctx.stroke(); ctx.shadowBlur=0;
+      ctx.font='700 38px Oswald,sans-serif'; ctx.fillStyle='#FFF8E6'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(meta[1], 540, py+ph/2); ctx.restore();
+    }
+    ctx.save(); ctx.font='500 22px Inter,sans-serif'; ctx.fillStyle=COL.champ; ctx.textAlign='center';
+    ctx.fillText(meta[2], 540, 916); ctx.restore();
   }
 
   drawBracket(ctx,1185,1318);
@@ -1792,20 +1751,26 @@ const GROUP_ORDER = [
   'Graphs & Analytical',
   'Comparisons & Splits',
   'Process & Timelines',
-  'Editorial, Quotes & Lists'
+  'Niche Frameworks & Tools',
+  'Editorial, Quotes & Memes',
+  'Outros & CTAs'
 ];
 function getTplGroups(t){
   const g = [];
-  if (t.sec === 'intro' || t.layout.startsWith('curtain_') || t.layout === 'cover_split_diag') g.push('Intros & Hooks');
+  if (t.sec === 'intro' || t.layout.startsWith('curtain_') || t.layout.endsWith('_cover')) g.push('Intros & Hooks');
+  if (t.sec === 'outro' || t.layout.endsWith('_outro') || t.layout === 'outro') g.push('Outros & CTAs');
   if (t.slots >= 1) g.push('Image-Based Carousels');
   if (t.slots === 1) g.push('↳ Single Image');
   if (t.slots === 2) g.push('↳ Double Image (2-Up)');
   if (t.slots >= 3) g.push('↳ Multi-Image & Grids (3+)');
-  if (t.layout.startsWith('chart_') || ['kpi_deck','table_matrix','big_number','sci_formula','fin_budget','tech_stack'].includes(t.layout) || t.cat==='Data & Graphs' || t.cat==='Data & Policy' || t.cat==='Data & Growth') g.push('Graphs & Analytical');
-  if (['split_compare','stack_2','two_col','curtain_split_v','curtain_split_h','curtain_split_lbl','plan_abc','mind_swap'].includes(t.layout) || t.cat==='Comparisons') g.push('Comparisons & Splits');
-  if (['timeline_v','checklist','hist_era','travel_route','fit_workout'].includes(t.layout) || t.cat==='Timeline') g.push('Process & Timelines');
-  if (['quote_editorial','quote_hero','photo_quote','photo_side_notes','news_masthead','meme_caption','meme_tier','meme_bingo','meme_chat','edu_faq','edu_vocab','cta_dm_keyword'].includes(t.layout) || t.cat==='Editorial' || t.cat==='Outro & CTA') g.push('Editorial, Quotes & Lists');
-  return g.length ? g : ['Editorial, Quotes & Lists'];
+  if (t.layout.startsWith('chart_') || ['kpi_deck','table_matrix','big_number','fin_budget','fin_compound','fit_macros','biz_funnel','trend_radar','trend_velocity'].includes(t.layout)) g.push('Graphs & Analytical');
+  if (['split_compare','stack_2','two_col','curtain_split_v','curtain_split_h','curtain_split_lbl','plan_abc','mind_swap'].includes(t.layout)) g.push('Comparisons & Splits');
+  if (['timeline_v','checklist','hist_era','travel_route','fit_workout','tech_workflow','sci_experiment'].includes(t.layout)) g.push('Process & Timelines');
+  if (['sci_formula','tech_stack','trv_tips','edu_vocab','edu_faq','hist_artifact'].includes(t.layout)) g.push('Niche Frameworks & Tools');
+  if (['quote_editorial','quote_hero','photo_quote','photo_side_notes','news_masthead','meme_caption','meme_tier','meme_bingo','meme_chat','mind_cover'].includes(t.layout)) g.push('Editorial, Quotes & Lists');
+  if (!g.length) g.push('Editorial, Quotes & Memes');
+  // Normalize label
+  return [...new Set(g.map(x => x === 'Editorial, Quotes & Lists' ? 'Editorial, Quotes & Memes' : x))];
 }
 function renderGroupsHTML(items){
   const grps = {}; GROUP_ORDER.forEach(k => grps[k] = []);
@@ -1871,7 +1836,8 @@ function renderPick() {
   const mc = ALL_TEMPLATES.filter(t=>t.niche===state.niche && t.sec==='middle').length;
   document.getElementById('pickIntroBadge').textContent = `Browse ${ic} →`;
   document.getElementById('pickMidBadge').textContent = `Browse ${mc} →`;
-  document.getElementById('pickOutBadge').textContent = `Browse 5 Icons →`;
+  const oc = ALL_TEMPLATES.filter(t=>t.niche===state.niche && t.sec==='outro').length;
+  document.getElementById('pickOutBadge').textContent = state.niche==='movies' ? 'Browse 5 Icons →' : `Browse ${oc} →`;
 }
 
 function cardHTML(t, num) {
@@ -1997,7 +1963,7 @@ function renderLibrary() {
     b.style.background=act?'#3A050B':'transparent'; b.style.color=act?'#F3DA8A':'#9A9284';
   });
 
-  if (state.section === 'outro') {
+  if (state.section === 'outro' && state.niche === 'movies') {
     libTitle.textContent = `${n.name} • Outro`;
     libCount.textContent = '5 locked brushed-gold CTA icons';
     filterWrap.classList.add('hidden'); modeToggle.classList.add('hidden');
@@ -2023,46 +1989,9 @@ function renderLibrary() {
   const items = raw.map((t,i)=>({t,n:i+1})).filter(({t})=>(state.cat==='All'||t.cat===state.cat)&&(!q||t.name.toLowerCase().includes(q)||t.cat.toLowerCase().includes(q)||t.best.toLowerCase().includes(q)));
 
   if (isGrp) {
-    const GROUP_ORDER = [
-      'Intros & Hooks',
-      'Image-Based Carousels',
-      '↳ Single Image',
-      '↳ Double Image (2-Up)',
-      '↳ Multi-Image & Grids (3+)',
-      'Graphs & Analytical',
-      'Comparisons & Splits',
-      'Process & Timelines',
-      'Editorial, Quotes & Lists'
-    ];
-    const tagsOf = t => {
-      const g = [];
-      if (t.sec === 'intro' || t.layout.startsWith('curtain_') || t.layout === 'cover_split_diag') g.push('Intros & Hooks');
-      if (t.slots >= 1) g.push('Image-Based Carousels');
-      if (t.slots === 1) g.push('↳ Single Image');
-      if (t.slots === 2) g.push('↳ Double Image (2-Up)');
-      if (t.slots >= 3) g.push('↳ Multi-Image & Grids (3+)');
-      if (t.layout.startsWith('chart_') || ['kpi_deck','table_matrix','big_number','sci_formula','fin_budget','tech_stack'].includes(t.layout) || t.cat==='Data & Graphs' || t.cat==='Data & Policy' || t.cat==='Data & Growth') g.push('Graphs & Analytical');
-      if (['split_compare','stack_2','two_col','curtain_split_v','curtain_split_h','curtain_split_lbl','plan_abc','mind_swap'].includes(t.layout) || t.cat==='Comparisons') g.push('Comparisons & Splits');
-      if (['timeline_v','checklist','hist_era','travel_route','fit_workout'].includes(t.layout) || t.cat==='Timeline') g.push('Process & Timelines');
-      if (['quote_editorial','quote_hero','photo_quote','photo_side_notes','news_masthead','meme_caption','meme_tier','meme_bingo','meme_chat','edu_faq','edu_vocab','cta_dm_keyword'].includes(t.layout) || t.cat==='Editorial' || t.cat==='Outro & CTA') g.push('Editorial, Quotes & Lists');
-      return g.length ? g : ['Editorial, Quotes & Lists'];
-    };
-    const grps = {};
-    GROUP_ORDER.forEach(k => grps[k] = []);
-    items.forEach(x => tagsOf(x.t).forEach(tag => { if (!grps[tag]) grps[tag] = []; grps[tag].push(x); }));
-    const active = GROUP_ORDER.filter(k => grps[k] && grps[k].length);
-    libCount.textContent = `${active.length} groups`;
-    body.innerHTML = `<div class="space-y-3">${active.map(g=>{
-      const arr = grps[g], isSub = g.startsWith('↳ ');
-      const open = state.openGroups[g] !== undefined ? state.openGroups[g] : (!isSub && g==='Intros & Hooks');
-      return `<div class="rounded-2xl overflow-hidden liquid-glass ${isSub?'ml-4':''}">
-        <button data-group="${esc(g)}" class="w-full px-4 py-3 flex items-center justify-between text-left" style="background:rgba(28,19,21,0.55);">
-          <span class="font-oswald font-bold ${isSub?'text-sm':'text-base'} uppercase tracking-wider" style="color:#F3DA8A;">${g} <span class="text-xs font-sans" style="color:#9A9284;">(${arr.length})</span></span>
-          <span style="color:#D4AF5A;">${open?'▾':'▸'}</span>
-        </button>
-        ${open?`<div class="p-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">${arr.map(x=>cardHTML(x.t,x.n)).join('')}</div>`:''}
-      </div>`;
-    }).join('')}</div>`;
+    const activeCount = new Set(items.flatMap(x => getTplGroups(x.t))).size;
+    libCount.textContent = `${activeCount} groups`;
+    body.innerHTML = renderGroupsHTML(items);
   } else {
     libCount.textContent = `${items.length} templates (01 → ${String(raw.length).padStart(2,'0')})`;
     body.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">${items.map(x=>cardHTML(x.t,x.n)).join('')}</div>`;
@@ -2077,7 +2006,7 @@ const previewCanvas = document.getElementById('previewCanvas');
 const pCtx = previewCanvas.getContext('2d');
 let _redrawRaf = null;
 function _doRedraw() {
-  const tpl = state.section === 'outro' ? { sec:'outro', layout:'outro' } : getTpl();
+  const tpl = (state.section === 'outro' && state.niche === 'movies') ? { sec:'outro', layout:'outro' } : getTpl();
   renderTemplate(pCtx, tpl, state.d, false, false);
   const s = state.d.slots[state.activeSlot];
   document.getElementById('frameActions').classList.toggle('hidden', !(state.selected && state.selected.type==='slot' && s && s.img));
@@ -2100,7 +2029,7 @@ function bindAlign(key){
 function updateSeqNav(){
   const posEl=document.getElementById('seqNavPos'), nameEl=document.getElementById('seqNavName');
   if(!posEl||!nameEl) return;
-  if(state.section==='outro'){
+  if(state.section==='outro' && state.niche==='movies'){
     const idx=Math.max(0,OUTRO_ICONS.findIndex(x=>x.id===state.outroIcon));
     posEl.textContent=`${String(idx+1).padStart(2,'0')} / ${String(OUTRO_ICONS.length).padStart(2,'0')}`;
     nameEl.textContent=`Outro • ${OUTRO_ICONS[idx].label}`;
@@ -2112,7 +2041,7 @@ function updateSeqNav(){
   }
 }
 function stepSeq(dir){
-  if(state.section==='outro'){
+  if(state.section==='outro' && state.niche==='movies'){
     const i=(Math.max(0,OUTRO_ICONS.findIndex(x=>x.id===state.outroIcon))+dir+OUTRO_ICONS.length)%OUTRO_ICONS.length;
     const ic=OUTRO_ICONS[i]; state.outroIcon=ic.id; state.d.headline=ic.defH; state.d.subheadline=ic.defS;
     updateSeqNav(); redraw(); saveState(true); return;
@@ -2374,7 +2303,7 @@ async function exportHD(){
   showToast('Exporting 1080×1350 PNG...');
   try{ if(document.fonts) await document.fonts.ready; }catch{}
   const c=document.createElement('canvas'); c.width=W; c.height=H;
-  const tpl=state.section==='outro'?{sec:'outro',layout:'outro'}:getTpl();
+  const tpl=(state.section==='outro' && state.niche==='movies')?{sec:'outro',layout:'outro'}:getTpl();
   renderTemplate(c.getContext('2d'),tpl,state.d,false,true);
   c.toBlob(b=>{
     if(!b) return showToast('Export failed');
