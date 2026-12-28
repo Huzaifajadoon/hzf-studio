@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>HZF Studio — Carousel Maker</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0A0A0C">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
@@ -609,7 +611,7 @@ function mkTpl(e, t, a, l, o, r, s, i, n, d, c = {}) {
 function buildAllTemplates() {
   const e = [];
   return [
-    ["mv_i1", "Curtain Heroes", "Single Image (All Shapes)", "Full, Circle, Wide & Rounded velvet opener", "curtain_single", 1, "MOVIE RED FLAGS", "Which one ruins the movie for you?"],
+    ["mv_i1", "Curtain Heroes", "Single Image (Full Frame)", "Locked 1080×1350 behind velvet curtains & gradient", "curtain_single", 1, "MOVIE RED FLAGS", "Which one ruins the movie for you?"],
     ["mv_i2", "Split & Multi", "Two Image", "Left vs. Right with gold divider", "curtain_split_v", 2, "LEFT VS. RIGHT", "Which mood wins tonight?"],
     ["mv_i3", "Split & Multi", "Two Image Top/Bot", "Top vs. Bottom horizontal split", "curtain_split_h", 2, "THEN VS. NOW", "How cinema changed forever."],
     ["mv_i4", "Split & Multi", "Labeled Vs.", "Duel cover with crimson VS pills", "curtain_split_lbl", 2, "HERO VS. VILLAIN", "Who stole the whole film?"],
@@ -622,7 +624,7 @@ function buildAllTemplates() {
   ].forEach((([t, a, l, o, r, s, i, n]) => e.push(mkTpl(t, "movies", "intro", a, l, o, r, s, i, n, {
     badge: "CINEMA"
   })))), [
-    ["Single Photo", "Smart Photo Frame", "photo_feature", 1, "SCENE BREAKDOWN", "Any size, shape, corner & text layout"],
+    ["Single Photo", "Smart Photo Frame", "photo_feature", 1, "SCENE BREAKDOWN", "Locked default wide photo frame & editable text"],
     ["Single Photo", "Photo + Quote", "photo_quote", 1, "THE TURNING POINT", "“Every detail was placed on purpose.”"],
     ["Single Photo", "Side Notes", "photo_side_notes", 1, "DIRECTOR NOTES", "Three cues hiding in plain sight"],
     ["Double Photo", "Stacked 2-Up", "stack_2", 2, "ACT I VS. ACT III", "Notice how the color temperature shifts"],
@@ -845,6 +847,20 @@ function copyTextSafe(text, okMsg = "Copied!") {
     document.body.removeChild(ta); done();
   }
 }
+
+const CURTAIN_FRAME_INFO = {
+  curtain_single: "Locked Default: 1080×1350 full frame behind curtains & gradient",
+  curtain_split_v: "Locked Default: Left 540×1350 / Right 540×1350 behind curtains",
+  curtain_split_h: "Locked Default: Top 1080×535 / Bottom 1080×815 behind curtains",
+  curtain_split_lbl: "Locked Default: Left 540×1350 / Right 540×1350 behind curtains",
+  curtain_triple: "Locked Default: 3 vertical panels (360×1350 each) behind curtains",
+  curtain_quad: "Locked Default: 2×2 grid (422×330 each) behind curtains",
+  curtain_badge: "Locked Default: 1080×1350 full frame behind curtains & gradient",
+  curtain_rank: "Locked Default: 1080×1350 full frame behind curtains & gradient",
+  curtain_quote: "Locked Default: 1080×1350 full frame behind curtains & gradient",
+  curtain_minimal: "Locked Default: Velvet backdrop (1080×1350, no photo slot)"
+};
+
 const GRAPH_LAYOUTS = new Set(["chart_bars","chart_vbars","chart_trend","chart_donut","table_matrix","kpi_deck","fin_budget","fin_compound","fit_macros","biz_funnel","trend_radar","trend_velocity","scorecard","career_habitchain"]);
 const GRAPH_CONTROLS_GUIDE = {
   chart_bars: "HORIZONTAL BARS CONTROLS:\n- Tap chart box -> edit Label & numeric Value for each bar.\n- Tap + Add Bar to add (max 7) or x to delete.\n- Percentages & bar widths auto-calculate from Value.\n- Use Graph Text Scale to resize labels.\n- Toggle Graph Shadow (applies ONLY on graph text).\n- Tap JSON / Code to paste bulk bars JSON: bars: [{label, value}].",
@@ -3552,7 +3568,7 @@ function renderContextDock() {
     if (a.classList.remove("hidden"), t.classList.remove("dock-pop"), t.offsetWidth, t.classList.add("dock-pop"), "slot" === l.type) {
       state.activeSlot = l.idx || 0;
       const a = o.slots[state.activeSlot];
-      e.textContent = `Image Frame #${state.activeSlot+1}`, t.innerHTML = `\n      <div class="flex gap-2">\n        <button id="ctxUpload" class="flex-1 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider" style="background:#3A050B;border:1px solid #D4AF5A;color:#F3DA8A;">${a.img?"Replace Photo":"Add Photo"}</button>\n        ${a.img?'<button id="ctxFit" class="px-3 py-2 rounded-lg text-xs font-bold uppercase" style="background:#1A1516;border:1px solid #B5944E;color:#F3DA8A;">Fit / Reset</button>':""}\n      </div>\n      \n      ${a.img?`\n      <div class="space-y-2.5">\n        <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Zoom</span><span id="vZ" class="tabular font-bold" style="color:#F3DA8A;">${Math.round(100*a.zoom)}%</span></div><input id="slZ" type="range" min="0.5" max="4" step="0.01" value="${a.zoom}" class="hzf-range"></div>\n        <div class="grid grid-cols-2 gap-3">\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Crop Left</span><span id="vCL" class="tabular font-bold" style="color:#F3DA8A;">${a.cropL}%</span></div><input id="slCL" type="range" min="0" max="45" value="${a.cropL}" class="hzf-range"></div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Crop Right</span><span id="vCR" class="tabular font-bold" style="color:#F3DA8A;">${a.cropR}%</span></div><input id="slCR" type="range" min="0" max="45" value="${a.cropR}" class="hzf-range"></div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Crop Top</span><span id="vCT" class="tabular font-bold" style="color:#F3DA8A;">${a.cropT}%</span></div><input id="slCT" type="range" min="0" max="45" value="${a.cropT}" class="hzf-range"></div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Crop Bottom</span><span id="vCB" class="tabular font-bold" style="color:#F3DA8A;">${a.cropB}%</span></div><input id="slCB" type="range" min="0" max="45" value="${a.cropB}" class="hzf-range"></div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Move X</span><span id="vX" class="tabular">${Math.round(a.x)}</span></div><input id="slX" type="range" min="-450" max="450" value="${a.x}" class="hzf-range"></div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Move Y</span><span id="vY" class="tabular">${Math.round(a.y)}</span></div><input id="slY" type="range" min="-450" max="450" value="${a.y}" class="hzf-range"></div>\n        </div>\n        <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Reddish Tint Opacity</span><span id="vT" class="tabular font-bold" style="color:#F3DA8A;">${a.redTint}%</span></div><input id="slT" type="range" min="0" max="100" value="${a.redTint}" class="hzf-range tint-range"></div>\n      </div>`:'<p class="text-[11px]" style="color:#9A9284;">After adding a photo, use 1 finger to drag, 2 fingers to pinch-zoom, or Crop Left / Right / Top / Bottom sliders.</p>'}`, document.getElementById("ctxUpload").onclick = () => document.getElementById("hiddenFile").click();
+      e.textContent = `Image Frame #${state.activeSlot+1}`, t.innerHTML = `${CURTAIN_FRAME_INFO[getTpl().layout] ? `<div class="text-[10px] px-2.5 py-1.5 rounded-lg mb-2" style="background:rgba(122,13,24,0.28);border:1px solid rgba(212,175,90,0.3);color:#F3DA8A;">${CURTAIN_FRAME_INFO[getTpl().layout]}</div>` : `<div class="text-[10px] mb-1.5" style="color:#9A9284;">Default locked frame (no frame size switching)</div>`}\n      <div class="flex gap-2">\n        <button id="ctxUpload" class="flex-1 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider" style="background:#3A050B;border:1px solid #D4AF5A;color:#F3DA8A;">${a.img?"Replace Photo":"Add Photo"}</button>\n        ${a.img?'<button id="ctxFit" class="px-3 py-2 rounded-lg text-xs font-bold uppercase" style="background:#1A1516;border:1px solid #B5944E;color:#F3DA8A;">Fit / Reset</button>':""}\n      </div>\n      \n      ${a.img?`\n      <div class="space-y-2.5">\n        <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Zoom</span><span id="vZ" class="tabular font-bold" style="color:#F3DA8A;">${Math.round(100*a.zoom)}%</span></div><input id="slZ" type="range" min="0.5" max="4" step="0.01" value="${a.zoom}" class="hzf-range"></div>\n        <div class="grid grid-cols-2 gap-3">\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Crop Left</span><span id="vCL" class="tabular font-bold" style="color:#F3DA8A;">${a.cropL}%</span></div><input id="slCL" type="range" min="0" max="45" value="${a.cropL}" class="hzf-range"></div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Crop Right</span><span id="vCR" class="tabular font-bold" style="color:#F3DA8A;">${a.cropR}%</span></div><input id="slCR" type="range" min="0" max="45" value="${a.cropR}" class="hzf-range"></div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Crop Top</span><span id="vCT" class="tabular font-bold" style="color:#F3DA8A;">${a.cropT}%</span></div><input id="slCT" type="range" min="0" max="45" value="${a.cropT}" class="hzf-range"></div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Crop Bottom</span><span id="vCB" class="tabular font-bold" style="color:#F3DA8A;">${a.cropB}%</span></div><input id="slCB" type="range" min="0" max="45" value="${a.cropB}" class="hzf-range"></div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Move X</span><span id="vX" class="tabular">${Math.round(a.x)}</span></div><input id="slX" type="range" min="-450" max="450" value="${a.x}" class="hzf-range"></div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Move Y</span><span id="vY" class="tabular">${Math.round(a.y)}</span></div><input id="slY" type="range" min="-450" max="450" value="${a.y}" class="hzf-range"></div>\n        </div>\n        <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Reddish Tint Opacity</span><span id="vT" class="tabular font-bold" style="color:#F3DA8A;">${a.redTint}%</span></div><input id="slT" type="range" min="0" max="100" value="${a.redTint}" class="hzf-range tint-range"></div>\n      </div>`:'<p class="text-[11px]" style="color:#9A9284;">After adding a photo, use 1 finger to drag, 2 fingers to pinch-zoom, or Crop Left / Right / Top / Bottom sliders.</p>'}`, document.getElementById("ctxUpload").onclick = () => document.getElementById("hiddenFile").click();
       const r = document.getElementById("ctxFit");
       r && (r.onclick = () => {
         a.zoom = 1, a.x = 0, a.y = 0, a.cropL = 0, a.cropR = 0, a.cropT = 0, a.cropB = 0, renderContextDock(), redraw(), saveState(!0)
@@ -4373,6 +4389,11 @@ const _hashV = location.hash.replace("#", "");
   });
 })();
 
+</script>
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
 </script>
 </body>
 </html>
