@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -21,6 +22,13 @@
 .copy-guide-pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;line-height:1.45;color:#D9C598;white-space:pre-wrap;word-break:break-word;margin:0}
 .scale-row{padding-top:4px}
 
+
+/* Lively tactile UI polish & pinned editor stage */
+button,[data-open-tpl],[data-niche],[data-pick]{transition:transform .12s cubic-bezier(.22,1,.36,1),box-shadow .16s ease,border-color .16s ease,background-color .16s ease !important}
+button:active:not(:disabled),[data-open-tpl]:active{transform:scale(.955) !important;box-shadow:0 0 18px rgba(243,218,138,.28) !important}
+.htab-btn,.tmode-btn,.cinema-btn{will-change:transform}
+#stageWrap{flex-shrink:0 !important;position:relative !important}
+#contextDock{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 </style>
 <style>
 
@@ -716,25 +724,19 @@ function buildAllTemplates() {
     badge: "WORKOUT"
   })), e.push(mkTpl("ft_m1", "fitness", "middle", "Data & Graphs", "Macro Split Card", "Protein / Carbs / Fats horizontal bars", "fit_macros", 0, "DAILY MACROS", "Hit your protein target first", {
     badge: "NUTRITION"
-  })), e.push(mkTpl("ft_o1", "fitness", "outro", "Outros & CTAs", "Gym Timer CTA", "Save-to-folder badge + Comment PLAN", "fit_outro", 0, "COMMENT “PLAN”\nFOR THE 4-WEEK SPLIT.", "Printable gym log sent straight to your inbox.", {
-    badge: "FREE PLAN"
-  })), e.push(mkTpl("bs_i1", "business", "intro", "Business & Growth", "Case Study Cover", "Diagonal split photo + bold revenue hook", "biz_cover", 1, "$0 TO $10K/MO\nBREAKDOWN", "The exact offer structure that scaled.", {
+  })),  e.push(mkTpl("bs_i1", "business", "intro", "Business & Growth", "Case Study Cover", "Diagonal split photo + bold revenue hook", "biz_cover", 1, "$0 TO $10K/MO\nBREAKDOWN", "The exact offer structure that scaled.", {
     badge: "CASE STUDY"
   })), e.push(mkTpl("bs_m0", "business", "middle", "Comparisons", "Plan A / B / C", "Three-column tiered strategy framework", "plan_abc", 0, "PICK YOUR PATH", "Choose the growth model that fits", {
     badge: "STRATEGY"
   })), e.push(mkTpl("bs_m1", "business", "middle", "Data & Graphs", "Conversion Funnel", "4-stage shrinking trapezoid funnel", "biz_funnel", 0, "CONTENT FUNNEL", "Turn casual views into booked calls", {
     badge: "FUNNEL"
-  })), e.push(mkTpl("bs_o1", "business", "outro", "Outros & CTAs", "Playbook DM CTA", "Crimson pill trigger: Comment PLAYBOOK", "biz_outro", 0, "COMMENT “PLAYBOOK”\nFOR THE SWIPE FILE.", "Full messaging & pricing deck included.", {
-    badge: "PLAYBOOK"
-  })), e.push(mkTpl("hs_i1", "history", "intro", "History & Origins", "Archival Dossier Cover", "Framed archival photo + gold year stamp", "hist_cover", 1, "HOW EMPIRES FELL\nFROM WITHIN", "Three patterns history keeps repeating.", {
+  })),  e.push(mkTpl("hs_i1", "history", "intro", "History & Origins", "Archival Dossier Cover", "Framed archival photo + gold year stamp", "hist_cover", 1, "HOW EMPIRES FELL\nFROM WITHIN", "Three patterns history keeps repeating.", {
     badge: "ARCHIVE"
   })), e.push(mkTpl("hs_m0", "history", "middle", "Timeline", "Era Timeline", "4-date vertical timeline with year badges", "hist_era", 0, "KEY TURNING POINTS", "Four centuries on one vertical rail", {
     badge: "TIMELINE"
   })), e.push(mkTpl("hs_m1", "history", "middle", "Editorial", "Artifact Plaque", "Museum-style photo + historical caption", "hist_artifact", 1, "PRIMARY SOURCE", "What survived tells the real story", {
     badge: "ARTIFACT"
-  })), e.push(mkTpl("hs_o1", "history", "outro", "Outros & CTAs", "Reading List CTA", "Archival seal + Comment HISTORY trigger", "hist_outro", 0, "COMMENT “HISTORY”\nFOR 5 BOOKS.", "Curated primary-source reading list.", {
-    badge: "BOOKS"
-  })), e.push(mkTpl("trv_i1", "travel", "intro", "Travel & Places", "Boarding Pass Cover", "Route header + postcard photo frame", "trv_cover", 1, "5 DAYS IN TOKYO\nNO TOURIST TRAPS", "Exact neighborhood route we walked.", {
+  })),  e.push(mkTpl("trv_i1", "travel", "intro", "Travel & Places", "Boarding Pass Cover", "Route header + postcard photo frame", "trv_cover", 1, "5 DAYS IN TOKYO\nNO TOURIST TRAPS", "Exact neighborhood route we walked.", {
     badge: "ITINERARY"
   })), e.push(mkTpl("trv_m0", "travel", "middle", "Timeline", "Route Stops Card", "Dashed itinerary path + numbered pins", "travel_route", 0, "DAY-BY-DAY ROUTE", "Morning coffee to golden-hour view", {
     badge: "ROUTE"
@@ -750,9 +752,7 @@ function buildAllTemplates() {
     badge: "VOCAB"
   })), e.push(mkTpl("md_m2", "mindset", "middle", "Editorial", "Self-Coach FAQ", "3-card Q&A myth-buster stack", "edu_faq", 0, "STUCK LATELY?", "Three honest questions to reset fast", {
     badge: "FAQ"
-  })), e.push(mkTpl("md_o1", "mindset", "outro", "Outros & CTAs", "7-Day Reset CTA", "Calm reflection card + Comment RESET", "mind_outro", 0, "COMMENT “RESET”\nFOR 7 PROMPTS.", "One daily journal question for a week.", {
-    badge: "PROMPTS"
-  })), e.push(mkTpl("mv_m22", "movies", "middle", "Editorial", "Chapter Divider", "Minimalist act break with glowing rules", "chapter_div", 0, "THE SHIFT", "Act II — when every rule breaks.", {
+  })),  e.push(mkTpl("mv_m22", "movies", "middle", "Editorial", "Chapter Divider", "Minimalist act break with glowing rules", "chapter_div", 0, "THE SHIFT", "Act II — when every rule breaks.", {
     badge: "ACT II",
     meta: "CHAPTER 02"
   })), e.push(mkTpl("mv_m23", "movies", "middle", "Data & Graphs", "Critics Scorecard", "5-row rating bars + overall score medallion", "scorecard", 0, "FINAL VERDICT", "Balanced craft across every department", {
@@ -784,9 +784,7 @@ function buildAllTemplates() {
     lbl2: "INTER REGULAR",
     t1: "Aa Bb Cc 01",
     t2: "Clean body copy reads fast on mobile."
-  })), e.push(mkTpl("ds_o1", "design", "outro", "Outros & CTAs", "Design Kit CTA", "Spec card + Comment KIT trigger", "design_outro", 0, "COMMENT “KIT”\nFOR THE TOKENS.", "Figma variables & hex guide sent free.", {
-    badge: "FREE KIT"
-  })), e.push(mkTpl("cr_i1", "career", "intro", "Career & Focus", "Executive Memo Cover", "Diagonal gold bar + focus pill + portrait", "career_cover", 1, "DEEP WORK\nPLAYBOOK", "Ship twice as much in half the noise.", {
+  })),  e.push(mkTpl("cr_i1", "career", "intro", "Career & Focus", "Executive Memo Cover", "Diagonal gold bar + focus pill + portrait", "career_cover", 1, "DEEP WORK\nPLAYBOOK", "Ship twice as much in half the noise.", {
     badge: "FOCUS",
     meta: "MEMO  •  2026"
   })), e.push(mkTpl("cr_m0", "career", "middle", "Frameworks", "Eisenhower 2×2", "Urgent vs Important priority matrix", "career_matrix", 0, "PRIORITY MATRIX", "Protect the quadrant that compounds", {
@@ -794,9 +792,7 @@ function buildAllTemplates() {
   })), e.push(mkTpl("cr_m1", "career", "middle", "Data & Graphs", "Habit Streak Grid", "28-day consistency grid + streak stat", "career_habitchain", 0, "28-DAY STREAK", "Small daily reps beat weekend bursts", {
     badge: "HABIT",
     meta: "22 / 28 DAYS"
-  })), e.push(mkTpl("cr_o1", "career", "outro", "Outros & CTAs", "Template Vault CTA", "Clean CTA card + Comment SYSTEM trigger", "career_outro", 0, "COMMENT “SYSTEM”\nFOR THE NOTION.", "Daily review & sprint board included.", {
-    badge: "FREE SYSTEM"
-  })), e
+  })),  e
 }
 const ALL_TEMPLATES = buildAllTemplates(),
   UNIQUE_TEMPLATES = ALL_TEMPLATES,
@@ -1856,7 +1852,13 @@ function drawBracket(e, t = 1185, a = 1318) {
 function drawSolidCurtains(e) {
   e.save();
   curtainBacking && e.drawImage(curtainBacking, 0, 0, W, H);
-  hasImg(ASSETS.curtains) && e.drawImage(ASSETS.curtains, 0, 0, W, H);
+  if (hasImg(ASSETS.curtains)) {
+    e.shadowColor = "rgba(0,0,0,0.46)";
+    e.shadowBlur = 24;
+    e.shadowOffsetX = 0;
+    e.shadowOffsetY = 5;
+    e.drawImage(ASSETS.curtains, 0, 0, W, H);
+  }
   e.restore();
 }
 
@@ -1919,8 +1921,10 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       t && (e.save(), e.strokeStyle = COL.goldHi, e.lineWidth = 4, e.setLineDash([12, 8]), rr(e, Math.max(4, t.x - 6), Math.max(4, t.y - 6), Math.min(W - 8, t.w + 12), Math.min(H - 8, t.h + 12), 10), e.stroke(), e.setLineDash([]), e.restore())
     };
   if (n) {
-    const o = e.createLinearGradient(540, 80, 540, 940);
-    o.addColorStop(0, "rgba(243,218,138,0.24)"), o.addColorStop(.5, "rgba(122,13,24,0.16)"), o.addColorStop(1, "rgba(0,0,0,0)"), e.fillStyle = o, e.beginPath(), e.moveTo(410, 110), e.lineTo(670, 110), e.lineTo(960, 960), e.lineTo(120, 960), e.closePath(), e.fill(), l || drawGrain(e), drawSolidCurtains(e);
+    const o = e.createLinearGradient(540, 60, 540, 1020);
+    o.addColorStop(0, "rgba(255,235,175,0.34)"), o.addColorStop(0.28, "rgba(243,218,138,0.18)"), o.addColorStop(0.62, "rgba(122,13,24,0.10)"), o.addColorStop(1, "rgba(0,0,0,0)"), e.fillStyle = o, e.beginPath(), e.moveTo(390, 95), e.lineTo(690, 95), e.lineTo(1010, 1020), e.lineTo(70, 1020), e.closePath(), e.fill();
+    const o2 = e.createRadialGradient(540, 150, 12, 540, 260, 420);
+    o2.addColorStop(0, "rgba(255,242,200,0.22)"), o2.addColorStop(1, "rgba(0,0,0,0)"), e.fillStyle = o2, e.fillRect(100, 60, 880, 680), l || drawGrain(e), drawSolidCurtains(e);
     const s = l ? t.icon || "share" : state.outroIcon,
       i = ASSETS[s];
     if (hasImg(i)) {
@@ -2026,9 +2030,9 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       center: !0, scale: l1Sc, mini: l
     }, r, "lbl1"), drawBadge(e, l ? t.lbl2 : a.lbl2, 770, 290, {
       center: !0, scale: l2Sc, mini: l
-    }, r, "lbl2")), "curtain_badge" === i && drawBadge(e, S, 540, 916, {
+    }, r, "lbl2")), "curtain_badge" === i && drawBadge(e, S, 540, (typeof a.badgeY === "number" ? a.badgeY : 916), {
       center: !0, scale: bSc, mini: l
-    }, r, "badge"), "curtain_rank" === i && (e.save(), e.font = `700 ${Math.round(220*bSc)}px Oswald,sans-serif`, e.fillStyle = "rgba(212,175,90,0.22)", e.strokeStyle = "rgba(243,218,138,0.5)", e.lineWidth = 3, e.textAlign = "center", e.fillText(S, 540, 955), e.strokeText(S, 540, 955), e.restore(), r && addHit("badge", 340, Math.round(955-205*bSc), 400, Math.round(220*bSc))), "curtain_quote" === i && (e.save(), e.font = "700 120px Georgia,serif", e.fillStyle = "rgba(212,175,90,0.85)", e.textAlign = "center", e.textBaseline = "bottom", e.fillText("“", 540, 948), e.restore());
+    }, r, "badge"), "curtain_rank" === i && (e.save(), e.globalAlpha = (typeof a.badgeOpacity === "number" ? Math.max(0, Math.min(100, a.badgeOpacity)) : 100) / 100, e.font = `700 ${Math.round(220*bSc)}px Oswald,sans-serif`, e.fillStyle = "rgba(212,175,90,0.22)", e.strokeStyle = "rgba(243,218,138,0.5)", e.lineWidth = 3, e.textAlign = "center", e.fillText(S, 540, 955), e.strokeText(S, 540, 955), e.restore(), r && addHit("badge", 340, Math.round(955-205*bSc), 400, Math.round(220*bSc))), "curtain_quote" === i && (() => { const qg = a.quoteGlyph !== undefined ? a.quoteGlyph : "“"; const qys = typeof a.quoteIconY === "number" ? a.quoteIconY : 948; const qsc = (typeof a.quoteIconScale === "number" ? a.quoteIconScale : 100) / 100; if (qg) { e.save(); e.font = `700 ${Math.round(120*qsc)}px Georgia,serif`; e.fillStyle = "rgba(212,175,90,0.88)"; e.textAlign = "center"; e.textBaseline = "bottom"; e.fillText(qg, 540, qys); e.restore(); } r && addHit("quoteIcon", 440, Math.round(qys - 120 * qsc), 200, Math.round(130 * qsc)); })();
     const o = x(a.headAlign, "center"),
       s = x(a.subAlign, "center");
     e.save();
@@ -2086,13 +2090,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       const d = wrap(e, c || "", s).slice(0, 4);
       d.forEach(((a, r) => e.fillText(a, F(n, t, s), l + r * o * 1.4))), e.restore(), r && addHit("sub", t, l - 4, s, Math.max(54, d.length * o * 1.4 + 8))
     };
-  if ("news_cover" === i) {
-    const t = y(SAFE_L, 170, Math.min(78, b + 8), SAFE_W);
-    v(SAFE_L, t + 14, 30, SAFE_W), drawSlot(e, a.slots[0], SAFE_L, 420, SAFE_W, 640, {
-      slotIndex: 0,
-      radius: 12,
-      record: r
-    }), e.fillStyle = COL.gold, e.fillRect(SAFE_L, 1105, 160, 4), e.save(), e.font = `600 ${Math.round(20*mSc)}px Inter,sans-serif`, e.fillStyle = COL.champ, e.textAlign = "left", e.textBaseline = "middle", e.fillText(m, SAFE_L, 1138, SAFE_W - 80), e.restore(), r && addHit("meta", SAFE_L, 1116, SAFE_W - 80, 44)
+  if ("news_cover" === i) { const t = y(SAFE_L, 170, Math.min(78, b + 8), SAFE_W); const subEnd = v(SAFE_L, t + 14, 30, SAFE_W); const imgY = Math.min(620, Math.max(330, subEnd + 26)); const imgH = Math.max(420, 1085 - imgY); drawSlot(e, a.slots[0], SAFE_L, imgY, SAFE_W, imgH, { slotIndex: 0, radius: 12, record: r }); const lineY = imgY + imgH + 22; e.fillStyle = COL.gold; e.fillRect(SAFE_L, lineY, 160, 4); e.save(); e.font = `600 ${Math.round(20*mSc)}px Inter,sans-serif`; e.fillStyle = COL.champ; e.textAlign = "left"; e.textBaseline = "middle"; e.fillText(m, SAFE_L, lineY + 32, SAFE_W - 80); e.restore(); r && addHit("meta", SAFE_L, lineY + 10, SAFE_W - 80, 44)
   } else if ("news_masthead" === i) {
     drawCard(e, SAFE_L, 180, SAFE_W, 880, 16, {
       shadow: !l
@@ -2184,7 +2182,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     } else if ("top" === o) {
       const l = y(SAFE_L, 170, b, SAFE_W, "circle" === t) + 26,
         o = {
-          wide: 420,
+          wide: 620,
           landscape: 500,
           square: 540,
           portrait: 580,
@@ -2408,7 +2406,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       shadow: !l
     });
     const o = "quote_hero" === i || !l && "hero" === a.quoteStyle;
-    o ? (e.fillStyle = COL.ruby, e.fillRect(496, 610, 88, 6), e.save(), e.font = "700 210px Georgia,serif", e.fillStyle = "rgba(212,175,90,0.14)", e.textAlign = "center", e.textBaseline = "top", e.fillText("“", 540, 590), e.restore()) : (e.fillStyle = COL.ruby, e.fillRect(SAFE_L, 610, 7, 320));
+    o ? (e.fillStyle = COL.goldHi, e.fillRect(496, 610, 88, 6), e.save(), e.font = "700 210px Georgia,serif", e.fillStyle = "rgba(243,218,138,0.82)", e.textAlign = "center", e.textBaseline = "top", e.fillText("“", 540, 590), e.restore()) : (e.fillStyle = COL.ruby, e.fillRect(SAFE_L, 610, 7, 320));
     const s = x(a.quoteAlign, o ? "center" : "left");
     e.save(), e.font = `italic 500 ${Math.round(36*qSc)}px Inter,sans-serif`, e.fillStyle = COL.white, e.textAlign = s, e.textBaseline = "top";
     const qeLh = Math.round(36*qSc*1.36), n = wrap(e, `“${u}”`, SAFE_W - 108).slice(0, 5),
@@ -2790,7 +2788,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       shadow: !l
     });
     const o = getCards(i, a, l).slice(0, 6),
-      s = Math.max(...o.map((e => parseFloat(e.c) || 0)), 1),
+      s = Math.max(...o.map((e => parseFloat(String(e.c||"").replace(/[^0-9.-]/g,"")) || 0)), 1),
       n = (SAFE_W - 84) / Math.max(1, o.length),
       d = Math.min(142, n - 26);
     o.forEach(((a, r) => {
@@ -2940,14 +2938,14 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         shadow: !l,
         top: "rgba(42,30,14,0.62)",
         solidStroke: COL.gold
-      }), e.save(), e.font = "700 18px Inter,sans-serif", e.fillStyle = "#FF7B87", e.textAlign = "center", e.textBaseline = "top", e.fillText("✕  OLD THOUGHT", SAFE_L + 210, r + 24), e.font = "500 24px Inter,sans-serif", e.fillStyle = COL.body, wrap(e, a.a, 360).slice(0, 2).forEach(((t, a) => e.fillText(t, SAFE_L + 210, r + 60 + 32 * a))), e.font = "700 18px Inter,sans-serif", e.fillStyle = COL.goldHi, e.fillText("✓  REFRAME", SAFE_R - 210, r + 24), e.font = "600 24px Inter,sans-serif", e.fillStyle = COL.white, wrap(e, a.b, 360).slice(0, 2).forEach(((t, a) => e.fillText(t, SAFE_R - 210, r + 60 + 32 * a))), e.font = "700 44px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textBaseline = "middle", e.fillText("→", 540, r + i / 2), e.restore()
+      }), e.save(), e.font = "700 18px Inter,sans-serif", e.fillStyle = "#FF7B87", e.textAlign = "center", e.textBaseline = "top", e.fillText(`✕  ${a.lbl1 || "OLD THOUGHT"}`, SAFE_L + 210, r + 24), e.font = "500 24px Inter,sans-serif", e.fillStyle = COL.body, wrap(e, a.a, 360).slice(0, 2).forEach(((t, a) => e.fillText(t, SAFE_L + 210, r + 60 + 32 * a))), e.font = "700 18px Inter,sans-serif", e.fillStyle = COL.goldHi, e.fillText("✓  REFRAME", SAFE_R - 210, r + 24), e.font = "600 24px Inter,sans-serif", e.fillStyle = COL.white, wrap(e, a.b, 360).slice(0, 2).forEach(((t, a) => e.fillText(t, SAFE_R - 210, r + 60 + 32 * a))), e.font = "700 44px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textBaseline = "middle", e.fillText("→", 540, r + i / 2), e.restore()
     })), r && addHit("data", SAFE_L, t + 104, SAFE_W, o.length * s)
   } else if ("edu_vocab" === i) {
     drawCard(e, SAFE_L, 218, SAFE_W, 830, 28, {
       shadow: !l
     }), e.save(), e.font = "600 20px Inter,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "left", e.textBaseline = "top", e.fillText(f, SAFE_L + 54, 276, SAFE_W - 108), e.restore(), r && addHit("lbl1", SAFE_L + 40, 260, SAFE_W - 80, 48);
     const t = y(SAFE_L + 54, 326, Math.min(88, b + 18), SAFE_W - 108);
-    e.save(), e.font = "italic 28px Georgia,serif", e.fillStyle = COL.champ, e.textAlign = "left", e.textBaseline = "top", e.fillText(m, SAFE_L + 54, t + 14, SAFE_W - 108), e.fillStyle = "rgba(212,175,90,0.34)", e.fillRect(SAFE_L + 54, t + 72, SAFE_W - 108, 2), e.font = "600 19px Inter,sans-serif", e.fillStyle = COL.ruby, e.fillText("DEFINITION", SAFE_L + 54, t + 106), e.restore(), r && addHit("meta", SAFE_L + 40, t + 6, SAFE_W - 80, 52), v(SAFE_L + 54, t + 146, 34, SAFE_W - 108), drawCard(e, SAFE_L + 48, 822, SAFE_W - 96, 162, 18, {
+    e.save(), e.font = "italic 28px Georgia,serif", e.fillStyle = COL.champ, e.textAlign = "left", e.textBaseline = "top", e.fillText(m, SAFE_L + 54, t + 14, SAFE_W - 108), e.fillStyle = "rgba(212,175,90,0.34)", e.fillRect(SAFE_L + 54, t + 72, SAFE_W - 108, 2), e.font = "600 19px Inter,sans-serif", e.fillStyle = COL.ruby, e.fillText(g || "DEFINITION", SAFE_L + 54, t + 106), r && addHit("lbl2", SAFE_L + 40, t + 94, 320, 44), e.restore(), r && addHit("meta", SAFE_L + 40, t + 6, SAFE_W - 80, 52), v(SAFE_L + 54, t + 146, 34, SAFE_W - 108), drawCard(e, SAFE_L + 48, 822, SAFE_W - 96, 162, 18, {
       shadow: !l,
       top: "rgba(122,13,24,0.38)"
     }), e.save(), e.font = "600 18px Inter,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "left", e.fillText("IN PRACTICE", SAFE_L + 80, 856), e.font = "400 25px Inter,sans-serif", e.fillStyle = COL.champ, wrap(e, u, SAFE_W - 160).slice(0, 2).forEach(((t, a) => e.fillText(t, SAFE_L + 80, 898 + 32 * a))), e.restore(), r && addHit("quote", SAFE_L + 48, 822, SAFE_W - 96, 162)
@@ -3040,7 +3038,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       shadow: !l,
       top: "rgba(122,13,24,0.36)",
       solidStroke: COL.gold
-    }), e.save(), e.font = "700 36px Inter,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "top", e.fillText(m, 540, 286, SAFE_W - 80), e.restore(), r && addHit("meta", SAFE_L + 40, 268, SAFE_W - 80, 62);
+    }), e.save(), e.font = "700 36px Inter,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "top", (() => { const showS = a.showStars !== !1; const numMatch = String(m||"").match(/([0-9]+(?:\.[0-9]+)?)/); const rating = numMatch ? Math.max(0, Math.min(5, parseFloat(numMatch[1]))) : 5; const full = Math.round(rating); const stars = showS ? ("★".repeat(full) + "☆".repeat(5 - full) + "  ") : ""; e.fillText(stars + m, 540, 286, SAFE_W - 80); })(), e.restore(), r && addHit("meta", SAFE_L + 40, 268, SAFE_W - 80, 62);
     const t = y(SAFE_L + 54, 376, Math.min(72, b), SAFE_W - 108, !0);
     v(SAFE_L + 68, t + 28, 36, SAFE_W - 136, !0), drawBadge(e, f, 540, 822, {
       center: !0,
@@ -3115,7 +3113,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       const S = t + 104 + 280 * c;
       drawCard(e, SAFE_L, S, SAFE_W, 238, 22, {
         shadow: !l
-      }), e.save(), e.font = "700 19px Inter,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "left", e.textBaseline = "top", e.fillText(a, SAFE_L + 36, S + 30, SAFE_W - 72), e.font = `700 ${i}px ${s}`, e.fillStyle = COL.white, wrap(e, o, SAFE_W - 72).slice(0, 2).forEach(((t, a) => e.fillText(t, SAFE_L + 36, S + 78 + a * (i + 10)))), e.restore(), r && (addHit(n, SAFE_L + 24, S + 18, SAFE_W - 48, 48), addHit(d, SAFE_L + 24, S + 70, SAFE_W - 48, 148))
+      }), e.save(), e.font = "700 19px Inter,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "left", e.textBaseline = "top", e.fillText(a, SAFE_L + 36, S + 30, SAFE_W - 72), e.font = `700 ${Math.round(i*(c?t2Sc:t1Sc))}px ${s}`, e.fillStyle = COL.white, wrap(e, o, SAFE_W - 72).slice(0, 3).forEach(((t, a) => e.fillText(t, SAFE_L + 36, S + 78 + a * (Math.round(i*(c?t2Sc:t1Sc)) + 10)))), e.restore(), r && (addHit(n, SAFE_L + 24, S + 18, SAFE_W - 48, 48), addHit(d, SAFE_L + 24, S + 70, SAFE_W - 48, 148))
     }))
   } else if ("career_cover" === i) {
     drawSlot(e, a.slots[0], SAFE_L, 176, SAFE_W, 590, {
@@ -3145,20 +3143,44 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     })), r && addHit("data", SAFE_L, t + 96, SAFE_W, 528)
   } else if ("career_habitchain" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
-    v(SAFE_L, t + 10, 24, SAFE_W), drawCard(e, SAFE_L, t + 92, SAFE_W, 470, 24, {
-      shadow: !l
-    });
-    const o = getCards(i, a, l).slice(0, 7);
-    for (let a = 0; a < 4; a++)
-      for (let l = 0; l < 7; l++) {
-        const r = o[l] && "1" === String(o[l].c) && a < 3 || 3 === a && l < 4;
-        rr(e, SAFE_L + 52 + 126 * l, t + 152 + 96 * a, 98, 72, 14), e.fillStyle = r ? "rgba(212,175,90,0.88)" : "rgba(255,255,255,0.06)", e.fill(), e.strokeStyle = r ? "#F3DA8A" : "rgba(181,148,78,0.22)", e.lineWidth = 1.8, e.stroke()
-      }
-    r && addHit("data", SAFE_L, t + 92, SAFE_W, 470), drawBadge(e, m, 540, t + 606, {
-      center: !0,
-      fontSize: 22,
-      height: 54,
-      bg: "#7A0D18"
+    v(SAFE_L, t + 10, 24, SAFE_W);
+    const totalDays = [28, 29, 30, 31].includes(+a.habitDays) ? +a.habitDays : 30;
+    const rows = Math.ceil(totalDays / 7);
+    const cardH = 128 + rows * 92;
+    drawCard(e, SAFE_L, t + 86, SAFE_W, cardH, 24, { shadow: !l });
+    // Top-left editable month name inside canvas
+    e.save();
+    e.font = "700 28px Oswald,sans-serif";
+    e.fillStyle = COL.goldHi;
+    e.textAlign = "left";
+    e.textBaseline = "middle";
+    const monLbl = (a.lbl1 || "DECEMBER").toUpperCase();
+    e.fillText(`${monLbl}  •  ${totalDays} DAYS`, SAFE_L + 42, t + 132);
+    e.restore();
+    r && addHit("lbl1", SAFE_L + 30, t + 104, 480, 52);
+    const hmap = (a.habitMap && typeof a.habitMap === "object") ? a.habitMap : {};
+    for (let d = 1; d <= totalDays; d++) {
+      const idx = d - 1, col = idx % 7, row = Math.floor(idx / 7);
+      const bx = SAFE_L + 42 + 128 * col, by = t + 174 + 92 * row;
+      const on = !!hmap[d];
+      rr(e, bx, by, 108, 76, 14);
+      e.fillStyle = on ? "rgba(212,175,90,0.88)" : "rgba(255,255,255,0.04)";
+      e.fill();
+      e.strokeStyle = on ? "#F3DA8A" : "rgba(181,148,78,0.28)";
+      e.lineWidth = on ? 2.4 : 1.6;
+      e.stroke();
+      e.save();
+      e.font = "700 26px Oswald,sans-serif";
+      e.fillStyle = on ? "#140D0E" : COL.champ;
+      e.textAlign = "center";
+      e.textBaseline = "middle";
+      e.fillText(String(d), bx + 54, by + 38);
+      e.restore();
+      r && addHit("habit_" + d, bx, by, 108, 76);
+    }
+    const doneCount = Object.keys(hmap).filter(k => +k >= 1 && +k <= totalDays && hmap[k]).length;
+    drawBadge(e, m || `${doneCount} / ${totalDays} DAYS`, 540, t + 86 + cardH + 34, {
+      center: !0, fontSize: 22, height: 54, bg: "#7A0D18"
     }, r, "meta")
   } else if (["outro_briefing", "outro_poll", "outro_bookmark", "sci_outro", "tech_outro", "fin_outro", "fit_outro", "biz_outro", "hist_outro", "trv_outro", "mind_outro", "design_outro", "career_outro"].includes(i)) {
     drawCard(e, SAFE_L, 224, SAFE_W, 820, 32, {
@@ -3175,13 +3197,16 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       }), e.save(), e.font = `700 ${Math.round(34*(i?l2Sc:l1Sc))}px Oswald,sans-serif`, e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "middle", e.fillText(t, n + 204, 756, 376), e.font = `500 ${Math.round(22*(i?t2Sc:t1Sc))}px Inter,sans-serif`, e.fillStyle = COL.white, e.fillText(a, n + 204, 800, 376), e.restore(), r && (addHit(o, n, 710, 408, 66), addHit(s, n, 776, 408, 68))
     }));
     else {
-      const t = 580,
-        a = 112,
+      const fSize = Math.round(38 * l1Sc);
+      e.save();
+      e.font = `700 ${fSize}px Oswald,sans-serif`;
+      const tw = e.measureText(f || "").width;
+      const t = Math.max(280, Math.min(SAFE_W - 48, Math.ceil(tw + 96))),
+        a = Math.max(88, Math.round(fSize * 2.55)),
         o = 540 - t / 2,
         s = 728;
-      e.save();
       const i = e.createLinearGradient(o, s, o + t, s + a);
-      i.addColorStop(0, "#A61C28"), i.addColorStop(1, "#5C0811"), rr(e, o, s, t, a, 56), e.fillStyle = i, e.fill(), e.strokeStyle = COL.goldHi, e.lineWidth = 3.5, l || (e.shadowColor = "rgba(212,175,90,0.58)", e.shadowBlur = 26), e.stroke(), e.shadowBlur = 0, e.font = `700 ${Math.round(38*l1Sc)}px Oswald,sans-serif`, e.fillStyle = "#FFF8E6", e.textAlign = "center", e.textBaseline = "middle", e.fillText(f, 540, s + a / 2, t - 48), e.restore(), r && addHit("lbl1", o, s, t, a)
+      i.addColorStop(0, "#A61C28"), i.addColorStop(1, "#5C0811"), rr(e, o, s, t, a, Math.round(a / 2)), e.fillStyle = i, e.fill(), e.strokeStyle = COL.goldHi, e.lineWidth = 3.5, l || (e.shadowColor = "rgba(212,175,90,0.58)", e.shadowBlur = 26), e.stroke(), e.shadowBlur = 0, e.fillStyle = "#FFF8E6", e.textAlign = "center", e.textBaseline = "middle", e.fillText(f, 540, s + a / 2, t - 48), e.restore(), r && addHit("lbl1", o, s, t, a)
     }
     e.save(), e.font = `500 ${Math.round(22*qSc)}px Inter,sans-serif`, e.fillStyle = COL.champ, e.textAlign = "center", e.fillText(u, 540, 916, SAFE_W - 96), e.restore(), r && addHit("quote", SAFE_L + 48, 888, SAFE_W - 96, Math.max(52, Math.round(36*qSc)))
   }
@@ -3545,7 +3570,7 @@ function updateSeqNav() {
   const e = document.getElementById("seqNavPos"),
     t = document.getElementById("seqNavName");
   if (e && t)
-    if ("outro" === state.section && "movies" === state.niche) {
+    if ("all" !== state.seqScope && "outro" === state.section && "movies" === state.niche) {
       const a = Math.max(0, OUTRO_ICONS.findIndex((e => e.id === state.outroIcon)));
       e.textContent = `${String(a+1).padStart(2,"0")} / ${String(OUTRO_ICONS.length).padStart(2,"0")}`, t.textContent = `Outro • ${OUTRO_ICONS[a].label}`
     } else {
@@ -3556,7 +3581,7 @@ function updateSeqNav() {
 }
 
 function stepSeq(e) {
-  if ("outro" === state.section && "movies" === state.niche) {
+  if ("all" !== state.seqScope && "outro" === state.section && "movies" === state.niche) {
     const t = (Math.max(0, OUTRO_ICONS.findIndex((e => e.id === state.outroIcon))) + e + OUTRO_ICONS.length) % OUTRO_ICONS.length,
       a = OUTRO_ICONS[t];
     return state.outroIcon = a.id, state.d.headline = a.defH, state.d.subheadline = a.defS, updateSeqNav(), redraw(), void saveState(!0)
@@ -3568,6 +3593,14 @@ function stepSeq(e) {
 }
 
 function renderContextDock() {
+  if (state.selected && /^habit_(\d+)$/.test(state.selected.type || "")) {
+    const day = +RegExp.$1;
+    state.d.habitMap = (state.d.habitMap && typeof state.d.habitMap === "object") ? state.d.habitMap : {};
+    state.d.habitMap[day] = !state.d.habitMap[day];
+    state.selected = null;
+    redraw(); saveState(!0);
+    return;
+  }
   const e = document.getElementById("ctxTitle"),
     t = document.getElementById("ctxBody"),
     a = document.getElementById("ctxClear"),
@@ -3607,16 +3640,61 @@ function renderContextDock() {
           o[l.type] = e.target.value, redraw(), saveState()
         }, document.getElementById("ctxSc").oninput = e => {
           o[scKey] = +e.target.value, document.getElementById("vSc").textContent = `${o[scKey]}%`, redraw(), saveState()
-        }, "quote" === l.type && (bindAlign("quoteAlign"), "quote_editorial" === getTpl().layout)) {
+        },
+        "badge" === l.type && "curtain_badge" === getTpl().layout && (() => {
+          const yw = document.createElement("div");
+          yw.className = "space-y-1 pt-2";
+          const curY = typeof o.badgeY === "number" ? o.badgeY : 916;
+          yw.innerHTML = `<div class="flex justify-between text-[11px]"><span style="color:#9A9284;">Move Up / Down</span><span class="font-bold tabular" id="vBdY" style="color:#F3DA8A;">${curY}px</span></div><input type="range" id="slBdY" min="260" max="1020" value="${curY}" class="w-full accent-[#D4AF5A]">`;
+          t.appendChild(yw);
+          document.getElementById("slBdY").oninput = ev => { o.badgeY = +ev.target.value; document.getElementById("vBdY").textContent = o.badgeY + "px"; redraw(); saveState(); };
+        })(),
+        "badge" === l.type && "curtain_rank" === getTpl().layout && (() => {
+          const ow = document.createElement("div");
+          ow.className = "space-y-1 pt-2";
+          const curOp = typeof o.badgeOpacity === "number" ? o.badgeOpacity : 100;
+          ow.innerHTML = `<div class="flex justify-between text-[11px]"><span style="color:#9A9284;">Opacity</span><span class="font-bold tabular" id="vBdOp" style="color:#F3DA8A;">${curOp}%</span></div><input type="range" id="slBdOp" min="0" max="100" value="${curOp}" class="w-full accent-[#D4AF5A]">`;
+          t.appendChild(ow);
+          document.getElementById("slBdOp").oninput = ev => { o.badgeOpacity = +ev.target.value; document.getElementById("vBdOp").textContent = o.badgeOpacity + "%"; redraw(); saveState(); };
+        })(),
+        "quote" === l.type && "curtain_quote" === getTpl().layout && (() => {
+          const qw = document.createElement("div");
+          qw.className = "space-y-2 pt-2";
+          const glyphs = [["“","“"],["”","”"],["❝","❝"],["—","—"],["✦","✦"],["★","★"],["«","«"],["»","»"],["|","|"],["","∅"]];
+          const curG = o.quoteGlyph !== undefined ? o.quoteGlyph : "“";
+          const curS = typeof o.quoteIconScale === "number" ? o.quoteIconScale : 100;
+          const curY = typeof o.quoteIconY === "number" ? o.quoteIconY : 948;
+          qw.innerHTML = `<div class="text-[11px] font-bold uppercase" style="color:#D9C598;">Quote Icon Variation</div><div class="grid grid-cols-5 gap-1">${glyphs.map(([g,lbl])=>`<button type="button" data-qglyph="${g}" class="py-1.5 rounded-lg text-sm font-bold" style="background:${curG===g?"rgba(122,13,24,0.85)":"rgba(255,255,255,0.04)"};border:1px solid ${curG===g?"#F3DA8A":"rgba(181,148,78,0.22)"};color:#F3DA8A;">${lbl}</button>`).join("")}</div><div class="space-y-1"><div class="flex justify-between text-[11px]"><span style="color:#9A9284;">Icon Scale</span><span class="font-bold tabular" id="vQIS" style="color:#F3DA8A;">${curS}%</span></div><input type="range" id="slQIS" min="40" max="200" value="${curS}" class="w-full accent-[#D4AF5A]"></div><div class="space-y-1"><div class="flex justify-between text-[11px]"><span style="color:#9A9284;">Icon Up / Down</span><span class="font-bold tabular" id="vQIY" style="color:#F3DA8A;">${curY}px</span></div><input type="range" id="slQIY" min="250" max="1060" value="${curY}" class="w-full accent-[#D4AF5A]"></div>`;
+          t.appendChild(qw);
+          qw.querySelectorAll("[data-qglyph]").forEach(btn => btn.onclick = () => { o.quoteGlyph = btn.dataset.qglyph; renderContextDock(); redraw(); saveState(true); });
+          document.getElementById("slQIS").oninput = ev => { o.quoteIconScale = +ev.target.value; document.getElementById("vQIS").textContent = o.quoteIconScale + "%"; redraw(); saveState(); };
+          document.getElementById("slQIY").oninput = ev => { o.quoteIconY = +ev.target.value; document.getElementById("vQIY").textContent = o.quoteIconY + "px"; redraw(); saveState(); };
+        })(),
+        "lbl1" === l.type && "career_habitchain" === getTpl().layout && (() => {
+          const dw = document.createElement("div");
+          dw.className = "space-y-1.5 pt-2";
+          const curD = [28,29,30,31].includes(+o.habitDays) ? +o.habitDays : 30;
+          dw.innerHTML = `<div class="text-[11px] font-bold uppercase" style="color:#D9C598;">Days in Month</div><div class="grid grid-cols-4 gap-1.5">${[28,29,30,31].map(d=>`<button type="button" data-hdays="${d}" class="py-1.5 rounded-lg text-xs font-bold" style="background:${curD===d?"rgba(122,13,24,0.85)":"rgba(255,255,255,0.04)"};border:1px solid ${curD===d?"#F3DA8A":"rgba(181,148,78,0.22)"};color:#F3DA8A;">${d}</button>`).join("")}</div>`;
+          t.appendChild(dw);
+          dw.querySelectorAll("[data-hdays]").forEach(btn => btn.onclick = () => { o.habitDays = +btn.dataset.hdays; renderContextDock(); redraw(); saveState(true); });
+        })(),
+        "meta" === l.type && "review_proof" === getTpl().layout && (() => {
+          const sw = document.createElement("div");
+          sw.className = "pt-2";
+          const on = o.showStars !== !1;
+          sw.innerHTML = `<button type="button" id="btnToggleStars" class="w-full py-2 rounded-lg text-xs font-bold uppercase" style="background:${on?"rgba(122,13,24,0.85)":"rgba(255,255,255,0.05)"};border:1px solid ${on?"#F3DA8A":"rgba(181,148,78,0.25)"};color:#F3DA8A;">${on?"★ Stars On (Tap to Hide)":"☆ Stars Off (Tap to Show)"}</button>`;
+          t.appendChild(sw);
+          document.getElementById("btnToggleStars").onclick = () => { o.showStars = !on; renderContextDock(); redraw(); saveState(true); };
+        })(), "quote" === l.type && (bindAlign("quoteAlign"), "quote_editorial" === getTpl().layout)) {
         const e = document.createElement("div");
         e.className = "flex gap-1 pt-1", e.innerHTML = ["bar", "hero"].map((e => `<button type="button" data-qsty="${e}" class="flex-1 min-w-[46px] py-1.5 px-1 rounded-md text-[10px] font-bold uppercase" style="background:${(o.quoteStyle||"bar")===e?"rgba(122,13,24,0.82)":"rgba(255,255,255,0.04)"};border:1px solid ${(o.quoteStyle||"bar")===e?"#F3DA8A":"rgba(181,148,78,0.22)"};color:${(o.quoteStyle||"bar")===e?"#F3DA8A":"#9A9284"};">${"bar"===e?"Editorial Bar":"Hero Centered"}</button>`)).join(""), t.appendChild(e), e.querySelectorAll("[data-qsty]").forEach((e => e.onclick = () => {
           buzz(6), o.quoteStyle = e.dataset.qsty, renderContextDock(), redraw(), saveState(!0)
         }))
       }
     } else if ("counter" === l.type) {
-      e.textContent = `Slide Progress (${progPct().toFixed(0)}%)`, t.innerHTML = `<div class="flex items-center gap-1.5"><button id="cDec" type="button" class="w-9 h-9 rounded-lg font-bold text-base" style="background:#2A2422;border:1px solid #B5944E;color:#F3DA8A;">−</button><input id="cCur" type="number" min="0" max="999" inputmode="numeric" value="${o.counterCur}" class="flex-1 rounded-lg p-2 text-center font-bold tabular outline-none" style="background:#171314;border:1px solid #D4AF5A;color:#F3DA8A;"><span class="font-bold" style="color:#9A9284;">/</span><input id="cTot" type="number" min="1" max="999" inputmode="numeric" value="${o.counterTot}" class="flex-1 rounded-lg p-2 text-center font-bold tabular outline-none" style="background:#171314;border:1px solid #B5944E;color:#F2EFE9;"><button id="cInc" type="button" class="w-9 h-9 rounded-lg font-bold text-base" style="background:#3A050B;border:1px solid #D4AF5A;color:#F3DA8A;">+</button></div><div class="space-y-2 pt-1"><div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Counter Text Scale</span><span id="vCSc" class="tabular font-bold" style="color:#F3DA8A;">${o.counterScale||100}%</span></div><input id="slCSc" type="range" min="60" max="180" step="2" value="${o.counterScale||100}" class="hzf-range"></div><div class="grid grid-cols-2 gap-2.5"><div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Bar Offset Y</span><span id="vPO" class="tabular font-bold" style="color:#F3DA8A;">${o.progOffset||0}px</span></div><input id="slPO" type="range" min="-20" max="28" value="${o.progOffset||0}" class="hzf-range"></div><div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Bar Height</span><span id="vPH" class="tabular font-bold" style="color:#F3DA8A;">${o.progH||6}px</span></div><input id="slPH" type="range" min="4" max="16" value="${o.progH||6}" class="hzf-range"></div></div></div>`;
+      e.textContent = `Counter (${o.counterCur} / ${o.counterTot})`, t.innerHTML = `<div class="flex items-center gap-1.5"><button id="cDec" type="button" class="w-9 h-9 rounded-lg font-bold text-base" style="background:#2A2422;border:1px solid #B5944E;color:#F3DA8A;">−</button><input id="cCur" type="number" min="0" max="999" inputmode="numeric" value="${o.counterCur}" class="flex-1 rounded-lg p-2 text-center font-bold tabular outline-none" style="background:#171314;border:1px solid #D4AF5A;color:#F3DA8A;"><span class="font-bold" style="color:#9A9284;">/</span><input id="cTot" type="number" min="1" max="999" inputmode="numeric" value="${o.counterTot}" class="flex-1 rounded-lg p-2 text-center font-bold tabular outline-none" style="background:#171314;border:1px solid #B5944E;color:#F2EFE9;"><button id="cInc" type="button" class="w-9 h-9 rounded-lg font-bold text-base" style="background:#3A050B;border:1px solid #D4AF5A;color:#F3DA8A;">+</button></div><div class="space-y-2 pt-1"><div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Counter Text Scale</span><span id="vCSc" class="tabular font-bold" style="color:#F3DA8A;">${o.counterScale||100}%</span></div><input id="slCSc" type="range" min="60" max="180" step="2" value="${o.counterScale||100}" class="hzf-range"></div><div class="grid grid-cols-2 gap-2.5"><div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Bar Offset Y</span><span id="vPO" class="tabular font-bold" style="color:#F3DA8A;">${o.progOffset||0}px</span></div><input id="slPO" type="range" min="-20" max="28" value="${o.progOffset||0}" class="hzf-range"></div><div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Bar Height</span><span id="vPH" class="tabular font-bold" style="color:#F3DA8A;">${o.progH||6}px</span></div><input id="slPH" type="range" min="4" max="16" value="${o.progH||6}" class="hzf-range"></div></div></div>`;
       const syncC = () => {
-        o.counterCur = Math.max(0, parseInt(document.getElementById("cCur").value, 10) || 0), o.counterTot = Math.max(1, parseInt(document.getElementById("cTot").value, 10) || 1), e.textContent = `Slide Progress (${progPct().toFixed(0)}%)`, redraw(), saveState()
+        o.counterCur = Math.max(0, parseInt(document.getElementById("cCur").value, 10) || 0), o.counterTot = Math.max(1, parseInt(document.getElementById("cTot").value, 10) || 1), e.textContent = `Counter (${o.counterCur} / ${o.counterTot})`, redraw(), saveState()
       };
       document.getElementById("cCur").oninput = syncC, document.getElementById("cTot").oninput = syncC,
       document.getElementById("cDec").onclick = () => { buzz(5); document.getElementById("cCur").value = Math.max(0, (Number(o.counterCur)||0) - 1); syncC(); },
@@ -4403,3 +4481,4 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 </script>
 </body>
 </html>
+```
