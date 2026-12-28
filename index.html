@@ -2088,9 +2088,10 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       const n = x(a.subAlign, i ? "center" : "left");
       e.save(), e.font = `400 ${o}px Inter,sans-serif`, e.fillStyle = COL.body, e.textAlign = n, e.textBaseline = "top";
       const d = wrap(e, c || "", s).slice(0, 4);
-      d.forEach(((a, r) => e.fillText(a, F(n, t, s), l + r * o * 1.4))), e.restore(), r && addHit("sub", t, l - 4, s, Math.max(54, d.length * o * 1.4 + 8))
+      d.forEach(((a, r) => e.fillText(a, F(n, t, s), l + r * o * 1.4))), e.restore(), r && addHit("sub", t, l - 4, s, Math.max(54, d.length * o * 1.4 + 8));
+      return l + Math.max(1, d.length) * o * 1.4
     };
-  if ("news_cover" === i) { const t = y(SAFE_L, 170, Math.min(78, b + 8), SAFE_W); const subEnd = v(SAFE_L, t + 14, 30, SAFE_W); const imgY = Math.min(620, Math.max(330, subEnd + 26)); const imgH = Math.max(420, 1085 - imgY); drawSlot(e, a.slots[0], SAFE_L, imgY, SAFE_W, imgH, { slotIndex: 0, radius: 12, record: r }); const lineY = imgY + imgH + 22; e.fillStyle = COL.gold; e.fillRect(SAFE_L, lineY, 160, 4); e.save(); e.font = `600 ${Math.round(20*mSc)}px Inter,sans-serif`; e.fillStyle = COL.champ; e.textAlign = "left"; e.textBaseline = "middle"; e.fillText(m, SAFE_L, lineY + 32, SAFE_W - 80); e.restore(); r && addHit("meta", SAFE_L, lineY + 10, SAFE_W - 80, 44)
+  if ("news_cover" === i) { const t = y(SAFE_L, 170, Math.min(78, b + 8), SAFE_W); const subEnd = v(SAFE_L, t + 14, 30, SAFE_W); const imgY = Math.min(620, Math.max(330, (Number.isFinite(subEnd) ? subEnd : t + 64) + 22)); const imgH = Math.max(420, 1085 - imgY); drawSlot(e, a.slots[0], SAFE_L, imgY, SAFE_W, imgH, { slotIndex: 0, radius: 12, record: r }); const lineY = imgY + imgH + 22; e.fillStyle = COL.gold; e.fillRect(SAFE_L, lineY, 160, 4); e.save(); e.font = `600 ${Math.round(20*mSc)}px Inter,sans-serif`; e.fillStyle = COL.champ; e.textAlign = "left"; e.textBaseline = "middle"; e.fillText(m, SAFE_L, lineY + 32, SAFE_W - 80); e.restore(); r && addHit("meta", SAFE_L, lineY + 10, SAFE_W - 80, 44)
   } else if ("news_masthead" === i) {
     drawCard(e, SAFE_L, 180, SAFE_W, 880, 16, {
       shadow: !l
@@ -2098,7 +2099,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     const t = e.createLinearGradient(SAFE_L, 0, SAFE_R, 0);
     t.addColorStop(0, "#7A0D18"), t.addColorStop(.5, "#A61C28"), t.addColorStop(1, "#4A060E"), rr(e, SAFE_L + 2, 182, SAFE_W - 4, 12, 6), e.fillStyle = t, e.fill();
     const a = y(SAFE_L + 52, 260, Math.min(88, b + 18), SAFE_W - 104);
-    v(SAFE_L + 52, a + 42, 36, SAFE_W - 104), e.fillStyle = COL.gold, e.fillRect(SAFE_L + 52, 820, 120, 5), e.save(), e.font = `600 ${Math.round(24*mSc)}px Inter,sans-serif`, e.fillStyle = COL.champ, e.textAlign = "left", e.textBaseline = "middle", e.fillText(m, SAFE_L + 52, 865, SAFE_W - 104), e.restore(), r && addHit("meta", SAFE_L + 44, 838, SAFE_W - 88, 54)
+    ((nmSubEnd) => { if (state.d.showMastheadImg) { const nmImgY = Math.min(630, Math.max(440, (Number.isFinite(nmSubEnd) ? nmSubEnd : 440) + 20)); const nmImgH = Math.max(140, 792 - nmImgY); drawSlot(e, state.d.slots[0], SAFE_L + 52, nmImgY, SAFE_W - 104, nmImgH, { slotIndex: 0, radius: 14, record: r, mini: l, placeholder: "MASTHEAD PHOTO" }); } })(v(SAFE_L + 52, a + 32, 36, SAFE_W - 104)), e.fillStyle = COL.gold, e.fillRect(SAFE_L + 52, 820, 120, 5), e.save(), e.font = `600 ${Math.round(24*mSc)}px Inter,sans-serif`, e.fillStyle = COL.champ, e.textAlign = "left", e.textBaseline = "middle", e.fillText(m, SAFE_L + 52, 865, SAFE_W - 104), e.restore(), r && addHit("meta", SAFE_L + 44, 838, SAFE_W - 88, 54)
   } else if ("meme_caption" === i) {
     const t = y(SAFE_L, 168, Math.min(74, b + 4), SAFE_W, !0);
     drawSlot(e, a.slots[0], SAFE_L, Math.max(330, t + 30), SAFE_W, 660, {
@@ -2279,14 +2280,14 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       slotIndex: 0,
       radius: 10,
       record: r
-    }), v(548, y(548, 195, Math.min(58, b), 464) + 20, 29, 464), drawCard(e, SAFE_L, 920, SAFE_W, 165, 12, {
+    }), v(548, y(548, 195, Math.min(58, b), 464) + 20, 29, 464); if (a.showQuoteCard !== !1) { drawCard(e, SAFE_L, 920, SAFE_W, 165, 12, {
       shadow: !l
     });
     const t = x(a.quoteAlign, "left");
     e.save(), e.font = "500 28px Inter,sans-serif", e.fillStyle = COL.body, e.textAlign = t, e.textBaseline = "top";
     const o = wrap(e, u || "", SAFE_W - 64).slice(0, 3),
       s = 38 * o.length;
-    o.forEach(((a, l) => e.fillText(a, F(t, SAFE_L + 32, SAFE_W - 64), 920 + (165 - s) / 2 + 38 * l))), e.restore(), r && addHit("quote", SAFE_L, 920, SAFE_W, 165)
+    o.forEach(((a, l) => e.fillText(a, F(t, SAFE_L + 32, SAFE_W - 64), 920 + (165 - s) / 2 + 38 * l))), e.restore(), r && addHit("quote", SAFE_L, 920, SAFE_W, 165) }
   } else if ("split_compare" === i) drawSlot(e, a.slots[0], SAFE_L, 175, 456, 605, {
     slotIndex: 0,
     radius: 12,
@@ -2447,7 +2448,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       }, r, c ? "lbl2" : "lbl1"), (c && a.listItems.length > 3 ? a.listItems.slice(3, 6) : a.listItems.slice(0, 3)).forEach(((a, l) => {
         e.font = "700 26px Oswald,sans-serif", e.fillStyle = COL.white, e.textAlign = "left", e.textBaseline = "top", e.fillText(a.title, t + 24, s + 96 + 165 * l, o - 48), e.font = "400 23px Inter,sans-serif", e.fillStyle = COL.body, wrap(e, a.desc, o - 48).slice(0, 3).forEach(((a, o) => e.fillText(a, t + 24, s + 136 + 165 * l + 30 * o)))
       }))
-    })), r && addHit("data", SAFE_L, s, SAFE_W, i)
+    })), r && (addHit("two_col_0", SAFE_L, s + 64, o, i - 64), addHit("two_col_1", SAFE_L + o + 36, s + 64, o, i - 64))
   } else if ("timeline_v" === i || "checklist" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
     v(SAFE_L, t + 14, 28, SAFE_W);
@@ -2645,8 +2646,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       const o = SAFE_L + 326 * a;
       drawCard(e, o, 1022, 300, 114, 16, {
         shadow: !l
-      }), e.save(), e.font = "600 18px Inter,sans-serif", e.fillStyle = COL.muted, e.textAlign = "center", e.fillText(t.a, o + 150, 1054, 280), e.font = "700 42px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.fillText(t.b, o + 150, 1100, 280), e.restore()
-    })), r && addHit("data", SAFE_L, 1022, SAFE_W, 114)
+      }), e.save(), e.font = "600 18px Inter,sans-serif", e.fillStyle = COL.muted, e.textAlign = "center", e.fillText(t.a, o + 150, 1054, 280), e.font = "700 42px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.fillText(t.b, o + 150, 1100, 280), e.restore(), r && addHit("scard_" + a, o, 1022, 300, 114)
+    }))
   } else if ("fit_cover" === i) {
     drawSlot(e, a.slots[0], SAFE_L, 176, SAFE_W, 640, {
       slotIndex: 0,
@@ -2839,7 +2840,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         top: s ? "rgba(122,13,24,0.48)" : void 0,
         solidStroke: s ? COL.goldHi : void 0
       }), e.save(), s && (rr(e, i + 150 - 78, n - 18, 156, 36, 18), e.fillStyle = "#D4AF5A", e.fill(), e.font = "700 16px Inter,sans-serif", e.fillStyle = "#140D0E", e.textAlign = "center", e.textBaseline = "middle", e.fillText("RECOMMENDED", i + 150, n)), e.font = "700 22px Inter,sans-serif", e.fillStyle = o[r % 3], e.textAlign = "center", e.textBaseline = "top", e.fillText(a.a, i + 150, n + 52, 272), e.font = "700 42px Oswald,sans-serif", e.fillStyle = COL.white, e.fillText(a.b, i + 150, n + 98, 272), e.fillStyle = "rgba(212,175,90,0.28)", e.fillRect(i + 36, n + 168, 228, 1.5), e.font = "400 23px Inter,sans-serif", e.fillStyle = COL.body, wrap(e, a.c, 252).slice(0, 4).forEach(((t, a) => e.fillText(t, i + 150, n + 206 + 34 * a))), e.restore()
-    })), r && addHit("data", SAFE_L, t + 104, SAFE_W, 540)
+    })), r && [0,1,2].forEach(ci => addHit("scard_" + ci, SAFE_L + 326 * ci, t + (1 === ci ? 104 : 140), 300, 1 === ci ? 540 : 470))
   } else if ("biz_funnel" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W, !0);
     v(SAFE_L, t + 10, 24, SAFE_W, !0);
@@ -2910,8 +2911,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         shadow: !l,
         top: 1 === o ? "rgba(122,13,24,0.46)" : void 0,
         solidStroke: 1 === o ? COL.goldHi : void 0
-      }), e.save(), e.font = "700 36px Oswald,sans-serif", e.fillStyle = 1 === o ? COL.goldHi : COL.white, e.textAlign = "center", e.textBaseline = "middle", e.fillText(a.a, r + 231, s + 106, 430), e.font = "500 23px Inter,sans-serif", e.fillStyle = COL.champ, e.fillText(a.b, r + 231, s + 156, 430), e.restore()
-    })), r && addHit("data", SAFE_L, t + 92, SAFE_W, 540)
+      }), e.save(), e.font = "700 36px Oswald,sans-serif", e.fillStyle = 1 === o ? COL.goldHi : COL.white, e.textAlign = "center", e.textBaseline = "middle", e.fillText(a.a, r + 231, s + 106, 430), e.font = "500 23px Inter,sans-serif", e.fillStyle = COL.champ, e.fillText(a.b, r + 231, s + 156, 430), e.restore(), (!l && addHit("scard_" + o, r, s, 462, 256))
+    }))
   } else if ("trend_velocity" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
     v(SAFE_L, t + 10, 24, SAFE_W), drawCard(e, SAFE_L, t + 86, SAFE_W, 590, 22, {
@@ -2938,8 +2939,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         shadow: !l,
         top: "rgba(42,30,14,0.62)",
         solidStroke: COL.gold
-      }), e.save(), e.font = "700 18px Inter,sans-serif", e.fillStyle = "#FF7B87", e.textAlign = "center", e.textBaseline = "top", e.fillText(`✕  ${a.lbl1 || "OLD THOUGHT"}`, SAFE_L + 210, r + 24), e.font = "500 24px Inter,sans-serif", e.fillStyle = COL.body, wrap(e, a.a, 360).slice(0, 2).forEach(((t, a) => e.fillText(t, SAFE_L + 210, r + 60 + 32 * a))), e.font = "700 18px Inter,sans-serif", e.fillStyle = COL.goldHi, e.fillText("✓  REFRAME", SAFE_R - 210, r + 24), e.font = "600 24px Inter,sans-serif", e.fillStyle = COL.white, wrap(e, a.b, 360).slice(0, 2).forEach(((t, a) => e.fillText(t, SAFE_R - 210, r + 60 + 32 * a))), e.font = "700 44px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textBaseline = "middle", e.fillText("→", 540, r + i / 2), e.restore()
-    })), r && addHit("data", SAFE_L, t + 104, SAFE_W, o.length * s)
+      }), e.save(), e.font = "700 18px Inter,sans-serif", e.fillStyle = "#FF7B87", e.textAlign = "center", e.textBaseline = "top", e.fillText(`✕  ${f || "OLD THOUGHT"}`, SAFE_L + 210, r + 24), e.font = "500 24px Inter,sans-serif", e.fillStyle = COL.body, wrap(e, a.a, 360).slice(0, 2).forEach(((t, a) => e.fillText(t, SAFE_L + 210, r + 60 + 32 * a))), e.font = "700 18px Inter,sans-serif", e.fillStyle = COL.goldHi, e.fillText(`✓  ${g || "REFRAME"}`, SAFE_R - 210, r + 24), e.font = "600 24px Inter,sans-serif", e.fillStyle = COL.white, wrap(e, a.b, 360).slice(0, 2).forEach(((t, a) => e.fillText(t, SAFE_R - 210, r + 60 + 32 * a))), e.font = "700 44px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textBaseline = "middle", e.fillText("→", 540, r + i / 2), e.restore()
+    })), r && o.forEach((_, ri) => { const ry = t + 104 + ri * s; addHit("scard_L_" + ri, SAFE_L, ry, 420, s - 38); addHit("scard_R_" + ri, SAFE_R - 420, ry, 420, s - 38); })
   } else if ("edu_vocab" === i) {
     drawCard(e, SAFE_L, 218, SAFE_W, 830, 28, {
       shadow: !l
@@ -3004,7 +3005,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         top: "rgba(42,30,14,0.58)",
         solidStroke: COL.gold
       }), e.save(), e.font = "700 17px Inter,sans-serif", e.fillStyle = "#FF7B87", e.textAlign = "left", e.textBaseline = "top", e.fillText(`✕  ${a.a||"MYTH"}`, SAFE_L + 24, r + 22), e.font = "500 23px Inter,sans-serif", e.fillStyle = COL.body, wrap(e, a.b, 414).slice(0, 3).forEach(((t, a) => e.fillText(t, SAFE_L + 24, r + 58 + 30 * a))), e.font = "700 17px Inter,sans-serif", e.fillStyle = COL.goldHi, e.fillText("✓  FACT", SAFE_R - 438, r + 22), e.font = "600 23px Inter,sans-serif", e.fillStyle = COL.white, wrap(e, a.c, 414).slice(0, 3).forEach(((t, a) => e.fillText(t, SAFE_R - 438, r + 58 + 30 * a))), e.restore()
-    })), r && addHit("data", SAFE_L, t + 96, SAFE_W, o.length * s)
+    })), r && o.forEach((_, ri) => { const ry = t + 96 + ri * s; addHit("scard_L_" + ri, SAFE_L, ry, 462, s - 28); addHit("scard_R_" + ri, SAFE_R - 462, ry, 462, s - 28); })
   } else if ("before_after" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
     v(SAFE_L, t + 10, 24, SAFE_W), getCards(i, a, l).slice(0, 2).forEach(((a, o) => {
@@ -3102,8 +3103,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         i = t + 108;
       drawCard(e, r, i, s, 540, 22, {
         shadow: !l
-      }), rr(e, r + 12, i + 12, s - 24, 330, 14), e.fillStyle = /^#[0-9a-f]{3,8}$/i.test(a.a || "") ? a.a : "#7A0D18", e.fill(), e.strokeStyle = "rgba(243,218,138,0.28)", e.lineWidth = 1.5, e.stroke(), e.save(), e.font = "700 26px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "top", e.fillText(a.a, r + s / 2, i + 374, s - 20), e.font = "700 22px Inter,sans-serif", e.fillStyle = COL.white, e.fillText(a.b, r + s / 2, i + 422, s - 20), e.font = "400 18px Inter,sans-serif", e.fillStyle = COL.champ, e.fillText(a.c, r + s / 2, i + 468, s - 20), e.restore()
-    })), r && addHit("data", SAFE_L, t + 108, SAFE_W, 540)
+      }), rr(e, r + 12, i + 12, s - 24, 330, 14), e.fillStyle = /^#[0-9a-f]{3,8}$/i.test(a.a || "") ? a.a : "#7A0D18", e.fill(), e.strokeStyle = "rgba(243,218,138,0.28)", e.lineWidth = 1.5, e.stroke(), e.save(), e.font = "700 26px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "top", e.fillText(a.a, r + s / 2, i + 374, s - 20), e.font = "700 22px Inter,sans-serif", e.fillStyle = COL.white, e.fillText(a.b, r + s / 2, i + 422, s - 20), e.font = "400 18px Inter,sans-serif", e.fillStyle = COL.champ, (a.c ? e.fillText(a.c, r + s / 2, i + 468, s - 20) : 0), e.restore(), (!l && addHit("scard_" + o, r, i, s, 540))
+    }))
   } else if ("design_type" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
     v(SAFE_L, t + 10, 24, SAFE_W), [
@@ -3593,6 +3594,49 @@ function stepSeq(e) {
 }
 
 function renderContextDock() {
+  if (state.selected && /^two_col_([01])$/.test(state.selected.type || "")) {
+    const side = +RegExp.$1, startIdx = side * 3;
+    const e = document.getElementById("ctxTitle"), t = document.getElementById("ctxBody"), a = document.getElementById("ctxClear"), o = state.d;
+    e.textContent = side === 0 ? `Side A Card (${o.lbl1 || "SIDE A"})` : `Side B Card (${o.lbl2 || "SIDE B"})`;
+    a && a.classList.remove("hidden");
+    while (o.listItems.length < startIdx + 3) o.listItems.push({ title: "Point", desc: "Detail" });
+    t.innerHTML = [0,1,2].map(k => {
+      const idx = startIdx + k, it = o.listItems[idx] || { title: "", desc: "" };
+      return `<div class="rounded-xl p-2.5 space-y-1.5" style="background:rgba(255,255,255,0.03);border:1px solid ${side?"rgba(166,28,40,0.45)":"rgba(212,175,90,0.35)"};"><input data-tci="${idx}" data-tcf="title" value="${esc(it.title||"")}" placeholder="Title" class="w-full rounded-lg px-2.5 py-1.5 text-xs font-bold outline-none" style="background:#171314;color:#F3DA8A;border:1px solid rgba(181,148,78,0.28);"><input data-tci="${idx}" data-tcf="desc" value="${esc(it.desc||"")}" placeholder="Description" class="w-full rounded-lg px-2.5 py-1.5 text-xs outline-none" style="background:#171314;color:#E4DFD6;border:1px solid rgba(181,148,78,0.2);"></div>`;
+    }).join("") + `<button type="button" id="btnEditSideBadge" class="w-full py-2 rounded-lg text-[11px] font-bold uppercase" style="background:rgba(122,13,24,0.8);border:1px solid #D4AF5A;color:#F3DA8A;">Edit "${esc(side?o.lbl2||"SIDE B":o.lbl1||"SIDE A")}" Button Text & Style</button>`;
+    t.querySelectorAll("[data-tci]").forEach(inp => inp.oninput = ev => { o.listItems[+ev.target.dataset.tci][ev.target.dataset.tcf] = ev.target.value; redraw(); saveState(); });
+    document.getElementById("btnEditSideBadge").onclick = () => { state.selected = { type: side ? "lbl2" : "lbl1" }; renderContextDock(); };
+    return;
+  }
+  if (state.selected && /^scard_(?:(L|R)_)?(\d+)$/.test(state.selected.type || "")) {
+    const lr = RegExp.$1, idx = +RegExp.$2;
+    const e = document.getElementById("ctxTitle"), t = document.getElementById("ctxBody"), a = document.getElementById("ctxClear"), o = state.d;
+    const lay = getTpl().layout;
+    const cards = getCards(lay, o, false);
+    const card = cards[idx];
+    if (!card) { state.selected = null; renderContextDock(); return; }
+    a && a.classList.remove("hidden");
+    const saveCards = () => { o.cards = cards; redraw(); saveState(); };
+    if (lr === "L" || lr === "R") {
+      const isMyth = lay === "myth_fact";
+      const k = lr === "L" ? (isMyth ? "b" : "a") : (isMyth ? "c" : "b");
+      const label = lr === "L" ? (isMyth ? "MYTH (Red Card)" : "OLD THOUGHT (Red Card)") : (isMyth ? "FACT (Gold Card)" : "REFRAME (Gold Card)");
+      e.textContent = `Row ${idx + 1} • ${label}`;
+      t.innerHTML = `<textarea id="scSingleTa" rows="3" class="w-full rounded-lg p-2.5 text-sm outline-none" style="background:#171314;border:1px solid ${lr==="L"?"#A61C28":"#D4AF5A"};color:#F2EFE9;">${esc(card[k]||"")}</textarea><button type="button" id="scDelRow" class="w-full py-1.5 rounded-lg text-[11px] font-bold uppercase" style="background:rgba(58,5,11,0.7);border:1px solid #A61C28;color:#FF7B87;">Delete Row ${idx+1}</button>`;
+      document.getElementById("scSingleTa").oninput = ev => { card[k] = ev.target.value; saveCards(); };
+      document.getElementById("scDelRow").onclick = () => { cards.splice(idx, 1); state.selected = null; saveCards(); renderContextDock(); };
+      return;
+    }
+    e.textContent = `Card #${idx + 1} Editor`;
+    t.innerHTML = `<div class="space-y-2"><div class="text-[10px] font-bold uppercase" style="color:#D9C598;">Field 1 (Top / Bold / Code)</div><input id="scF1" value="${esc(card.a||"")}" class="w-full rounded-lg p-2 text-sm font-bold outline-none" style="background:#171314;border:1px solid #D4AF5A;color:#F3DA8A;"><div class="text-[10px] font-bold uppercase" style="color:#D9C598;">Field 2 (Title / Detail)</div><input id="scF2" value="${esc(card.b||"")}" class="w-full rounded-lg p-2 text-sm outline-none" style="background:#171314;border:1px solid rgba(181,148,78,0.3);color:#F2EFE9;"><div class="text-[10px] font-bold uppercase" style="color:#D9C598;">Field 3 (Bottom / Clear to Remove)</div><input id="scF3" value="${esc(card.c||"")}" class="w-full rounded-lg p-2 text-sm outline-none" style="background:#171314;border:1px solid rgba(181,148,78,0.25);color:#D9C598;"><div class="flex gap-2 pt-1"><button type="button" id="scAdd" class="flex-1 py-2 rounded-lg text-[11px] font-bold uppercase" style="background:rgba(122,13,24,0.8);border:1px solid #D4AF5A;color:#F3DA8A;">+ Add Card</button><button type="button" id="scDel" class="flex-1 py-2 rounded-lg text-[11px] font-bold uppercase" style="background:rgba(58,5,11,0.7);border:1px solid #A61C28;color:#FF7B87;">Delete Card</button></div></div>`;
+    document.getElementById("scF1").oninput = ev => { card.a = ev.target.value; saveCards(); };
+    document.getElementById("scF2").oninput = ev => { card.b = ev.target.value; saveCards(); };
+    document.getElementById("scF3").oninput = ev => { card.c = ev.target.value; saveCards(); };
+    document.getElementById("scAdd").onclick = () => { cards.push({ a: "NEW", b: "Detail", c: "" }); state.selected = { type: "scard_" + (cards.length - 1) }; saveCards(); renderContextDock(); };
+    document.getElementById("scDel").onclick = () => { cards.splice(idx, 1); state.selected = null; saveCards(); renderContextDock(); };
+    return;
+  }
+  if (state.selected && state.selected.type === "quoteIcon") { state.selected = { ...state.selected, type: "quote" }; }
   if (state.selected && /^habit_(\d+)$/.test(state.selected.type || "")) {
     const day = +RegExp.$1;
     state.d.habitMap = (state.d.habitMap && typeof state.d.habitMap === "object") ? state.d.habitMap : {};
@@ -3685,6 +3729,22 @@ function renderContextDock() {
           sw.innerHTML = `<button type="button" id="btnToggleStars" class="w-full py-2 rounded-lg text-xs font-bold uppercase" style="background:${on?"rgba(122,13,24,0.85)":"rgba(255,255,255,0.05)"};border:1px solid ${on?"#F3DA8A":"rgba(181,148,78,0.25)"};color:#F3DA8A;">${on?"★ Stars On (Tap to Hide)":"☆ Stars Off (Tap to Show)"}</button>`;
           t.appendChild(sw);
           document.getElementById("btnToggleStars").onclick = () => { o.showStars = !on; renderContextDock(); redraw(); saveState(true); };
+        })(),
+        "quote" === l.type && "photo_side_notes" === getTpl().layout && (() => {
+          const bw = document.createElement("div");
+          bw.className = "pt-2";
+          const on = o.showQuoteCard !== !1;
+          bw.innerHTML = `<button type="button" id="btnTogglePsnCard" class="w-full py-2 rounded-lg text-xs font-bold uppercase" style="background:${on?"rgba(122,13,24,0.85)":"rgba(255,255,255,0.05)"};border:1px solid ${on?"#F3DA8A":"rgba(181,148,78,0.25)"};color:#F3DA8A;">${on?"Remove Bottom Card (0 Cards)":"Add Bottom Card"}</button>`;
+          t.appendChild(bw);
+          document.getElementById("btnTogglePsnCard").onclick = () => { o.showQuoteCard = !on; renderContextDock(); redraw(); saveState(true); };
+        })(),
+        ["headline","sub","meta"].includes(l.type) && "news_masthead" === getTpl().layout && (() => {
+          const mw = document.createElement("div");
+          mw.className = "pt-2";
+          const on = !!o.showMastheadImg;
+          mw.innerHTML = `<button type="button" id="btnToggleMhImg" class="w-full py-2 rounded-lg text-xs font-bold uppercase" style="background:${on?"rgba(122,13,24,0.85)":"rgba(255,255,255,0.05)"};border:1px solid ${on?"#F3DA8A":"rgba(181,148,78,0.25)"};color:#F3DA8A;">${on?"Remove Image Frame":"Add Optional Image Frame"}</button>`;
+          t.appendChild(mw);
+          document.getElementById("btnToggleMhImg").onclick = () => { o.showMastheadImg = !on; renderContextDock(); redraw(); saveState(true); };
         })(), "quote" === l.type && (bindAlign("quoteAlign"), "quote_editorial" === getTpl().layout)) {
         const e = document.createElement("div");
         e.className = "flex gap-1 pt-1", e.innerHTML = ["bar", "hero"].map((e => `<button type="button" data-qsty="${e}" class="flex-1 min-w-[46px] py-1.5 px-1 rounded-md text-[10px] font-bold uppercase" style="background:${(o.quoteStyle||"bar")===e?"rgba(122,13,24,0.82)":"rgba(255,255,255,0.04)"};border:1px solid ${(o.quoteStyle||"bar")===e?"#F3DA8A":"rgba(181,148,78,0.22)"};color:${(o.quoteStyle||"bar")===e?"#F3DA8A":"#9A9284"};">${"bar"===e?"Editorial Bar":"Hero Centered"}</button>`)).join(""), t.appendChild(e), e.querySelectorAll("[data-qsty]").forEach((e => e.onclick = () => {
