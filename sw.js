@@ -1,4 +1,4 @@
-const CACHE = 'hzf-studio-v13';
+const CACHE = 'hzf-studio-v18';
 const FILES = [
   './',
   './index.html',
