@@ -3287,28 +3287,58 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       const exGap = 18;
       extras.forEach((ex, idx) => {
         const ey = exStartY + idx * (exH + exGap);
-        const raw = Math.max(0, Math.min(100, parseFloat(ex.c) || 0));
-        const isImdb = /imdb/i.test(ex.b || "") && raw > 10;
-        const disp = isImdb ? `${(raw / 10).toFixed(1)} / 10` : `${Math.round(raw)}%`;
+        const valStr = String(ex.c ?? "").trim();
+        const slashM = valStr.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+        const pctM = valStr.match(/^([+-]?\d+(?:\.\d+)?)\s*%$/);
+        const numM = valStr.match(/^(\d+(?:\.\d+)?)$/);
+        let disp = valStr || "—";
+        let barPct = 0;
+        let showBar = true;
+        if (slashM) {
+          const num = parseFloat(slashM[1]), den = Math.max(1, parseFloat(slashM[2]));
+          barPct = Math.max(0, Math.min(100, (num / den) * 100));
+          disp = valStr;
+        } else if (pctM) {
+          barPct = Math.max(0, Math.min(100, Math.abs(parseFloat(pctM[1]))));
+          disp = valStr;
+        } else if (numM) {
+          const raw = Math.max(0, Math.min(100, parseFloat(numM[1])));
+          const isImdb = /imdb/i.test(ex.b || "");
+          if (isImdb && raw > 10) {
+            disp = `${(raw / 10).toFixed(1)} / 10`;
+            barPct = raw;
+          } else if (isImdb) {
+            disp = `${raw.toFixed(1)} / 10`;
+            barPct = raw * 10;
+          } else {
+            disp = `${Math.round(raw)}%`;
+            barPct = raw;
+          }
+        } else {
+          disp = valStr || "—";
+          showBar = false;
+        }
         drawCard(e, SAFE_L, ey, SAFE_W, exH, 20, { shadow: !l, top: "rgba(122,13,24,0.38)", solidStroke: "rgba(212,175,90,0.65)" });
         drawBadgeContent(e, ex, SAFE_L + 54, ey + exH / 2, 30, COL.goldHi);
         withGraphShadow(e, l, () => {
           e.font = `700 ${Math.round(25 * lblSc)}px Oswald,sans-serif`;
           e.fillStyle = COL.white; e.textAlign = "left"; e.textBaseline = "middle";
-          e.fillText(ex.b || "RATING", SAFE_L + 102, ey + exH / 2 - 18, 430);
-          e.font = `700 ${Math.round(44 * numSc)}px Oswald,sans-serif`;
+          e.fillText(ex.b || "RATING", SAFE_L + 102, showBar ? (ey + exH / 2 - 18) : (ey + exH / 2), 430);
+          e.font = `700 ${Math.round((disp.length > 10 ? 30 : 42) * numSc)}px Oswald,sans-serif`;
           e.fillStyle = COL.goldHi; e.textAlign = "right"; e.textBaseline = "middle";
-          e.fillText(disp, SAFE_R - 34, ey + exH / 2, 220);
+          e.fillText(disp, SAFE_R - 34, ey + exH / 2, 260);
         });
-        // Progress bar under label
-        const bx = SAFE_L + 102, bw = 420, by = ey + exH / 2 + 12, bh = 16;
-        rr(e, bx, by, bw, bh, 8);
-        e.fillStyle = "rgba(255,255,255,0.09)"; e.fill();
-        const fw = Math.max(12, Math.round((raw / 100) * bw));
-        const gr = e.createLinearGradient(bx, 0, bx + fw, 0);
-        gr.addColorStop(0, "#A61C28"); gr.addColorStop(1, "#F3DA8A");
-        rr(e, bx, by, fw, bh, 8);
-        e.fillStyle = gr; e.fill();
+        // Progress bar under label (only for numeric/percentage/ratio values)
+        if (showBar) {
+          const bx = SAFE_L + 102, bw = 420, by = ey + exH / 2 + 12, bh = 16;
+          rr(e, bx, by, bw, bh, 8);
+          e.fillStyle = "rgba(255,255,255,0.09)"; e.fill();
+          const fw = Math.max(12, Math.round((barPct / 100) * bw));
+          const gr = e.createLinearGradient(bx, 0, bx + fw, 0);
+          gr.addColorStop(0, "#A61C28"); gr.addColorStop(1, "#F3DA8A");
+          rr(e, bx, by, fw, bh, 8);
+          e.fillStyle = gr; e.fill();
+        }
       });
       totalH = (exStartY + extras.length * exH + (extras.length - 1) * exGap) - cardY;
     }
