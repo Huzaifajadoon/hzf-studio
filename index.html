@@ -5343,7 +5343,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     hideNag();
     panel.classList.add("jai-open");
     setStatus(enabled ? "Ready" : "OFF", !enabled);
-    if (!enabled) setProgress(0, 1);
+    setProgress(0, 1);
   }
 
   fab.onclick = () => {
@@ -5465,7 +5465,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     if (jsonCandidate && jsonCandidate.startsWith("{")) {
       try {
         const obj = JSON.parse(jsonCandidate);
-        ["headline", "subheadline", "badge", "meta", "quote", "quoteStyle", "lbl1", "lbl2", "t1", "t2", "trendName1", "trendName2"].forEach(k => {
+        ["headline", "subheadline", "badge", "meta", "quote", "quoteStyle", "lbl1", "lbl2", "t1", "t2", "trendName1", "trendName2", "counterCur", "counterTot"].forEach(k => {
           if (obj[k] !== undefined) { total++; d[k] = obj[k]; done++; }
         });
         ["kpis", "bars", "tableCols", "tableRows", "listItems", "cards", "trendLabels", "trendSeries1", "trendSeries2"].forEach(k => {
@@ -5480,6 +5480,8 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
         if (typeof obj.graphTextScale === "number") { total++; d.graphTextScale = Math.max(65, Math.min(150, obj.graphTextScale)); done++; }
         if (typeof obj.graphShadow === "boolean") { total++; d.graphShadow = obj.graphShadow; done++; }
         if (typeof obj.showBarIcons === "boolean") { total++; d.showBarIcons = obj.showBarIcons; done++; }
+        if (obj.habitMap && typeof obj.habitMap === "object") { total++; d.habitMap = obj.habitMap; done++; }
+        if (typeof obj.page === "string") { const pm = obj.page.match(/(\d+)\s*\/\s*(\d+)/); if (pm) { total++; d.counterCur = pm[1].padStart(2, "0"); d.counterTot = pm[2].padStart(2, "0"); done++; } }
         return { done, total };
       } catch (err) {
         // fall through to plain-text parser
@@ -5525,16 +5527,22 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
         total++; d.badgeOpacity = Math.max(0, Math.min(100, parseInt(m[1], 10))); done++;
       } else if ((m = cleanLine.match(/^badge\s*:\s*(.+)$/i))) {
         total++; d.badge = stripMdAndNotes(m[1]); done++;
+      } else if ((m = cleanLine.match(/^(?:page|counter)\s*:\s*(\d+)\s*(?:\/|of)\s*(\d+)/i))) {
+        total++; d.counterCur = String(m[1]).padStart(2, "0"); d.counterTot = String(m[2]).padStart(2, "0"); done++;
       } else if ((m = cleanLine.match(/^meta\s*:\s*(.+)$/i))) {
         total++; d.meta = stripMdAndNotes(m[1]); done++;
       } else if ((m = cleanLine.match(/^quote\s*style\s*:\s*(bar|hero)/i))) {
         total++; d.quoteStyle = m[1].toLowerCase(); done++;
       } else if ((m = cleanLine.match(/^quote\s*:\s*(.+)$/i))) {
         total++; d.quote = stripMdAndNotes(m[1]).replace(/^[“"]|[”"]$/g, ""); done++;
-      } else if ((m = cleanLine.match(/^(?:label|lbl)\s*1\s*:\s*(.+)$/i))) {
+      } else if ((m = cleanLine.match(/^(?:label|lbl|left\s*label|side)\s*(?:1|a)\s*:\s*(.+)$/i))) {
         total++; d.lbl1 = stripMdAndNotes(m[1]); done++;
-      } else if ((m = cleanLine.match(/^(?:label|lbl)\s*2\s*:\s*(.+)$/i))) {
+      } else if ((m = cleanLine.match(/^(?:label|lbl|right\s*label|side)\s*(?:2|b)\s*:\s*(.+)$/i))) {
         total++; d.lbl2 = stripMdAndNotes(m[1]); done++;
+      } else if ((m = cleanLine.match(/^(?:title|text|option|left\s*title|t)\s*(?:1|a)\s*:\s*(.+)$/i))) {
+        total++; d.t1 = stripMdAndNotes(m[1]); done++;
+      } else if ((m = cleanLine.match(/^(?:title|text|option|right\s*title|t)\s*(?:2|b)\s*:\s*(.+)$/i))) {
+        total++; d.t2 = stripMdAndNotes(m[1]); done++;
       } else if ((m = cleanLine.match(/^card\s*(\d+)\s*:\s*(.+)$/i))) {
         total++;
         const idx = parseInt(m[1], 10) - 1;
