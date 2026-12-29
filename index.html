@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -644,8 +645,7 @@ function buildAllTemplates() {
     ["mv_i6", "Split & Multi", "4-Image Quad", "2×2 screening contact grid", "curtain_quad", 4, "PICK ONE TO KEEP", "The other three disappear."],
     ["mv_i9", "Framed & Minimal", "Badge Drop", "Hero photo with top crimson pill", "curtain_badge", 1, "DIRECTOR BREAKDOWN", "How tension gets built silently."],
     ["mv_i10", "Framed & Minimal", "Ranked Cover", "Gold #10→#01 countdown opener", "curtain_rank", 1, "TOP 10 ENDINGS", "Ranked by pure emotional impact."],
-    ["mv_i11", "Framed & Minimal", "Quote Hook", "Dialogue opener on velvet stage", "curtain_quote", 0, "“WE’RE IN THE ENDGAME NOW.”", "Why this line hit like thunder."],
-    ["mv_i12", "Framed & Minimal", "Minimal Poster", "Pure typography velvet cover", "curtain_minimal", 0, "STOP SCROLLING", "Read this before your next rewatch."]
+    ["mv_i11", "Framed & Minimal", "Quote Hook", "Dialogue opener on velvet stage", "curtain_quote", 0, "“WE’RE IN THE ENDGAME NOW.”", "Why this line hit like thunder."]
   ].forEach((([t, a, l, o, r, s, i, n]) => e.push(mkTpl(t, "movies", "intro", a, l, o, r, s, i, n, {
     badge: "CINEMA"
   })))), [
@@ -2036,26 +2036,6 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
           placeholder: `${2*t+l+1}`,
           record: r
         });
-    else if ("curtain_minimal" === i) {
-      const rg = e.createRadialGradient(540, 515, 30, 540, 515, 520);
-      rg.addColorStop(0, "rgba(166,28,40,0.44)"), rg.addColorStop(0.55, "rgba(122,13,24,0.14)"), rg.addColorStop(1, "rgba(0,0,0,0)"), e.fillStyle = rg, e.fillRect(0, 0, W, 1050);
-      // Purposeful center focal medallion (editable meta text: e.g. ACT 01 / FEATURE / EP. 12)
-      const cx = 540, cy = 515, cr = 166;
-      e.save();
-      e.strokeStyle = "rgba(243,218,138,0.28)", e.lineWidth = 1.6;
-      e.beginPath(), e.moveTo(150, cy), e.lineTo(cx - cr - 28, cy), e.moveTo(cx + cr + 28, cy), e.lineTo(W - 150, cy), e.stroke();
-      const mg = e.createRadialGradient(cx - 24, cy - 36, 16, cx, cy, cr);
-      mg.addColorStop(0, "rgba(130,18,30,0.68)"), mg.addColorStop(0.68, "rgba(24,10,14,0.88)"), mg.addColorStop(1, "rgba(12,8,10,0.96)");
-      l || (e.shadowColor = "rgba(212,175,90,0.34)", e.shadowBlur = 36);
-      e.beginPath(), e.arc(cx, cy, cr, 0, Math.PI * 2), e.fillStyle = mg, e.fill();
-      e.shadowBlur = 0, e.strokeStyle = "rgba(243,218,138,0.78)", e.lineWidth = 3, e.stroke();
-      e.beginPath(), e.arc(cx, cy, cr - 18, 0, Math.PI * 2), e.strokeStyle = "rgba(212,175,90,0.34)", e.lineWidth = 1.4, e.setLineDash([8, 8]), e.stroke(), e.setLineDash([]);
-      const cLbl = String(m || "EDITION 01").toUpperCase();
-      e.font = `700 ${Math.round(Math.min(54, 46 * mSc))}px Oswald,sans-serif`, e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "middle";
-      e.fillText(cLbl, cx, cy, cr * 1.55);
-      e.restore();
-      r && addHit("meta", cx - cr, cy - cr, cr * 2, cr * 2);
-    }
     l || drawGrain(e), drawBottomScrim(e), drawSolidCurtains(e), "curtain_split_lbl" === i && (drawBadge(e, l ? t.lbl1 : a.lbl1, 310, 290, {
       center: !0, scale: l1Sc, mini: l
     }, r, "lbl1"), drawBadge(e, l ? t.lbl2 : a.lbl2, 770, 290, {
@@ -3539,11 +3519,99 @@ function goBack() {
     push: !1
   })
 }
-const GROUP_ORDER = ["Intros & Hooks", "Image-Based Carousels", "↳ Single Image", "↳ Double Image (2-Up)", "↳ Multi-Image & Grids (3+)", "Graphs & Analytical", "Comparisons & Splits", "Process & Timelines", "Niche Frameworks & Tools", "Editorial, Quotes & Memes", "Outros & CTAs"];
+const GROUP_ORDER = [
+  "Intros & Hooks",
+  "Single-Image Slides",
+  "Double-Image & Split Photos",
+  "Multi-Image Grids (3+)",
+  "Graphs, Charts & Data",
+  "Comparisons & Debates",
+  "Timelines, Steps & Routines",
+  "Editorial, Quotes & Stories",
+  "Memes & Culture",
+  "Outros & CTAs"
+];
+
+const NICHE_MAP = {
+  outro_briefing: ["affairs","science","tech","finance","fitness","business","history","travel","mindset","trending","design","career","memes"],
+  outro_poll: ["memes","movies","trending","affairs","tech","business","fitness","mindset","career"],
+  chart_bars: ["affairs","finance","business","tech","science","trending","fitness","career"],
+  chart_vbars: ["affairs","finance","business","tech","science","trending","fitness"],
+  chart_trend: ["affairs","finance","business","tech","science","trending"],
+  chart_donut: ["affairs","finance","business","fitness","tech","science"],
+  table_matrix: ["affairs","finance","business","tech","science","fitness","travel","career"],
+  kpi_deck: ["affairs","finance","business","tech","fitness","trending","career"],
+  photo_feature: ["movies","history","travel","design","affairs","trending","fitness","science","tech"],
+  photo_quote: ["movies","history","mindset","travel","affairs","business"],
+  photo_side_notes: ["movies","history","design","tech","science","travel","business"],
+  stack_2: ["movies","travel","design","fitness","history","trending"],
+  two_col: ["movies","business","career","mindset","affairs","fitness","tech","finance"],
+  split_compare: ["movies","tech","design","fitness","affairs","business","trending"],
+  grid_3: ["movies","travel","design","history","trending"],
+  strip_3: ["movies","travel","history","design"],
+  portrait_3: ["movies","history","trending"],
+  grid_4: ["movies","travel","design","history","trending"],
+  grid_6: ["movies","design","travel","history"],
+  quote_editorial: ["movies","mindset","business","career","history","affairs"],
+  chapter_div: ["movies","history","business","mindset","career","science","tech"],
+  recap_toc: ["business","career","tech","finance","science","mindset","affairs","travel","fitness","movies"],
+  review_proof: ["business","movies","tech","fitness","travel","career"],
+  myth_fact: ["affairs","science","tech","finance","fitness","business","mindset","history"],
+  mind_swap: ["mindset","career","fitness","finance","business"],
+  before_after: ["tech","design","fitness","business","career","mindset","finance","movies"],
+  decision_tree: ["trending","business","career","tech","finance","mindset"],
+  plan_abc: ["business","finance","career","fitness","travel","tech"],
+  timeline_v: ["movies","history","business","tech","science","career"],
+  hist_era: ["history","movies","science","tech","affairs"],
+  travel_route: ["travel","history","fitness"],
+  big_number: ["movies","business","finance","tech","science","fitness","trending","affairs"],
+  scorecard: ["movies","tech","business","travel","fitness","trending"],
+  career_habitchain: ["career","fitness","mindset","finance","business"],
+  career_matrix: ["career","business","mindset","tech"],
+  red_flags: ["memes","movies","mindset","career","finance","trending","business"],
+  design_palette: ["design","movies","business","travel"],
+  design_type: ["design","movies","business","career"],
+  edu_vocab: ["mindset","science","tech","finance","career","history"],
+  edu_faq: ["mindset","business","career","tech","finance","fitness","travel"],
+  fin_budget: ["finance","business","career"],
+  fin_compound: ["finance","business","career","trending"],
+  fit_workout: ["fitness","career"],
+  fit_macros: ["fitness","science"],
+  biz_funnel: ["business","tech","finance","trending"],
+  sci_formula: ["science","tech","finance"],
+  sci_experiment: ["science","tech","fitness","business"],
+  tech_stack: ["tech","design","business","career"],
+  tech_workflow: ["tech","business","career","design"],
+  trend_radar: ["trending","tech","business","finance","affairs","movies"],
+  trend_velocity: ["trending","tech","business","finance","affairs"],
+  meme_caption: ["memes","movies","trending"],
+  meme_tier: ["memes","movies","trending","tech","fitness","travel"],
+  meme_bingo: ["memes","movies","travel","career","trending"],
+  meme_chat: ["memes","movies","trending","mindset"],
+  mind_cover: ["mindset","career","business","movies"]
+};
+
+function getTplNiches(e) {
+  const s = new Set([e.niche]);
+  (NICHE_MAP[e.layout] || []).forEach(n => s.add(n));
+  return [...s];
+}
 
 function getTplGroups(e) {
   const t = [];
-  return ("intro" === e.sec || e.layout.startsWith("curtain_") || e.layout.endsWith("_cover")) && t.push("Intros & Hooks"), ("outro" === e.sec || e.layout.endsWith("_outro") || "outro" === e.layout) && t.push("Outros & CTAs"), e.slots >= 1 && t.push("Image-Based Carousels"), 1 === e.slots && t.push("↳ Single Image"), 2 === e.slots && t.push("↳ Double Image (2-Up)"), e.slots >= 3 && t.push("↳ Multi-Image & Grids (3+)"), (e.layout.startsWith("chart_") || ["kpi_deck", "table_matrix", "big_number", "fin_budget", "fin_compound", "fit_macros", "biz_funnel", "trend_radar", "trend_velocity"].includes(e.layout)) && t.push("Graphs & Analytical"), ["split_compare", "stack_2", "two_col", "curtain_split_v", "curtain_split_h", "curtain_split_lbl", "plan_abc", "mind_swap", "myth_fact", "before_after"].includes(e.layout) && t.push("Comparisons & Splits"), ["timeline_v", "checklist", "hist_era", "travel_route", "fit_workout", "tech_workflow", "sci_experiment"].includes(e.layout) && t.push("Process & Timelines"), ["sci_formula", "tech_stack", "trv_tips", "edu_vocab", "edu_faq", "hist_artifact", "design_palette", "design_type", "career_matrix", "career_habitchain", "scorecard", "decision_tree", "recap_toc", "review_proof", "chapter_div"].includes(e.layout) && t.push("Niche Frameworks & Tools"), ["quote_editorial", "quote_hero", "photo_quote", "photo_side_notes", "news_masthead", "meme_caption", "meme_tier", "meme_bingo", "meme_chat", "red_flags", "mind_cover"].includes(e.layout) && t.push("Editorial, Quotes & Lists"), t.length || t.push("Editorial, Quotes & Memes"), [...new Set(t.map((e => "Editorial, Quotes & Lists" === e ? "Editorial, Quotes & Memes" : e)))]
+  const L = e.layout;
+  if ("intro" === e.sec || L.startsWith("curtain_") || L.endsWith("_cover")) t.push("Intros & Hooks");
+  if ("outro" === e.sec || L.startsWith("outro")) t.push("Outros & CTAs");
+  if (1 === e.slots) t.push("Single-Image Slides");
+  if (2 === e.slots) t.push("Double-Image & Split Photos");
+  if (e.slots >= 3) t.push("Multi-Image Grids (3+)");
+  if (L.startsWith("chart_") || ["kpi_deck","table_matrix","big_number","fin_budget","fin_compound","fit_macros","biz_funnel","trend_radar","trend_velocity","scorecard"].includes(L)) t.push("Graphs, Charts & Data");
+  if (["split_compare","stack_2","two_col","curtain_split_v","curtain_split_h","curtain_split_lbl","plan_abc","mind_swap","myth_fact","before_after","decision_tree"].includes(L)) t.push("Comparisons & Debates");
+  if (["timeline_v","hist_era","travel_route","fit_workout","tech_workflow","sci_experiment","tech_stack","career_habitchain"].includes(L)) t.push("Timelines, Steps & Routines");
+  if (["quote_editorial","photo_quote","photo_side_notes","news_masthead","chapter_div","recap_toc","review_proof","mind_cover","edu_vocab","edu_faq","hist_artifact","sci_formula","design_palette","design_type","career_matrix"].includes(L)) t.push("Editorial, Quotes & Stories");
+  if (["meme_caption","meme_tier","meme_bingo","meme_chat","red_flags"].includes(L)) t.push("Memes & Culture");
+  if (!t.length) t.push("Editorial, Quotes & Stories");
+  return [...new Set(t)];
 }
 
 function renderGroupsHTML(e) {
@@ -3563,7 +3631,7 @@ function renderHome() {
     a = document.getElementById("homeBody"),
     l = document.getElementById("nicheGrid"),
     o = document.getElementById("numRail");
-  if ("niches" === e) return o && o.classList.add("hidden"), t.classList.add("hidden"), a.classList.add("hidden"), l.classList.remove("hidden"), void(l.innerHTML = NICHES.map((e => `\n      <button data-niche="${e.id}" class="text-left rounded-2xl p-5 liquid-glass transition hover:-translate-y-0.5 active:scale-[0.98]">\n        <div class="flex items-center justify-between mb-2">\n          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest" style="background:rgba(122,13,24,0.72);border:1px solid rgba(212,175,90,0.55);color:#F3DA8A;">${ALL_TEMPLATES.filter((t=>t.niche===e.id)).length}</span>\n          <span class="text-xs font-bold uppercase tracking-wider" style="color:#F3DA8A;">→</span>\n        </div>\n        <h2 class="font-oswald font-bold text-2xl uppercase mb-1" style="color:#F2EFE9;">${e.name}</h2>\n        <p class="text-xs" style="color:#9A9284;">${e.desc}</p>\n      </button>`)).join(""));
+  if ("niches" === e) return o && o.classList.add("hidden"), t.classList.add("hidden"), a.classList.add("hidden"), l.classList.remove("hidden"), void(l.innerHTML = NICHES.map((e => `\n      <button data-niche="${e.id}" class="text-left rounded-2xl p-5 liquid-glass transition hover:-translate-y-0.5 active:scale-[0.98]">\n        <div class="flex items-center justify-between mb-2">\n          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest" style="background:rgba(122,13,24,0.72);border:1px solid rgba(212,175,90,0.55);color:#F3DA8A;">${ALL_TEMPLATES.filter((t=>getTplNiches(t).includes(e.id))).length}</span>\n          <span class="text-xs font-bold uppercase tracking-wider" style="color:#F3DA8A;">→</span>\n        </div>\n        <h2 class="font-oswald font-bold text-2xl uppercase mb-1" style="color:#F2EFE9;">${e.name}</h2>\n        <p class="text-xs" style="color:#9A9284;">${e.desc}</p>\n      </button>`)).join(""));
   t.classList.remove("hidden"), t.value !== state.search && (t.value = state.search), a.classList.remove("hidden"), l.classList.add("hidden");
   const r = state.search.trim().toLowerCase(),
     s = UNIQUE_TEMPLATES.map(((e, t) => ({
@@ -3582,10 +3650,10 @@ function renderHome() {
 function renderPick() {
   const e = NICHES.find((e => e.id === state.niche)) || NICHES[0];
   document.getElementById("pickNicheTag").textContent = e.name.toUpperCase();
-  const t = ALL_TEMPLATES.filter((e => e.niche === state.niche && "intro" === e.sec)).length,
-    a = ALL_TEMPLATES.filter((e => e.niche === state.niche && "middle" === e.sec)).length;
+  const t = ALL_TEMPLATES.filter((e => getTplNiches(e).includes(state.niche) && "intro" === e.sec)).length,
+    a = ALL_TEMPLATES.filter((e => getTplNiches(e).includes(state.niche) && "middle" === e.sec)).length;
   document.getElementById("pickIntroBadge").textContent = `Browse ${t} →`, document.getElementById("pickMidBadge").textContent = `Browse ${a} →`;
-  const l = ALL_TEMPLATES.filter((e => e.niche === state.niche && "outro" === e.sec)).length;
+  const l = ALL_TEMPLATES.filter((e => getTplNiches(e).includes(state.niche) && "outro" === e.sec)).length;
   document.getElementById("pickOutBadge").textContent = "movies" === state.niche ? "Browse 5 Icons →" : `Browse ${l} →`
 }
 
@@ -3676,7 +3744,7 @@ function renderLibrary() {
     })), "outro" === state.section && "movies" === state.niche) return t.textContent = `${e.name} • Outro`, a.textContent = "5 locked brushed-gold CTA icons", l.classList.add("hidden"), o.classList.add("hidden"), void(r.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">${OUTRO_ICONS.map(((e,t)=>`\n      <button data-open-outro="${e.id}" class="tpl-card p-3 flex flex-col items-center gap-2 text-center">\n        <div class="w-16 h-16 rounded-xl flex items-center justify-center p-2" style="background:#0A0A0C;border:1px solid #D4AF5A;"><img src="${svgIconUrl(e.id)}" class="w-full h-full object-contain"></div>\n        <div class="text-xs font-bold uppercase">${String(t+1).padStart(2,"0")} • ${e.label}</div>\n      </button>`)).join("")}</div>`);
   o.classList.remove("hidden");
   const s = "grouped" === state.tplMode,
-    i = s ? ALL_TEMPLATES.filter((e => e.niche === state.niche)) : ALL_TEMPLATES.filter((e => e.niche === state.niche && e.sec === state.section)),
+    i = s ? ALL_TEMPLATES.filter((e => getTplNiches(e).includes(state.niche))) : ALL_TEMPLATES.filter((e => getTplNiches(e).includes(state.niche) && e.sec === state.section)),
     n = ["All", ...Array.from(new Set(i.map((e => e.cat))))];
   t.textContent = s ? `${e.name} • Groups (${i.length})` : `${e.name} • ${state.section.toUpperCase()} (${i.length})`, l.classList.toggle("hidden", i.length < 10);
   const d = document.getElementById("libSearch");
@@ -3735,7 +3803,7 @@ function updateSeqNav() {
       const a = Math.max(0, OUTRO_ICONS.findIndex((e => e.id === state.outroIcon)));
       e.textContent = `${String(a+1).padStart(2,"0")} / ${String(OUTRO_ICONS.length).padStart(2,"0")}`, t.textContent = `Outro • ${OUTRO_ICONS[a].label}`
     } else {
-      const a = "all" === state.seqScope ? UNIQUE_TEMPLATES : ALL_TEMPLATES.filter((e => e.niche === state.niche && e.sec === state.section)),
+      const a = "all" === state.seqScope ? UNIQUE_TEMPLATES : ALL_TEMPLATES.filter((e => getTplNiches(e).includes(state.niche) && e.sec === state.section)),
         l = Math.max(0, a.findIndex((e => e.id === state.tplId)));
       e.textContent = `${String(l+1).padStart(2,"0")} / ${String(a.length).padStart(2,"0")}`, t.textContent = a[l] ? a[l].name : ""
     }
@@ -3748,7 +3816,7 @@ function stepSeq(e) {triggerStagePop();
       a = OUTRO_ICONS[t];
     return state.outroIcon = a.id, state.d.headline = a.defH, state.d.subheadline = a.defS, updateSeqNav(), redraw(), void saveState(!0)
   }
-  const t = "all" === state.seqScope ? UNIQUE_TEMPLATES : ALL_TEMPLATES.filter((e => e.niche === state.niche && e.sec === state.section));
+  const t = "all" === state.seqScope ? UNIQUE_TEMPLATES : ALL_TEMPLATES.filter((e => getTplNiches(e).includes(state.niche) && e.sec === state.section));
   if (!t.length) return;
   const a = (Math.max(0, t.findIndex((e => e.id === state.tplId))) + e + t.length) % t.length;
   openTpl(t[a].id, state.seqScope)
@@ -4755,3 +4823,5 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 </script>
 </body>
 </html>
+
+```
