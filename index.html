@@ -23,10 +23,20 @@
 
 
 /* Lively tactile UI polish & pinned editor stage */
-button,[data-open-tpl],[data-niche],[data-pick]{transition:transform .12s cubic-bezier(.22,1,.36,1),box-shadow .16s ease,border-color .16s ease,background-color .16s ease !important}
-button:active:not(:disabled),[data-open-tpl]:active{transform:scale(.955) !important;box-shadow:0 0 18px rgba(243,218,138,.28) !important}
+@keyframes hzfViewIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes hzfModalIn{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes hzfSlidePulse{0%{transform:scale(.982);filter:brightness(1.06)}100%{transform:scale(1);filter:brightness(1)}}
+@keyframes hzfTapRipple{0%{transform:translate(-50%,-50%) scale(.2);opacity:.75}100%{transform:translate(-50%,-50%) scale(2.4);opacity:0}}
+button,[data-open-tpl],[data-niche],[data-pick]{transition:transform .18s cubic-bezier(.34,1.56,.64,1),box-shadow .2s ease,border-color .18s ease,background-color .18s ease,filter .16s ease !important}
+button:hover:not(:disabled){filter:brightness(1.06)}
+button:active:not(:disabled),[data-open-tpl]:active,[data-niche]:active,[data-pick]:active{transform:scale(.93) !important;box-shadow:0 0 20px rgba(243,218,138,.36),inset 0 1px 0 rgba(255,248,225,.28) !important;transition-duration:.07s !important}
+.tpl-card:active{transform:scale(.965) translateY(0) !important}
 .htab-btn,.tmode-btn,.cinema-btn{will-change:transform}
+#viewHome:not(.hidden),#viewPick:not(.hidden),#viewLibrary:not(.hidden),#viewEditor:not(.hidden){animation:hzfViewIn .24s cubic-bezier(.22,1,.36,1)}
+#previewModal:not(.hidden) > div,#aiModal:not(.hidden) > div{animation:hzfModalIn .22s cubic-bezier(.22,1,.36,1)}
 #stageWrap{flex-shrink:0 !important;position:relative !important}
+#stageWrap.slide-pop{animation:hzfSlidePulse .22s cubic-bezier(.22,1,.36,1)}
+.hzf-ripple{position:absolute;width:44px;height:44px;border-radius:50%;border:2px solid rgba(243,218,138,.78);background:radial-gradient(circle,rgba(243,218,138,.28),transparent 70%);pointer-events:none;z-index:30;animation:hzfTapRipple .42s cubic-bezier(.22,1,.36,1) forwards}
 #contextDock{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 </style>
 <style>
@@ -652,7 +662,6 @@ function buildAllTemplates() {
     ["Multi-Image", "6-Frame Board", "grid_6", 6, "MOOD BOARD", "Full visual palette study"],
     ["Editorial", "Editorial Quote", "quote_editorial", 0, "SCREENWRITING NOTE", "Left-bar or centered hero quote"],
     ["Timeline", "Production Arc", "timeline_v", 0, "HOW A SCENE IS BUILT", "Four-stage film production flow"],
-    ["Frameworks", "Watchlist Check", "checklist", 0, "REWATCH CHECKLIST", "Four details to catch tonight"],
     ["Frameworks", "IMDb / Score", "big_number", 0, "PERFECT ENDING", "Why critics & fans both agreed", "9.2"]
   ].forEach((([t, a, l, o, r, s, i], n) => e.push(mkTpl(`mv_m${n}`, "movies", "middle", t, a, s, l, o, r, s, {
     badge: t.toUpperCase(),
@@ -691,32 +700,24 @@ function buildAllTemplates() {
     badge: "ANALYSIS"
   })), e.push(mkTpl("tr_m1", "trending", "middle", "Timeline", "Adoption Curve", "4-stage Niche → Peak → Mainstream curve", "trend_velocity", 0, "WHERE WE ARE NOW", "Early wave vs mainstream peak", {
     badge: "VELOCITY"
-  })), e.push(mkTpl("tr_o1", "trending", "outro", "Outros & CTAs", "Bookmark Vault CTA", "High-save vault card with crest", "outro_bookmark", 0, "SAVE THIS BEFORE\nIT GOES MAINSTREAM.", "Send to someone building in this space.", {
-    badge: "SAVE VAULT"
   })), e.push(mkTpl("sc_i1", "science", "intro", "Science & Space", "Orbital Blueprint Cover", "Coordinate reticle + framed space/lab hero", "sci_cover", 1, "WHY TIME SLOWS\nNEAR BLACK HOLES", "Physics explained in plain English.", {
     badge: "SCIENCE"
   })), e.push(mkTpl("sc_m0", "science", "middle", "Frameworks", "Formula Decoder", "Glowing equation + 3 variable cards", "sci_formula", 0, "E = mc² DECODED", "Energy equals mass times light speed squared", {
     badge: "EQUATION"
   })), e.push(mkTpl("sc_m1", "science", "middle", "Process & Timelines", "Lab Sheet Card", "Hypothesis → Method → Result breakdown", "sci_experiment", 0, "HOW WE PROVED IT", "Three steps from theory to data", {
     badge: "LAB NOTE"
-  })), e.push(mkTpl("sc_o1", "science", "outro", "Outros & CTAs", "Science Stamp CTA", "Key takeaway + Comment SPACE trigger", "sci_outro", 0, "COMMENT “SPACE”\nFOR THE SHEET.", "Get the high-res physics cheat sheet in your DMs.", {
-    badge: "CHEAT SHEET"
   })), e.push(mkTpl("tc_i1", "tech", "intro", "Tech & AI", "Terminal HUD Cover", "Command-bar pill + crisp tech visual", "tech_cover", 1, "5 AI WORKFLOWS\nTHAT SAVE HOURS", "Stop doing this manually in 2026.", {
     badge: "TECH & AI"
   })), e.push(mkTpl("tc_m0", "tech", "middle", "Frameworks", "Architecture Stack", "4-layer modern product stack cards", "tech_stack", 0, "MODERN AI STACK", "From prompt interface to deployment", {
     badge: "STACK"
   })), e.push(mkTpl("tc_m1", "tech", "middle", "Process & Timelines", "Pipeline Workflow", "Input → Process → Output connected nodes", "tech_workflow", 0, "AUTOMATED PIPELINE", "How one prompt ships three assets", {
     badge: "WORKFLOW"
-  })), e.push(mkTpl("tc_o1", "tech", "outro", "Outros & CTAs", "Terminal Copy CTA", "Code-block DM trigger: Comment STACK", "tech_outro", 0, "COMMENT “STACK”\nFOR THE PROMPTS.", "Copy-paste templates sent instantly.", {
-    badge: "FREE PROMPTS"
   })), e.push(mkTpl("fn_i1", "finance", "intro", "Personal Finance", "Ledger Statement Cover", "Gold statement stripe + finance visual", "fin_cover", 1, "WHERE YOUR\nPAYCHECK LEAKS", "Fix three silent money traps.", {
     badge: "FINANCE"
   })), e.push(mkTpl("fn_m0", "finance", "middle", "Data & Graphs", "50/30/20 Budget Split", "Proportional bar + 3 bucket cards", "fin_budget", 0, "MONTHLY SPLIT", "Simple allocation rule that sticks", {
     badge: "BUDGET"
   })), e.push(mkTpl("fn_m1", "finance", "middle", "Data & Graphs", "Compounding Ladder", "Year 1 → Year 30 exponential steps", "fin_compound", 0, "TIME BEATS TIMING", "Watch small habits compound", {
     badge: "COMPOUND"
-  })), e.push(mkTpl("fn_o1", "finance", "outro", "Outros & CTAs", "Gold Receipt CTA", "Summary ledger + Comment BUDGET trigger", "fin_outro", 0, "COMMENT “BUDGET”\nFOR THE SHEET.", "Free Google Sheet tracker delivered via DM.", {
-    badge: "FREE SHEET"
   })), e.push(mkTpl("ft_i1", "fitness", "intro", "Fitness & Health", "Training Log Cover", "Diagonal accent cut + athlete hero photo", "fit_cover", 1, "FIX YOUR POSTURE\nIN 10 MINUTES", "Simple daily reset that lasts.", {
     badge: "FITNESS"
   })), e.push(mkTpl("ft_m0", "fitness", "middle", "Process & Timelines", "Workout Routine Card", "5 exercises with sets/reps/rest pills", "fit_workout", 0, "UPPER BODY DAY", "Save this before your next session", {
@@ -739,10 +740,6 @@ function buildAllTemplates() {
     badge: "ITINERARY"
   })), e.push(mkTpl("trv_m0", "travel", "middle", "Timeline", "Route Stops Card", "Dashed itinerary path + numbered pins", "travel_route", 0, "DAY-BY-DAY ROUTE", "Morning coffee to golden-hour view", {
     badge: "ROUTE"
-  })), e.push(mkTpl("trv_m1", "travel", "middle", "Frameworks", "Local Tips Grid", "2×2 Know Before You Go stamp cards", "trv_tips", 0, "BEFORE YOU GO", "Four rules locals wish tourists knew", {
-    badge: "TIPS"
-  })), e.push(mkTpl("trv_o1", "travel", "outro", "Outros & CTAs", "Luggage Tag CTA", "Pinned map card + Comment MAP trigger", "trv_outro", 0, "COMMENT “MAP”\nFOR ALL 18 PINS.", "Direct Google Maps link sent via DM.", {
-    badge: "FREE MAP"
   })), e.push(mkTpl("md_i1", "mindset", "intro", "Mindset & Vocab", "Glass Journal Cover", "Serene centered quote-style hook card", "mind_cover", 0, "STOP OVERTHINKING.\nSTART SHIPPING V1.", "One mental shift to kill hesitation.", {
     badge: "MINDSET"
   })), e.push(mkTpl("md_m0", "mindset", "middle", "Comparisons", "Mindset Swap", "Old Thought → Reframe dual arrow cards", "mind_swap", 0, "INSTEAD OF THIS...", "Say this to yourself under pressure", {
@@ -1850,12 +1847,22 @@ function drawBracket(e, t = 1185, a = 1318) {
 
 function drawSolidCurtains(e) {
   e.save();
+  // Subtle realistic depth shadows cast onto images sitting behind the curtains
+  const shL = e.createLinearGradient(0, 0, 210, 0);
+  shL.addColorStop(0, "rgba(0,0,0,0.46)"), shL.addColorStop(0.55, "rgba(0,0,0,0.18)"), shL.addColorStop(1, "rgba(0,0,0,0)");
+  e.fillStyle = shL, e.fillRect(0, 0, 210, H);
+  const shR = e.createLinearGradient(W, 0, W - 210, 0);
+  shR.addColorStop(0, "rgba(0,0,0,0.46)"), shR.addColorStop(0.55, "rgba(0,0,0,0.18)"), shR.addColorStop(1, "rgba(0,0,0,0)");
+  e.fillStyle = shR, e.fillRect(W - 210, 0, 210, H);
+  const shT = e.createLinearGradient(0, 0, 0, 230);
+  shT.addColorStop(0, "rgba(0,0,0,0.42)"), shT.addColorStop(0.6, "rgba(0,0,0,0.14)"), shT.addColorStop(1, "rgba(0,0,0,0)");
+  e.fillStyle = shT, e.fillRect(0, 0, W, 230);
   curtainBacking && e.drawImage(curtainBacking, 0, 0, W, H);
   if (hasImg(ASSETS.curtains)) {
-    e.shadowColor = "rgba(0,0,0,0.46)";
-    e.shadowBlur = 24;
+    e.shadowColor = "rgba(0,0,0,0.58)";
+    e.shadowBlur = 34;
     e.shadowOffsetX = 0;
-    e.shadowOffsetY = 5;
+    e.shadowOffsetY = 8;
     e.drawImage(ASSETS.curtains, 0, 0, W, H);
   }
   e.restore();
@@ -1920,10 +1927,18 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       t && (e.save(), e.strokeStyle = COL.goldHi, e.lineWidth = 4, e.setLineDash([12, 8]), rr(e, Math.max(4, t.x - 6), Math.max(4, t.y - 6), Math.min(W - 8, t.w + 12), Math.min(H - 8, t.h + 12), 10), e.stroke(), e.setLineDash([]), e.restore())
     };
   if (n) {
-    const o = e.createLinearGradient(540, 60, 540, 1020);
-    o.addColorStop(0, "rgba(255,235,175,0.34)"), o.addColorStop(0.28, "rgba(243,218,138,0.18)"), o.addColorStop(0.62, "rgba(122,13,24,0.10)"), o.addColorStop(1, "rgba(0,0,0,0)"), e.fillStyle = o, e.beginPath(), e.moveTo(390, 95), e.lineTo(690, 95), e.lineTo(1010, 1020), e.lineTo(70, 1020), e.closePath(), e.fill();
-    const o2 = e.createRadialGradient(540, 150, 12, 540, 260, 420);
-    o2.addColorStop(0, "rgba(255,242,200,0.22)"), o2.addColorStop(1, "rgba(0,0,0,0)"), e.fillStyle = o2, e.fillRect(100, 60, 880, 680), l || drawGrain(e), drawSolidCurtains(e);
+    // Realistic top-to-bottom volumetric glow light beam
+    e.save();
+    const beamOuter = e.createLinearGradient(540, 0, 540, 1140);
+    beamOuter.addColorStop(0, "rgba(255,240,190,0.32)"), beamOuter.addColorStop(0.22, "rgba(243,218,138,0.16)"), beamOuter.addColorStop(0.55, "rgba(166,28,40,0.09)"), beamOuter.addColorStop(1, "rgba(0,0,0,0)");
+    e.fillStyle = beamOuter, e.beginPath(), e.moveTo(330, 0), e.lineTo(750, 0), e.lineTo(1060, 1140), e.lineTo(20, 1140), e.closePath(), e.fill();
+    const beamCore = e.createLinearGradient(540, 0, 540, 940);
+    beamCore.addColorStop(0, "rgba(255,248,220,0.40)"), beamCore.addColorStop(0.32, "rgba(243,218,138,0.18)"), beamCore.addColorStop(0.7, "rgba(212,175,90,0.05)"), beamCore.addColorStop(1, "rgba(0,0,0,0)");
+    e.fillStyle = beamCore, e.beginPath(), e.moveTo(430, 0), e.lineTo(650, 0), e.lineTo(860, 940), e.lineTo(220, 940), e.closePath(), e.fill();
+    const bloom = e.createRadialGradient(540, 40, 10, 540, 180, 520);
+    bloom.addColorStop(0, "rgba(255,246,214,0.46)"), bloom.addColorStop(0.38, "rgba(243,218,138,0.18)"), bloom.addColorStop(1, "rgba(0,0,0,0)");
+    e.fillStyle = bloom, e.fillRect(0, 0, W, 760);
+    e.restore(), l || drawGrain(e), drawSolidCurtains(e);
     const s = l ? t.icon || "share" : state.outroIcon,
       i = ASSETS[s];
     if (hasImg(i)) {
@@ -2022,8 +2037,24 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
           record: r
         });
     else if ("curtain_minimal" === i) {
-      const t = e.createRadialGradient(540, 480, 30, 540, 520, 520);
-      t.addColorStop(0, "rgba(166,28,40,0.4)"), t.addColorStop(1, "rgba(0,0,0,0)"), e.fillStyle = t, e.fillRect(0, 0, W, 1050)
+      const rg = e.createRadialGradient(540, 515, 30, 540, 515, 520);
+      rg.addColorStop(0, "rgba(166,28,40,0.44)"), rg.addColorStop(0.55, "rgba(122,13,24,0.14)"), rg.addColorStop(1, "rgba(0,0,0,0)"), e.fillStyle = rg, e.fillRect(0, 0, W, 1050);
+      // Purposeful center focal medallion (editable meta text: e.g. ACT 01 / FEATURE / EP. 12)
+      const cx = 540, cy = 515, cr = 166;
+      e.save();
+      e.strokeStyle = "rgba(243,218,138,0.28)", e.lineWidth = 1.6;
+      e.beginPath(), e.moveTo(150, cy), e.lineTo(cx - cr - 28, cy), e.moveTo(cx + cr + 28, cy), e.lineTo(W - 150, cy), e.stroke();
+      const mg = e.createRadialGradient(cx - 24, cy - 36, 16, cx, cy, cr);
+      mg.addColorStop(0, "rgba(130,18,30,0.68)"), mg.addColorStop(0.68, "rgba(24,10,14,0.88)"), mg.addColorStop(1, "rgba(12,8,10,0.96)");
+      l || (e.shadowColor = "rgba(212,175,90,0.34)", e.shadowBlur = 36);
+      e.beginPath(), e.arc(cx, cy, cr, 0, Math.PI * 2), e.fillStyle = mg, e.fill();
+      e.shadowBlur = 0, e.strokeStyle = "rgba(243,218,138,0.78)", e.lineWidth = 3, e.stroke();
+      e.beginPath(), e.arc(cx, cy, cr - 18, 0, Math.PI * 2), e.strokeStyle = "rgba(212,175,90,0.34)", e.lineWidth = 1.4, e.setLineDash([8, 8]), e.stroke(), e.setLineDash([]);
+      const cLbl = String(m || "EDITION 01").toUpperCase();
+      e.font = `700 ${Math.round(Math.min(54, 46 * mSc))}px Oswald,sans-serif`, e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "middle";
+      e.fillText(cLbl, cx, cy, cr * 1.55);
+      e.restore();
+      r && addHit("meta", cx - cr, cy - cr, cr * 2, cr * 2);
     }
     l || drawGrain(e), drawBottomScrim(e), drawSolidCurtains(e), "curtain_split_lbl" === i && (drawBadge(e, l ? t.lbl1 : a.lbl1, 310, 290, {
       center: !0, scale: l1Sc, mini: l
@@ -2055,15 +2086,15 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
   l || drawGrain(e), drawBadge(e, S, SAFE_L, 58, {
     fontSize: 21,
     height: 42,
-    scale: bSc,
+    scale: 1,
     mini: l
   }, r, "badge");
   const T = l ? "03 / 08" : `${String(a.counterCur).padStart(2,"0")} / ${String(a.counterTot).padStart(2,"0")}`;
-  const cFs = Math.round(22 * cSc);
-  const progOff = l ? 0 : (Number(a.progOffset) || 0);
-  const progH = l ? 6 : Math.max(4, Math.min(18, Number(a.progH) || 6));
-  const barY = Math.round(118 + progOff + (cSc - 1) * 14);
-  e.save(), e.font = `600 ${cFs}px Inter,sans-serif`, e.fillStyle = COL.muted, e.textAlign = "right", e.textBaseline = "middle", e.fillText(T, SAFE_R, 79 + (cSc - 1) * 6), e.restore(), r && addHit("counter", SAFE_R - Math.max(170, Math.round(190 * cSc)), 42, Math.max(170, Math.round(190 * cSc)), Math.max(66, Math.round(62 * cSc)));
+  const cFs = 22;
+  const progOff = 0;
+  const progH = 6;
+  const barY = 118;
+  e.save(), e.font = `600 ${cFs}px Inter,sans-serif`, e.fillStyle = COL.muted, e.textAlign = "right", e.textBaseline = "middle", e.fillText(T, SAFE_R, 79), e.restore(), r && addHit("counter", SAFE_R - 190, 42, 190, 62);
   const C = l ? 38 : progPct();
   if (rr(e, SAFE_L, barY, SAFE_W, progH, progH / 2), e.fillStyle = "rgba(255,255,255,0.09)", e.fill(), C > 0) {
     const pw = Math.max(progH + 2, SAFE_W * C / 100),
@@ -2097,8 +2128,14 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     });
     const t = e.createLinearGradient(SAFE_L, 0, SAFE_R, 0);
     t.addColorStop(0, "#7A0D18"), t.addColorStop(.5, "#A61C28"), t.addColorStop(1, "#4A060E"), rr(e, SAFE_L + 2, 182, SAFE_W - 4, 12, 6), e.fillStyle = t, e.fill();
-    const a = y(SAFE_L + 52, 260, Math.min(88, b + 18), SAFE_W - 104);
-    ((nmSubEnd) => { if (state.d.showMastheadImg) { const nmImgY = Math.min(630, Math.max(440, (Number.isFinite(nmSubEnd) ? nmSubEnd : 440) + 20)); const nmImgH = Math.max(140, 792 - nmImgY); drawSlot(e, state.d.slots[0], SAFE_L + 52, nmImgY, SAFE_W - 104, nmImgH, { slotIndex: 0, radius: 14, record: r, mini: l, placeholder: "MASTHEAD PHOTO" }); } })(v(SAFE_L + 52, a + 32, 36, SAFE_W - 104)), e.fillStyle = COL.gold, e.fillRect(SAFE_L + 52, 820, 120, 5), e.save(), e.font = `600 ${Math.round(24*mSc)}px Inter,sans-serif`, e.fillStyle = COL.champ, e.textAlign = "left", e.textBaseline = "middle", e.fillText(m, SAFE_L + 52, 865, SAFE_W - 104), e.restore(), r && addHit("meta", SAFE_L + 44, 838, SAFE_W - 88, 54)
+    const nmHeadEnd = y(SAFE_L + 52, 260, Math.min(88, b + 18), SAFE_W - 104);
+    const nmSubEnd = v(SAFE_L + 52, nmHeadEnd + 26, 34, SAFE_W - 104);
+    if (!l && state.d.showMastheadImg) {
+      const nmImgY = Math.min(660, Math.max(400, (Number.isFinite(nmSubEnd) ? nmSubEnd : nmHeadEnd + 96) + 24));
+      const nmImgH = Math.max(120, 796 - nmImgY);
+      drawSlot(e, state.d.slots[0], SAFE_L + 52, nmImgY, SAFE_W - 104, nmImgH, { slotIndex: 0, radius: 14, record: r, mini: l, placeholder: "MASTHEAD PHOTO" });
+    }
+    e.fillStyle = COL.gold, e.fillRect(SAFE_L + 52, 820, 120, 5), e.save(), e.font = `600 ${Math.round(24*mSc)}px Inter,sans-serif`, e.fillStyle = COL.champ, e.textAlign = "left", e.textBaseline = "middle", e.fillText(m, SAFE_L + 52, 865, SAFE_W - 104), e.restore(), r && addHit("meta", SAFE_L + 44, 838, SAFE_W - 88, 54)
   } else if ("meme_caption" === i) {
     const t = y(SAFE_L, 168, Math.min(74, b + 4), SAFE_W, !0);
     drawSlot(e, a.slots[0], SAFE_L, Math.max(330, t + 30), SAFE_W, 660, {
@@ -2210,7 +2247,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
           circle: 480
         } [t] || SAFE_W,
         o = {
-          wide: 420,
+          wide: 560,
           landscape: 536,
           square: 580,
           portrait: 640,
@@ -2279,7 +2316,29 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       slotIndex: 0,
       radius: 10,
       record: r
-    }), v(548, y(548, 195, Math.min(58, b), 464) + 20, 29, 464); if (a.showQuoteCard !== !1) { drawCard(e, SAFE_L, 920, SAFE_W, 165, 12, {
+    });
+    const psnHeadEnd = y(548, 195, Math.min(58, b), 464);
+    const psnSubEnd = v(548, psnHeadEnd + 18, 28, 464);
+    const psnList = l ? [{a:"CUE 01",b:"Visual contrast guides the eye."},{a:"CUE 02",b:"Framing builds silent tension."}] : (Array.isArray(a.psnCards) ? a.psnCards : [{a:"CUE 01",b:"Visual contrast guides the eye."},{a:"CUE 02",b:"Framing builds silent tension."}]);
+    if (psnList.length > 0) {
+      const startY = Math.min(720, Math.max(380, (Number.isFinite(psnSubEnd) ? psnSubEnd : psnHeadEnd + 90) + 26));
+      const avail = Math.max(120, 855 - startY);
+      const step = Math.min(180, Math.floor(avail / psnList.length));
+      const ch = Math.max(78, step - 14);
+      psnList.slice(0, 4).forEach((pc, pi) => {
+        const cy = startY + pi * step;
+        drawCard(e, 548, cy, 464, ch, 14, { shadow: !l });
+        e.save();
+        e.fillStyle = COL.gold, e.fillRect(548, cy + 16, 4, ch - 32);
+        e.font = "700 22px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "left", e.textBaseline = "top";
+        e.fillText(String(pc.a || "").toUpperCase(), 570, cy + 16, 422);
+        e.font = "400 21px Inter,sans-serif", e.fillStyle = COL.body;
+        wrap(e, String(pc.b || ""), 422).slice(0, Math.max(1, Math.floor((ch - 50) / 26))).forEach((ln, li) => e.fillText(ln, 570, cy + 48 + li * 26));
+        e.restore();
+      });
+      r && addHit("psn_cards", 548, startY, 464, psnList.length * step);
+    }
+    if (a.showQuoteCard !== !1) { drawCard(e, SAFE_L, 920, SAFE_W, 165, 12, {
       shadow: !l
     });
     const t = x(a.quoteAlign, "left");
@@ -2406,7 +2465,16 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       shadow: !l
     });
     const o = "quote_hero" === i || !l && "hero" === a.quoteStyle;
-    o ? (e.fillStyle = COL.goldHi, e.fillRect(496, 610, 88, 6), e.save(), e.font = "700 210px Georgia,serif", e.fillStyle = "rgba(243,218,138,0.82)", e.textAlign = "center", e.textBaseline = "top", e.fillText("“", 540, 590), e.restore()) : (e.fillStyle = COL.ruby, e.fillRect(SAFE_L, 610, 7, 320));
+    if (o) {
+      e.fillStyle = COL.goldHi, e.fillRect(496, 610, 88, 6);
+      const qg = l ? "“" : (a.quoteGlyph !== undefined ? a.quoteGlyph : "“");
+      if (qg) {
+        e.save(), e.font = "700 84px Georgia,serif", e.fillStyle = "rgba(243,218,138,0.92)", e.textAlign = "center", e.textBaseline = "middle", e.fillText(qg, 540, 560), e.restore();
+      }
+      r && addHit("quoteIcon", 460, 508, 160, 96);
+    } else {
+      e.fillStyle = COL.ruby, e.fillRect(SAFE_L, 610, 7, 320);
+    }
     const s = x(a.quoteAlign, o ? "center" : "left");
     e.save(), e.font = `italic 500 ${Math.round(36*qSc)}px Inter,sans-serif`, e.fillStyle = COL.white, e.textAlign = s, e.textBaseline = "top";
     const qeLh = Math.round(36*qSc*1.36), n = wrap(e, `“${u}”`, SAFE_W - 108).slice(0, 5),
@@ -2448,7 +2516,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         e.font = "700 26px Oswald,sans-serif", e.fillStyle = COL.white, e.textAlign = "left", e.textBaseline = "top", e.fillText(a.title, t + 24, s + 96 + 165 * l, o - 48), e.font = "400 23px Inter,sans-serif", e.fillStyle = COL.body, wrap(e, a.desc, o - 48).slice(0, 3).forEach(((a, o) => e.fillText(a, t + 24, s + 136 + 165 * l + 30 * o)))
       }))
     })), r && (addHit("two_col_0", SAFE_L, s + 64, o, i - 64), addHit("two_col_1", SAFE_L + o + 36, s + 64, o, i - 64))
-  } else if ("timeline_v" === i || "checklist" === i) {
+  } else if ("timeline_v" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
     v(SAFE_L, t + 14, 28, SAFE_W);
     const o = a.listItems.slice(0, 5),
@@ -2486,13 +2554,23 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     const o = a.bars.slice(0, 7),
       s = o.reduce(((e, t) => e + Math.max(0, Number(t.value) || 0)), 0) || 1,
       n = Math.max(...o.map((e => Math.max(0, Number(e.value) || 0))), 1);
-    if ("chart_bars" === i) o.forEach(((t, a) => {
-      const o = 430 + 84 * a,
-        r = Math.max(16, t.value / n * 460);
-      rr(e, 315, o, 460, 38, 10), e.fillStyle = "rgba(255,255,255,0.05)", e.fill(), e.strokeStyle = "rgba(243,218,138,0.14)", e.lineWidth = 1, e.stroke();
-      const i = e.createLinearGradient(315, 0, 315 + r, 0);
-      a % 2 ? (i.addColorStop(0, "rgba(122,13,24,0.88)"), i.addColorStop(1, "#E12D3F")) : (i.addColorStop(0, "rgba(158,118,40,0.88)"), i.addColorStop(1, "#FFE7A0")), withGraphShadow(e, l, () => { e.font = `600 ${Math.round(20*gs)}px Inter,sans-serif`; e.fillStyle = COL.white; e.textAlign = "right"; e.textBaseline = "middle"; e.fillText(t.label.toUpperCase(), 295, o + 19, 200); }), e.save(), l || (e.shadowColor = a % 2 ? "rgba(225,45,63,0.52)" : "rgba(243,218,138,0.48)", e.shadowBlur = 18), rr(e, 315, o, r, 38, 10), e.fillStyle = i, e.fill(), e.restore(), e.save(), rr(e, 317, o + 2, Math.max(4, r - 4), 15, 6), e.fillStyle = "rgba(255,250,240,0.20)", e.fill(), e.restore(), withGraphShadow(e, l, () => { e.font = `700 ${Math.round(20*gs)}px Inter,sans-serif`; e.fillStyle = COL.goldHi; e.textAlign = "left"; e.textBaseline = "middle"; e.fillText(`${t.value} (${Math.round(t.value/s*100)}%)`, 330 + r, o + 19, Math.max(60, SAFE_R - (348 + r))); })
-    }));
+    if ("chart_bars" === i) {
+      const bStep = Math.min(130, Math.floor(580 / Math.max(1, o.length)));
+      const bH = Math.min(76, Math.max(36, bStep - 28));
+      const bStart = Math.round(712 - (o.length * bStep - (bStep - bH)) / 2);
+      const bRad = Math.min(14, Math.round(bH * 0.28));
+      o.forEach(((t, a) => {
+        const y0 = bStart + bStep * a,
+          r = Math.max(16, t.value / n * 460);
+        rr(e, 315, y0, 460, bH, bRad), e.fillStyle = "rgba(255,255,255,0.05)", e.fill(), e.strokeStyle = "rgba(243,218,138,0.14)", e.lineWidth = 1, e.stroke();
+        const ig = e.createLinearGradient(315, 0, 315 + r, 0);
+        a % 2 ? (ig.addColorStop(0, "rgba(122,13,24,0.88)"), ig.addColorStop(1, "#E12D3F")) : (ig.addColorStop(0, "rgba(158,118,40,0.88)"), ig.addColorStop(1, "#FFE7A0"));
+        withGraphShadow(e, l, () => { e.font = `600 ${Math.round(20*gs)}px Inter,sans-serif`; e.fillStyle = COL.white; e.textAlign = "right"; e.textBaseline = "middle"; e.fillText(t.label.toUpperCase(), 295, y0 + bH / 2, 200); });
+        e.save(), l || (e.shadowColor = a % 2 ? "rgba(225,45,63,0.52)" : "rgba(243,218,138,0.48)", e.shadowBlur = 18), rr(e, 315, y0, r, bH, bRad), e.fillStyle = ig, e.fill(), e.restore();
+        e.save(), rr(e, 317, y0 + 2, Math.max(4, r - 4), Math.round(bH * 0.36), Math.max(4, bRad - 2)), e.fillStyle = "rgba(255,250,240,0.20)", e.fill(), e.restore();
+        withGraphShadow(e, l, () => { e.font = `700 ${Math.round(20*gs)}px Inter,sans-serif`; e.fillStyle = COL.goldHi; e.textAlign = "left"; e.textBaseline = "middle"; e.fillText(`${t.value} (${Math.round(t.value/s*100)}%)`, 330 + r, y0 + bH / 2, Math.max(60, SAFE_R - (348 + r))); });
+      }));
+    }
     else if ("chart_vbars" === i) {
       const t = 780 / Math.max(1, o.length);
       e.save(), e.setLineDash([6, 6]), e.strokeStyle = "rgba(243,218,138,0.12)";
@@ -2515,7 +2593,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       e.save(), l || (e.shadowColor = "rgba(0,0,0,0.6)", e.shadowBlur = 22), o.forEach(((l, o) => {
         const r = l.value / s * Math.PI * 2;
         e.beginPath(), e.moveTo(350, 710), e.arc(350, 710, 205, a, a + r), e.closePath(), e.fillStyle = t[o % t.length], e.fill(), a += r
-      })), e.restore(), e.save(), l || (e.shadowColor = "rgba(243,218,138,0.28)", e.shadowBlur = 20), e.beginPath(), e.arc(350, 710, 208, 0, 2 * Math.PI), e.strokeStyle = "rgba(243,218,138,0.26)", e.lineWidth = 2, e.stroke(), e.restore(), e.beginPath(), e.arc(350, 710, 116, 0, 2 * Math.PI), e.fillStyle = "rgba(16,11,13,0.86)", e.fill(), e.strokeStyle = "rgba(243,218,138,0.48)", e.lineWidth = 2.5, e.stroke(), e.font = "700 50px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "middle", e.fillText("100%", 350, 710), o.forEach(((a, l) => {
+      })), e.restore(), e.save(), l || (e.shadowColor = "rgba(243,218,138,0.28)", e.shadowBlur = 20), e.beginPath(), e.arc(350, 710, 208, 0, 2 * Math.PI), e.strokeStyle = "rgba(243,218,138,0.26)", e.lineWidth = 2, e.stroke(), e.restore(), e.beginPath(), e.arc(350, 710, 116, 0, 2 * Math.PI), e.fillStyle = "#100B0D", e.fill(), e.strokeStyle = "rgba(243,218,138,0.48)", e.lineWidth = 2.5, e.stroke(), e.font = "700 50px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "middle", e.fillText("100%", 350, 710), o.forEach(((a, l) => {
         const o = 475 + 76 * l;
         rr(e, 610, o, 22, 22, 5), e.fillStyle = t[l % t.length], e.fill(), withGraphShadow(e, l, () => { e.font = `600 ${Math.round(21*gs)}px Inter,sans-serif`; e.fillStyle = COL.white; e.textAlign = "left"; e.textBaseline = "middle"; e.fillText(`${a.label} ${Math.round(a.value/s*100)}%`, 646, o + 11, SAFE_R - 668); })
       }))
@@ -2698,7 +2776,16 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     drawCard(e, SAFE_L + 20, 220, SAFE_W - 40, 860, 32, {
       shadow: !l,
       top: "rgba(54,24,28,0.42)"
-    }), e.save(), e.font = "700 140px Georgia,serif", e.fillStyle = "rgba(212,175,90,0.16)", e.textAlign = "center", e.textBaseline = "top", e.fillText("“", 540, 250), e.restore();
+    });
+    const mcG = l ? "“" : (a.quoteGlyph !== undefined ? a.quoteGlyph : "“");
+    if (mcG) {
+      e.save(), e.font = `700 ${mcG.length > 2 ? 30 : 88}px ${mcG.length > 2 ? "Oswald,sans-serif" : "Georgia,serif"}`,
+      e.fillStyle = "rgba(243,218,138,0.92)", e.textAlign = "center", e.textBaseline = "middle";
+      const mcW = Math.max(96, Math.round(e.measureText(mcG).width + 52));
+      rr(e, 540 - mcW / 2, 272, mcW, 76, 38), e.fillStyle = "rgba(212,175,90,0.18)", e.fill(), e.strokeStyle = "#F3DA8A", e.lineWidth = 2.4, e.stroke();
+      e.fillStyle = "#F3DA8A", e.fillText(mcG, 540, mcG.length > 2 ? 311 : 326), e.restore();
+    }
+    r && addHit("quoteIcon", 420, 256, 240, 108);
     const t = y(SAFE_L + 70, 440, Math.min(88, b + 18), SAFE_W - 140, !0);
     v(SAFE_L + 70, t + 28, 32, SAFE_W - 140, !0), e.save(), e.fillStyle = COL.gold, e.fillRect(480, 920, 120, 4), e.font = "600 20px Inter,sans-serif", e.fillStyle = COL.champ, e.textAlign = "center", e.fillText(m, 540, 968, SAFE_W - 120), e.restore(), r && addHit("meta", SAFE_L + 60, 940, SAFE_W - 120, 56)
   } else if ("sci_formula" === i) {
@@ -2787,12 +2874,13 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     v(SAFE_L, t + 10, 24, SAFE_W), drawCard(e, SAFE_L, t + 80, SAFE_W, 640, 22, {
       shadow: !l
     });
+    const numOnly = v => { const cl = String(v || "").replace(/[^0-9.]/g, ""); return parseFloat(cl) || 0; };
     const o = getCards(i, a, l).slice(0, 6),
-      s = Math.max(...o.map((e => parseFloat(String(e.c||"").replace(/[^0-9.-]/g,"")) || 0)), 1),
+      s = Math.max(...o.map((e => numOnly(e.b))), 1),
       n = (SAFE_W - 84) / Math.max(1, o.length),
       d = Math.min(142, n - 26);
     o.forEach(((a, r) => {
-      const i = Math.max(.08, (parseFloat(a.c) || 0) / s),
+      const i = Math.max(.08, numOnly(a.b) / s),
         c = SAFE_L + 42 + r * n + (n - d) / 2,
         S = Math.round(420 * i),
         p = t + 610 - S,
@@ -2807,25 +2895,30 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     o.forEach(((a, o) => {
       const r = t + 82 + o * s,
         i = s - 20,
-        n = String(a.c || "").split("•").map((e => e.trim()));
+        n = String(a.c || "").split("•").map((e => e.trim())),
+        boxTxt = a.d !== undefined ? String(a.c || "") : (n[0] || ""),
+        restTxt = a.d !== undefined ? String(a.d || "") : (n[1] || "");
       drawCard(e, SAFE_L, r, SAFE_W, i, 18, {
         shadow: !l
-      }), e.save(), e.fillStyle = "#7A0D18", rr(e, SAFE_L + 18, r + 18, 70, i - 36, 14), e.fill(), e.strokeStyle = COL.gold, e.lineWidth = 2, e.stroke(), e.font = "700 30px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "middle", drawBadgeContent(e, a, SAFE_L + 53, r + i / 2, 30, COL.goldHi), e.font = "700 32px Oswald,sans-serif", e.fillStyle = COL.white, e.textAlign = "left", e.fillText(a.b, SAFE_L + 114, r + .36 * i, SAFE_W - 350), e.font = "500 20px Inter,sans-serif", e.fillStyle = COL.champ, e.fillText(n[1] ? `Rest: ${n[1]}` : a.c, SAFE_L + 114, r + .72 * i, SAFE_W - 350), rr(e, SAFE_R - 210, r + i / 2 - 29, 186, 58, 14), e.fillStyle = "rgba(212,175,90,0.16)", e.fill(), e.strokeStyle = COL.gold, e.lineWidth = 1.8, e.stroke(), e.font = "700 26px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.fillText(n[0] || "", SAFE_R - 117, r + i / 2 + 1, 168), e.restore()
+      }), e.save(), e.fillStyle = "#7A0D18", rr(e, SAFE_L + 18, r + 18, 70, i - 36, 14), e.fill(), e.strokeStyle = COL.gold, e.lineWidth = 2, e.stroke(), e.font = "700 30px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "middle", drawBadgeContent(e, a, SAFE_L + 53, r + i / 2, 30, COL.goldHi), e.font = "700 32px Oswald,sans-serif", e.fillStyle = COL.white, e.textAlign = "left", e.fillText(a.b, SAFE_L + 114, r + .36 * i, SAFE_W - 350), e.font = "500 20px Inter,sans-serif", e.fillStyle = COL.champ, e.fillText(restTxt ? `Rest: ${restTxt}` : "", SAFE_L + 114, r + .72 * i, SAFE_W - 350), rr(e, SAFE_R - 210, r + i / 2 - 29, 186, 58, 14), e.fillStyle = "rgba(212,175,90,0.16)", e.fill(), e.strokeStyle = COL.gold, e.lineWidth = 1.8, e.stroke(), e.font = "700 26px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.fillText(boxTxt, SAFE_R - 117, r + i / 2 + 1, 168), e.restore()
     })), r && addHit("data", SAFE_L, t + 82, SAFE_W, o.length * s)
   } else if ("fit_macros" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
     v(SAFE_L, t + 10, 24, SAFE_W);
     const o = ["#D4AF5A", "#A61C28", "#E6C36B", "#7A0D18"],
       s = getCards(i, a, l).slice(0, 4),
-      n = Math.min(198, Math.floor(630 / Math.max(1, s.length)));
+      n = Math.min(198, Math.floor(690 / Math.max(1, s.length)));
     s.forEach(((a, r) => {
-      const s = t + 104 + r * n,
+      const sy = t + 88 + r * n,
+        ch = n - 20,
+        bh = Math.min(26, Math.max(16, Math.round(ch * 0.19))),
+        by = sy + ch - bh - 22,
         i = Math.max(0, Math.min(100, parseFloat(a.c) || 0)),
         d = i / 100;
-      drawCard(e, SAFE_L, s, SAFE_W, n - 30, 22, {
+      drawCard(e, SAFE_L, sy, SAFE_W, ch, 22, {
         shadow: !l
-      }), e.save(), e.font = "700 30px Oswald,sans-serif", e.fillStyle = COL.white, e.textAlign = "left", e.textBaseline = "top", e.fillText(a.a, SAFE_L + 36, s + 30, 460), e.font = "700 40px Oswald,sans-serif", e.fillStyle = o[r % 4], e.textAlign = "right", e.fillText(`${a.b} (${Math.round(i)}%)`, SAFE_R - 36, s + 24, 420), rr(e, SAFE_L + 36, s + 104, SAFE_W - 72, 28, 14), e.fillStyle = "rgba(255,255,255,0.06)", e.fill(), rr(e, SAFE_L + 36, s + 104, Math.max(18, Math.round((SAFE_W - 72) * d)), 28, 14), e.fillStyle = o[r % 4], e.fill(), e.restore()
-    })), r && addHit("data", SAFE_L, t + 104, SAFE_W, s.length * n)
+      }), e.save(), e.font = "700 30px Oswald,sans-serif", e.fillStyle = COL.white, e.textAlign = "left", e.textBaseline = "top", e.fillText(a.a, SAFE_L + 36, sy + 24, 460), e.font = "700 38px Oswald,sans-serif", e.fillStyle = o[r % 4], e.textAlign = "right", e.fillText(`${a.b} (${Math.round(i)}%)`, SAFE_R - 36, sy + 18, 420), rr(e, SAFE_L + 36, by, SAFE_W - 72, bh, Math.round(bh / 2)), e.fillStyle = "rgba(255,255,255,0.06)", e.fill(), rr(e, SAFE_L + 36, by, Math.max(bh, Math.round((SAFE_W - 72) * d)), bh, Math.round(bh / 2)), e.fillStyle = o[r % 4], e.fill(), e.restore()
+    })), r && addHit("data", SAFE_L, t + 88, SAFE_W, s.length * n)
   } else if ("plan_abc" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W, !0);
     v(SAFE_L, t + 10, 24, SAFE_W, !0);
@@ -2843,30 +2936,32 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
   } else if ("biz_funnel" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W, !0);
     v(SAFE_L, t + 10, 24, SAFE_W, !0);
-    const o = ["#A61C28", "#8A0E1B", "#B5892E", "#D4AF5A"],
+    const o = ["#FF5E6C", "#FF4D5E", "#F3DA8A", "#D4AF5A"],
       s = getCards(i, a, l).slice(0, 5),
-      n = Math.min(154, Math.floor(640 / Math.max(1, s.length)));
+      n = Math.min(154, Math.floor(680 / Math.max(1, s.length)));
     s.forEach(((a, r) => {
-      const s = SAFE_W - 148 * r,
-        i = t + 96 + r * n,
-        d = n - 30;
-      drawCard(e, 540 - s / 2, i, Math.max(360, s), d, 20, {
+      const col = a.theme === "red" ? "#FF5E6C" : a.theme === "yellow" ? "#F3DA8A" : o[r % 4];
+      const sw = SAFE_W - 130 * r,
+        sy = t + 88 + r * n,
+        sh = n - 22;
+      drawCard(e, 540 - sw / 2, sy, Math.max(380, sw), sh, 20, {
         shadow: !l,
-        solidStroke: o[r % 4]
-      }), e.save(), e.font = "700 34px Oswald,sans-serif", e.fillStyle = o[r % 4], e.textAlign = "center", e.textBaseline = "middle", e.fillText(`${a.a}  •  ${a.b}`, 540, i + .38 * d, Math.max(320, s - 36)), e.font = "400 22px Inter,sans-serif", e.fillStyle = COL.body, e.fillText(a.c, 540, i + .72 * d, Math.max(320, s - 36)), e.restore()
-    })), r && addHit("data", SAFE_L, t + 96, SAFE_W, s.length * n)
+        solidStroke: col
+      }), e.save(), e.font = "700 34px Oswald,sans-serif", e.fillStyle = col, e.textAlign = "center", e.textBaseline = "middle", e.fillText(`${a.a}  •  ${a.b}`, 540, sy + .38 * sh, Math.max(330, sw - 36)), e.font = "400 22px Inter,sans-serif", e.fillStyle = COL.body, e.fillText(a.c, 540, sy + .72 * sh, Math.max(330, sw - 36)), e.restore()
+    })), r && addHit("data", SAFE_L, t + 88, SAFE_W, s.length * n)
   } else if ("hist_era" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
     v(SAFE_L, t + 10, 24, SAFE_W);
     const o = getCards(i, a, l).slice(0, 5),
-      s = Math.min(152, Math.floor(640 / Math.max(1, o.length)));
-    e.save(), e.strokeStyle = "rgba(212,175,90,0.45)", e.lineWidth = 3, e.beginPath(), e.moveTo(SAFE_L + 175, t + 138), e.lineTo(SAFE_L + 175, t + 138 + Math.max(1, o.length - 1) * s), e.stroke(), e.restore(), o.forEach(((a, o) => {
-      const r = t + 100 + o * s,
-        i = s - 40;
-      e.save(), rr(e, SAFE_L, r + 24, 132, 58, 14), e.fillStyle = "#7A0D18", e.fill(), e.strokeStyle = COL.gold, e.lineWidth = 2.5, e.stroke(), e.font = "700 32px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "middle", drawBadgeContent(e, a, SAFE_L + 66, r + 53, 30, COL.goldHi), e.beginPath(), e.arc(SAFE_L + 175, r + 53, 12, 0, 2 * Math.PI), e.fillStyle = COL.goldHi, e.fill(), e.restore(), drawCard(e, SAFE_L + 218, r, 734, i, 18, {
+      s = Math.min(152, Math.floor(700 / Math.max(1, o.length))),
+      ch = s - 22;
+    e.save(), e.strokeStyle = "rgba(212,175,90,0.45)", e.lineWidth = 3, e.beginPath(), e.moveTo(SAFE_L + 175, t + 88 + ch / 2), e.lineTo(SAFE_L + 175, t + 88 + Math.max(0, o.length - 1) * s + ch / 2), e.stroke(), e.restore(), o.forEach(((a, o) => {
+      const sy = t + 88 + o * s,
+        mid = sy + ch / 2;
+      e.save(), rr(e, SAFE_L, mid - 28, 132, 56, 14), e.fillStyle = "#7A0D18", e.fill(), e.strokeStyle = COL.gold, e.lineWidth = 2.5, e.stroke(), e.font = "700 30px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "middle", drawBadgeContent(e, a, SAFE_L + 66, mid, 28, COL.goldHi), e.beginPath(), e.arc(SAFE_L + 175, mid, 11, 0, 2 * Math.PI), e.fillStyle = COL.goldHi, e.fill(), e.restore(), drawCard(e, SAFE_L + 218, sy, 734, ch, 18, {
         shadow: !l
-      }), e.save(), e.font = "700 32px Oswald,sans-serif", e.fillStyle = COL.white, e.textAlign = "left", e.textBaseline = "top", e.fillText(a.b, SAFE_L + 248, r + 20, 680), e.font = "400 22px Inter,sans-serif", e.fillStyle = COL.body, e.fillText(a.c, SAFE_L + 248, r + 64, 680), e.restore()
-    })), r && addHit("data", SAFE_L, t + 100, SAFE_W, o.length * s)
+      }), e.save(), e.font = "700 30px Oswald,sans-serif", e.fillStyle = COL.white, e.textAlign = "left", e.textBaseline = "top", e.fillText(a.b, SAFE_L + 248, sy + Math.max(14, ch * .18), 680), e.font = "400 22px Inter,sans-serif", e.fillStyle = COL.body, e.fillText(a.c, SAFE_L + 248, sy + Math.max(52, ch * .56), 680), e.restore()
+    })), r && addHit("data", SAFE_L, t + 88, SAFE_W, o.length * s)
   } else if ("hist_artifact" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
     drawSlot(e, a.slots[0], SAFE_L, t + 24, SAFE_W, 560, {
@@ -2884,14 +2979,15 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     const t = y(SAFE_L, 176, b, SAFE_W);
     v(SAFE_L, t + 10, 24, SAFE_W);
     const o = getCards(i, a, l).slice(0, 5),
-      s = Math.min(152, Math.floor(640 / Math.max(1, o.length)));
-    e.save(), e.setLineDash([10, 10]), e.strokeStyle = COL.gold, e.lineWidth = 3.5, e.beginPath(), e.moveTo(SAFE_L + 52, t + 148), e.lineTo(SAFE_L + 52, t + 148 + Math.max(1, o.length - 1) * s), e.stroke(), e.setLineDash([]), e.restore(), o.forEach(((a, o) => {
-      const r = t + 100 + o * s,
-        i = s - 36;
-      e.save(), e.fillStyle = "#A61C28", e.beginPath(), e.arc(SAFE_L + 52, r + i / 2, 28, 0, 2 * Math.PI), e.fill(), e.strokeStyle = COL.goldHi, e.lineWidth = 3, e.stroke(), e.font = "700 22px Oswald,sans-serif", e.fillStyle = "#FFF", e.textAlign = "center", e.textBaseline = "middle", e.fillText(String(o + 1), SAFE_L + 52, r + i / 2), e.restore(), drawCard(e, SAFE_L + 108, r, 844, i, 20, {
+      s = Math.min(152, Math.floor(700 / Math.max(1, o.length))),
+      ch = s - 22;
+    e.save(), e.setLineDash([10, 10]), e.strokeStyle = COL.gold, e.lineWidth = 3.5, e.beginPath(), e.moveTo(SAFE_L + 52, t + 88 + ch / 2), e.lineTo(SAFE_L + 52, t + 88 + Math.max(0, o.length - 1) * s + ch / 2), e.stroke(), e.setLineDash([]), e.restore(), o.forEach(((a, o) => {
+      const sy = t + 88 + o * s,
+        mid = sy + ch / 2;
+      e.save(), e.fillStyle = "#A61C28", e.beginPath(), e.arc(SAFE_L + 52, mid, 26, 0, 2 * Math.PI), e.fill(), e.strokeStyle = COL.goldHi, e.lineWidth = 3, e.stroke(), e.font = "700 22px Oswald,sans-serif", e.fillStyle = "#FFF", e.textAlign = "center", e.textBaseline = "middle", e.fillText(String(o + 1), SAFE_L + 52, mid), e.restore(), drawCard(e, SAFE_L + 108, sy, 844, ch, 20, {
         shadow: !l
-      }), e.save(), e.font = "700 20px Inter,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "left", e.textBaseline = "top", e.fillText(a.a, SAFE_L + 140, r + 20, 110), e.font = "700 34px Oswald,sans-serif", e.fillStyle = COL.white, e.fillText(a.b, SAFE_L + 228, r + 14, 700), e.font = "400 22px Inter,sans-serif", e.fillStyle = COL.body, e.fillText(a.c, SAFE_L + 140, r + 66, 790), e.restore()
-    })), r && addHit("data", SAFE_L, t + 100, SAFE_W, o.length * s)
+      }), e.save(), e.font = "700 19px Inter,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "left", e.textBaseline = "top", e.fillText(a.a, SAFE_L + 140, sy + Math.max(18, ch * .21), 110), e.font = "700 31px Oswald,sans-serif", e.fillStyle = COL.white, e.fillText(a.b, SAFE_L + 236, sy + Math.max(12, ch * .15), 690), e.font = "400 21px Inter,sans-serif", e.fillStyle = COL.body, e.fillText(a.c, SAFE_L + 140, sy + Math.max(54, ch * .56), 790), e.restore()
+    })), r && addHit("data", SAFE_L, t + 88, SAFE_W, o.length * s)
   } else if ("trv_tips" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
     v(SAFE_L, t + 10, 24, SAFE_W), getCards(i, a, l).slice(0, 4).forEach(((a, o) => {
@@ -2953,13 +3049,18 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     const t = y(SAFE_L, 176, b, SAFE_W);
     v(SAFE_L, t + 10, 24, SAFE_W);
     const o = getCards(i, a, l).slice(0, 4),
-      s = Math.min(208, Math.floor(650 / Math.max(1, o.length)));
+      s = Math.min(210, Math.floor(710 / Math.max(1, o.length))),
+      ch = s - 18,
+      is4 = o.length >= 4;
     o.forEach(((a, o) => {
-      const r = t + 88 + o * s;
-      drawCard(e, SAFE_L, r, SAFE_W, s - 26, 20, {
+      const sy = t + 84 + o * s,
+        divY = sy + (is4 ? 66 : 84),
+        ansY = divY + (is4 ? 14 : 20),
+        bsz = is4 ? 40 : 48;
+      drawCard(e, SAFE_L, sy, SAFE_W, ch, 20, {
         shadow: !l
-      }), e.save(), rr(e, SAFE_L + 26, r + 24, 48, 48, 12), e.fillStyle = "#A61C28", e.fill(), e.font = "700 26px Oswald,sans-serif", e.fillStyle = "#FFF", e.textAlign = "center", e.textBaseline = "middle", drawBadgeContent(e, a, SAFE_L + 50, r + 48, 25, "#FFF"), e.font = "700 30px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "left", e.textBaseline = "top", e.fillText(a.b, SAFE_L + 92, r + 28, SAFE_W - 120), e.fillStyle = "rgba(212,175,90,0.22)", e.fillRect(SAFE_L + 26, r + 90, SAFE_W - 52, 1.5), e.font = "500 25px Inter,sans-serif", e.fillStyle = COL.white, wrap(e, a.c, SAFE_W - 84).slice(0, 2).forEach(((t, a) => e.fillText(t, SAFE_L + 32, r + 110 + 32 * a))), e.restore()
-    })), r && addHit("data", SAFE_L, t + 88, SAFE_W, o.length * s)
+      }), e.save(), rr(e, SAFE_L + 26, sy + (is4 ? 14 : 20), bsz, bsz, 12), e.fillStyle = "#A61C28", e.fill(), e.font = "700 24px Oswald,sans-serif", e.fillStyle = "#FFF", e.textAlign = "center", e.textBaseline = "middle", drawBadgeContent(e, a, SAFE_L + 26 + bsz / 2, sy + (is4 ? 14 : 20) + bsz / 2, is4 ? 21 : 25, "#FFF"), e.font = `700 ${is4?27:30}px Oswald,sans-serif`, e.fillStyle = COL.goldHi, e.textAlign = "left", e.textBaseline = "middle", e.fillText(a.b, SAFE_L + 40 + bsz, sy + (is4 ? 14 : 20) + bsz / 2, SAFE_W - 120), e.fillStyle = "rgba(212,175,90,0.22)", e.fillRect(SAFE_L + 26, divY, SAFE_W - 52, 1.5), e.font = `500 ${is4?22:25}px Inter,sans-serif`, e.fillStyle = COL.white, wrap(e, a.c, SAFE_W - 76).slice(0, 2).forEach(((t, a) => e.fillText(t, SAFE_L + 30, ansY + (is4 ? 28 : 32) * a))), e.restore()
+    })), r && addHit("data", SAFE_L, t + 84, SAFE_W, o.length * s)
   } else if ("chapter_div" === i) {
     const t = e.createRadialGradient(540, 620, 20, 540, 620, 420);
     t.addColorStop(0, "rgba(212,175,90,0.22)"), t.addColorStop(.45, "rgba(166,28,40,0.28)"), t.addColorStop(1, "rgba(0,0,0,0)"), e.fillStyle = t, e.fillRect(0, 0, W, H), e.save(), e.strokeStyle = "rgba(243,218,138,0.42)", e.lineWidth = 2, e.beginPath(), e.moveTo(220, 430), e.lineTo(860, 430), e.moveTo(220, 890), e.lineTo(860, 890), e.stroke(), e.font = `700 ${Math.round(28*mSc)}px Inter,sans-serif`, e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "middle", e.fillText(m, 540, 495, 760), e.restore(), r && addHit("meta", 220, 468, 640, 54);
@@ -3025,20 +3126,48 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     const t = y(SAFE_L, 176, b, SAFE_W);
     v(SAFE_L, t + 10, 24, SAFE_W);
     const o = getCards(i, a, l).slice(0, 6),
-      s = Math.min(138, Math.floor(660 / Math.max(1, o.length)));
+      s = Math.min(138, Math.floor(720 / Math.max(1, o.length))),
+      ch = s - 16,
+      tight = o.length >= 6;
     o.forEach(((a, o) => {
-      const r = t + 88 + o * s,
-        i = s - 22;
-      drawCard(e, SAFE_L, r, SAFE_W, i, 16, {
+      const sy = t + 84 + o * s;
+      drawCard(e, SAFE_L, sy, SAFE_W, ch, 16, {
         shadow: !l
-      }), drawBadgeContent(e, a, SAFE_L + 52, r + i / 2, 34, COL.goldHi), e.save(), e.strokeStyle = "rgba(212,175,90,0.28)", e.lineWidth = 1.5, e.beginPath(), e.moveTo(SAFE_L + 102, r + 20), e.lineTo(SAFE_L + 102, r + i - 20), e.stroke(), e.font = "700 30px Oswald,sans-serif", e.fillStyle = COL.white, e.textAlign = "left", e.textBaseline = "top", e.fillText(a.b, SAFE_L + 128, r + .2 * i, SAFE_W - 160), e.font = "400 22px Inter,sans-serif", e.fillStyle = COL.champ, e.fillText(a.c, SAFE_L + 128, r + .58 * i, SAFE_W - 160), e.restore()
-    })), r && addHit("data", SAFE_L, t + 88, SAFE_W, o.length * s)
+      }), drawBadgeContent(e, a, SAFE_L + 52, sy + ch / 2, tight ? 28 : 34, COL.goldHi), e.save(), e.strokeStyle = "rgba(212,175,90,0.28)", e.lineWidth = 1.5, e.beginPath(), e.moveTo(SAFE_L + 102, sy + 16), e.lineTo(SAFE_L + 102, sy + ch - 16), e.stroke(), e.font = `700 ${tight?26:30}px Oswald,sans-serif`, e.fillStyle = COL.white, e.textAlign = "left", e.textBaseline = "top", e.fillText(a.b, SAFE_L + 128, sy + Math.max(14, ch * .18), SAFE_W - 160), e.font = `400 ${tight?19:22}px Inter,sans-serif`, e.fillStyle = COL.champ, e.fillText(a.c, SAFE_L + 128, sy + Math.max(48, ch * .56), SAFE_W - 160), e.restore()
+    })), r && addHit("data", SAFE_L, t + 84, SAFE_W, o.length * s)
   } else if ("review_proof" === i) {
     drawCard(e, SAFE_L, 210, SAFE_W, 820, 28, {
       shadow: !l,
       top: "rgba(122,13,24,0.36)",
       solidStroke: COL.gold
-    }), e.save(), e.font = "700 36px Inter,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "top", (() => { const showS = a.showStars !== !1; const numMatch = String(m||"").match(/([0-9]+(?:\.[0-9]+)?)/); const rating = numMatch ? Math.max(0, Math.min(5, parseFloat(numMatch[1]))) : 5; const full = Math.round(rating); const stars = showS ? ("★".repeat(full) + "☆".repeat(5 - full) + "  ") : ""; e.fillText(stars + m, 540, 286, SAFE_W - 80); })(), e.restore(), r && addHit("meta", SAFE_L + 40, 268, SAFE_W - 80, 62);
+    }), e.save(), (() => {
+      const showS = a.showStars !== !1;
+      const cleanTxt = String(m || "").replace(/[★☆]/g, "").trim();
+      const numMatch = cleanTxt.match(/([0-9]+(?:\.[0-9]+)?)/);
+      const rating = numMatch ? Math.max(0, Math.min(5, parseFloat(numMatch[1]))) : 5;
+      if (showS) {
+        const starSz = 22, gap = 10, totalW = 5 * (starSz * 2) + 4 * gap;
+        const sx0 = 540 - totalW / 2 - 48, sy0 = 304;
+        const draw5 = () => {
+          for (let k = 0; k < 5; k++) {
+            const cx = sx0 + starSz + k * (starSz * 2 + gap);
+            e.beginPath();
+            for (let p = 0; p < 10; p++) {
+              const ang = -Math.PI / 2 + p * Math.PI / 5;
+              const rad = p % 2 === 0 ? starSz : starSz * 0.44;
+              const px = cx + Math.cos(ang) * rad, py = sy0 + Math.sin(ang) * rad;
+              p === 0 ? e.moveTo(px, py) : e.lineTo(px, py);
+            }
+            e.closePath(); e.fill();
+          }
+        };
+        e.save(), e.fillStyle = "rgba(212,175,90,0.22)", draw5(), e.restore();
+        e.save(), e.beginPath(), e.rect(sx0, sy0 - starSz - 4, totalW * (rating / 5), starSz * 2 + 8), e.clip(), e.fillStyle = COL.goldHi, draw5(), e.restore();
+        e.font = "700 36px Inter,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "left", e.textBaseline = "middle", e.fillText(cleanTxt, sx0 + totalW + 18, sy0 + 2);
+      } else {
+        e.font = "700 36px Inter,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "middle", e.fillText(cleanTxt, 540, 304, SAFE_W - 80);
+      }
+    })(), e.restore(), r && addHit("meta", SAFE_L + 40, 268, SAFE_W - 80, 68);
     const t = y(SAFE_L + 54, 376, Math.min(72, b), SAFE_W - 108, !0);
     v(SAFE_L + 68, t + 28, 36, SAFE_W - 136, !0), drawBadge(e, f, 540, 822, {
       center: !0,
@@ -3063,16 +3192,16 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     const t = y(SAFE_L, 176, b, SAFE_W);
     v(SAFE_L, t + 10, 24, SAFE_W);
     const o = getCards(i, a, l).slice(0, 5),
-      s = Math.min(156, Math.floor(660 / Math.max(1, o.length)));
+      s = Math.min(156, Math.floor(710 / Math.max(1, o.length))),
+      ch = s - 18;
     o.forEach(((a, o) => {
-      const r = t + 88 + o * s,
-        i = s - 24;
-      drawCard(e, SAFE_L, r, SAFE_W, i, 18, {
+      const sy = t + 84 + o * s;
+      drawCard(e, SAFE_L, sy, SAFE_W, ch, 18, {
         shadow: !l,
         top: "rgba(88,12,20,0.58)",
         solidStroke: "rgba(200,35,51,0.72)"
-      }), drawBadgeContent(e, a, SAFE_L + 56, r + i / 2, 38, "#FF7B87"), e.save(), e.font = "700 32px Oswald,sans-serif", e.fillStyle = COL.white, e.textAlign = "left", e.textBaseline = "top", e.fillText(a.b, SAFE_L + 114, r + .2 * i, SAFE_W - 148), e.font = "400 23px Inter,sans-serif", e.fillStyle = COL.champ, e.fillText(a.c, SAFE_L + 114, r + .58 * i, SAFE_W - 148), e.restore()
-    })), r && addHit("data", SAFE_L, t + 88, SAFE_W, o.length * s)
+      }), drawBadgeContent(e, a, SAFE_L + 56, sy + ch / 2, Math.min(36, Math.round(ch * .3)), "#FF7B87"), e.save(), e.font = `700 ${o.length>=5?29:32}px Oswald,sans-serif`, e.fillStyle = COL.white, e.textAlign = "left", e.textBaseline = "top", e.fillText(a.b, SAFE_L + 114, sy + Math.max(16, ch * .18), SAFE_W - 148), e.font = `400 ${o.length>=5?21:23}px Inter,sans-serif`, e.fillStyle = COL.champ, e.fillText(a.c, SAFE_L + 114, sy + Math.max(54, ch * .56), SAFE_W - 148), e.restore()
+    })), r && addHit("data", SAFE_L, t + 84, SAFE_W, o.length * s)
   } else if ("design_cover" === i) {
     e.save(), e.strokeStyle = "rgba(243,218,138,0.09)", e.lineWidth = 1;
     for (let t = SAFE_L; t <= SAFE_R; t += 95) e.beginPath(), e.moveTo(t, 160), e.lineTo(t, 1120), e.stroke();
@@ -3102,7 +3231,17 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         i = t + 108;
       drawCard(e, r, i, s, 540, 22, {
         shadow: !l
-      }), rr(e, r + 12, i + 12, s - 24, 330, 14), e.fillStyle = /^#[0-9a-f]{3,8}$/i.test(a.a || "") ? a.a : "#7A0D18", e.fill(), e.strokeStyle = "rgba(243,218,138,0.28)", e.lineWidth = 1.5, e.stroke(), e.save(), e.font = "700 26px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "top", e.fillText(a.a, r + s / 2, i + 374, s - 20), e.font = "700 22px Inter,sans-serif", e.fillStyle = COL.white, e.fillText(a.b, r + s / 2, i + 422, s - 20), e.font = "400 18px Inter,sans-serif", e.fillStyle = COL.champ, (a.c ? e.fillText(a.c, r + s / 2, i + 468, s - 20) : 0), e.restore(), (!l && addHit("scard_" + o, r, i, s, 540))
+      });
+      const swImg = a.img ? getBadgeImg(a.img) : null;
+      if (swImg && swImg.complete && swImg.naturalWidth > 0) {
+        e.save(), rr(e, r + 12, i + 12, s - 24, 330, 14), e.clip();
+        const sc = Math.max((s - 24) / swImg.naturalWidth, 330 / swImg.naturalHeight);
+        e.drawImage(swImg, r + 12 + (s - 24 - swImg.naturalWidth * sc) / 2, i + 12 + (330 - swImg.naturalHeight * sc) / 2, swImg.naturalWidth * sc, swImg.naturalHeight * sc);
+        e.restore();
+      } else {
+        rr(e, r + 12, i + 12, s - 24, 330, 14), e.fillStyle = /^#[0-9a-f]{3,8}$/i.test(a.a || "") ? a.a : "#7A0D18", e.fill();
+      }
+      rr(e, r + 12, i + 12, s - 24, 330, 14), e.strokeStyle = "rgba(243,218,138,0.28)", e.lineWidth = 1.5, e.stroke(), e.save(), e.font = "700 26px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "top", e.fillText(a.a, r + s / 2, i + 374, s - 20), e.font = "700 22px Inter,sans-serif", e.fillStyle = COL.white, e.fillText(a.b, r + s / 2, i + 422, s - 20), e.font = "400 18px Inter,sans-serif", e.fillStyle = COL.champ, (a.c ? e.fillText(a.c, r + s / 2, i + 468, s - 20) : 0), e.restore(), (!l && addHit("scard_" + o, r, i, s, 540))
     }))
   } else if ("design_type" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
@@ -3159,30 +3298,54 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     e.restore();
     r && addHit("lbl1", SAFE_L + 30, t + 104, 480, 52);
     const hmap = (a.habitMap && typeof a.habitMap === "object") ? a.habitMap : {};
+    const hVal = d => { const v = hmap[d]; return v === 2 ? 2 : (v === 1 || v === true) ? 1 : 0; };
+    // Dynamic legend balls explaining active colors (2 balls if 2 colors, 3 balls if 3 colors)
+    const usedSet = new Set();
+    for (let d = 1; d <= totalDays; d++) usedSet.add(hVal(d));
+    const lgItems = [];
+    if (usedSet.has(0) || usedSet.size < 2) lgItems.push({ c: "rgba(255,255,255,0.12)", s: "rgba(181,148,78,0.5)", lbl: a.habitLbl0 || "EMPTY" });
+    if (usedSet.has(1)) lgItems.push({ c: "#D4AF5A", s: "#F3DA8A", lbl: a.habitLbl1 || "DONE" });
+    if (usedSet.has(2)) lgItems.push({ c: "#E12D3F", s: "#FF7B87", lbl: a.habitLbl2 || "MISSED" });
+    if (lgItems.length === 1) lgItems.push({ c: "#D4AF5A", s: "#F3DA8A", lbl: a.habitLbl1 || "DONE" });
+    if (lgItems.length >= 2) {
+      e.save();
+      let lx = SAFE_R - 42;
+      for (let k = lgItems.length - 1; k >= 0; k--) {
+        const it = lgItems[k];
+        e.font = "600 16px Inter,sans-serif";
+        const tw = e.measureText(it.lbl.toUpperCase()).width;
+        lx -= tw;
+        e.fillStyle = COL.champ, e.textAlign = "left", e.textBaseline = "middle", e.fillText(it.lbl.toUpperCase(), lx, t + 132);
+        lx -= 20;
+        e.beginPath(), e.arc(lx, t + 132, 9, 0, Math.PI * 2), e.fillStyle = it.c, e.fill(), e.strokeStyle = it.s, e.lineWidth = 1.6, e.stroke();
+        lx -= 24;
+      }
+      e.restore();
+    }
     for (let d = 1; d <= totalDays; d++) {
       const idx = d - 1, col = idx % 7, row = Math.floor(idx / 7);
       const bx = SAFE_L + 42 + 128 * col, by = t + 174 + 92 * row;
-      const on = !!hmap[d];
+      const st = hVal(d);
       rr(e, bx, by, 108, 76, 14);
-      e.fillStyle = on ? "rgba(212,175,90,0.88)" : "rgba(255,255,255,0.04)";
+      e.fillStyle = st === 1 ? "rgba(212,175,90,0.88)" : st === 2 ? "rgba(200,35,51,0.86)" : "rgba(255,255,255,0.04)";
       e.fill();
-      e.strokeStyle = on ? "#F3DA8A" : "rgba(181,148,78,0.28)";
-      e.lineWidth = on ? 2.4 : 1.6;
+      e.strokeStyle = st === 1 ? "#F3DA8A" : st === 2 ? "#FF7B87" : "rgba(181,148,78,0.28)";
+      e.lineWidth = st > 0 ? 2.4 : 1.6;
       e.stroke();
       e.save();
       e.font = "700 26px Oswald,sans-serif";
-      e.fillStyle = on ? "#140D0E" : COL.champ;
+      e.fillStyle = st === 1 ? "#140D0E" : st === 2 ? "#FFF8F0" : COL.champ;
       e.textAlign = "center";
       e.textBaseline = "middle";
       e.fillText(String(d), bx + 54, by + 38);
       e.restore();
       r && addHit("habit_" + d, bx, by, 108, 76);
     }
-    const doneCount = Object.keys(hmap).filter(k => +k >= 1 && +k <= totalDays && hmap[k]).length;
+    const doneCount = Object.keys(hmap).filter(k => +k >= 1 && +k <= totalDays && hVal(+k) === 1).length;
     drawBadge(e, m || `${doneCount} / ${totalDays} DAYS`, 540, t + 86 + cardH + 34, {
       center: !0, fontSize: 22, height: 54, bg: "#7A0D18"
     }, r, "meta")
-  } else if (["outro_briefing", "outro_poll", "outro_bookmark", "sci_outro", "tech_outro", "fin_outro", "fit_outro", "biz_outro", "hist_outro", "trv_outro", "mind_outro", "design_outro", "career_outro"].includes(i)) {
+  } else if (["outro_briefing", "outro_poll", "fit_outro", "biz_outro", "hist_outro", "mind_outro", "design_outro", "career_outro"].includes(i)) {
     drawCard(e, SAFE_L, 224, SAFE_W, 820, 32, {
       shadow: !l,
       top: "rgba(122,13,24,0.42)"
@@ -3197,16 +3360,14 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       }), e.save(), e.font = `700 ${Math.round(34*(i?l2Sc:l1Sc))}px Oswald,sans-serif`, e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "middle", e.fillText(t, n + 204, 756, 376), e.font = `500 ${Math.round(22*(i?t2Sc:t1Sc))}px Inter,sans-serif`, e.fillStyle = COL.white, e.fillText(a, n + 204, 800, 376), e.restore(), r && (addHit(o, n, 710, 408, 66), addHit(s, n, 776, 408, 68))
     }));
     else {
-      const fSize = Math.round(38 * l1Sc);
-      e.save();
-      e.font = `700 ${fSize}px Oswald,sans-serif`;
-      const tw = e.measureText(f || "").width;
-      const t = Math.max(280, Math.min(SAFE_W - 48, Math.ceil(tw + 96))),
-        a = Math.max(88, Math.round(fSize * 2.55)),
-        o = 540 - t / 2,
-        s = 728;
-      const i = e.createLinearGradient(o, s, o + t, s + a);
-      i.addColorStop(0, "#A61C28"), i.addColorStop(1, "#5C0811"), rr(e, o, s, t, a, Math.round(a / 2)), e.fillStyle = i, e.fill(), e.strokeStyle = COL.goldHi, e.lineWidth = 3.5, l || (e.shadowColor = "rgba(212,175,90,0.58)", e.shadowBlur = 26), e.stroke(), e.shadowBlur = 0, e.fillStyle = "#FFF8E6", e.textAlign = "center", e.textBaseline = "middle", e.fillText(f, 540, s + a / 2, t - 48), e.restore(), r && addHit("lbl1", o, s, t, a)
+      drawBadge(e, f, 540, 738, {
+        center: !0,
+        fontSize: 28,
+        height: 68,
+        padX: 38,
+        scale: l1Sc,
+        mini: l
+      }, r, "lbl1")
     }
     e.save(), e.font = `500 ${Math.round(22*qSc)}px Inter,sans-serif`, e.fillStyle = COL.champ, e.textAlign = "center", e.fillText(u, 540, 916, SAFE_W - 96), e.restore(), r && addHit("quote", SAFE_L + 48, 888, SAFE_W - 96, Math.max(52, Math.round(36*qSc)))
   }
@@ -3580,7 +3741,8 @@ function updateSeqNav() {
     }
 }
 
-function stepSeq(e) {
+function triggerStagePop(){const sw=document.getElementById("stageWrap");if(!sw)return;sw.classList.remove("slide-pop");void sw.offsetWidth;sw.classList.add("slide-pop")}
+function stepSeq(e) {triggerStagePop();
   if ("all" !== state.seqScope && "outro" === state.section && "movies" === state.niche) {
     const t = (Math.max(0, OUTRO_ICONS.findIndex((e => e.id === state.outroIcon))) + e + OUTRO_ICONS.length) % OUTRO_ICONS.length,
       a = OUTRO_ICONS[t];
@@ -3621,13 +3783,19 @@ function renderContextDock() {
       const k = lr === "L" ? (isMyth ? "b" : "a") : (isMyth ? "c" : "b");
       const label = lr === "L" ? (isMyth ? "MYTH (Red Card)" : "OLD THOUGHT (Red Card)") : (isMyth ? "FACT (Gold Card)" : "REFRAME (Gold Card)");
       e.textContent = `Row ${idx + 1} • ${label}`;
-      t.innerHTML = `<textarea id="scSingleTa" rows="3" class="w-full rounded-lg p-2.5 text-sm outline-none" style="background:#171314;border:1px solid ${lr==="L"?"#A61C28":"#D4AF5A"};color:#F2EFE9;">${esc(card[k]||"")}</textarea><button type="button" id="scDelRow" class="w-full py-1.5 rounded-lg text-[11px] font-bold uppercase" style="background:rgba(58,5,11,0.7);border:1px solid #A61C28;color:#FF7B87;">Delete Row ${idx+1}</button>`;
+      t.innerHTML = `<textarea id="scSingleTa" rows="3" class="w-full rounded-lg p-2.5 text-sm outline-none" style="background:#171314;border:1px solid ${lr==="L"?"#A61C28":"#D4AF5A"};color:#F2EFE9;">${esc(card[k]||"")}</textarea><div class="flex gap-2"><button type="button" id="scAddRow" class="flex-1 py-1.5 rounded-lg text-[11px] font-bold uppercase" style="background:rgba(122,13,24,0.8);border:1px solid #D4AF5A;color:#F3DA8A;">+ Add Row</button><button type="button" id="scDelRow" class="flex-1 py-1.5 rounded-lg text-[11px] font-bold uppercase" style="background:rgba(58,5,11,0.7);border:1px solid #A61C28;color:#FF7B87;">Delete Row ${idx+1}</button></div>`;
       document.getElementById("scSingleTa").oninput = ev => { card[k] = ev.target.value; saveCards(); };
+      document.getElementById("scAddRow").onclick = () => { if (cards.length < 4) { cards.push(isMyth ? { a: "MYTH", b: "New myth", c: "New fact" } : { a: "Old thought", b: "New reframe", c: "" }); state.selected = { type: "scard_" + lr + "_" + (cards.length - 1) }; saveCards(); renderContextDock(); } else showToast("Max 4 rows"); };
       document.getElementById("scDelRow").onclick = () => { cards.splice(idx, 1); state.selected = null; saveCards(); renderContextDock(); };
       return;
     }
     e.textContent = `Card #${idx + 1} Editor`;
-    t.innerHTML = `<div class="space-y-2"><div class="text-[10px] font-bold uppercase" style="color:#D9C598;">Field 1 (Top / Bold / Code)</div><input id="scF1" value="${esc(card.a||"")}" class="w-full rounded-lg p-2 text-sm font-bold outline-none" style="background:#171314;border:1px solid #D4AF5A;color:#F3DA8A;"><div class="text-[10px] font-bold uppercase" style="color:#D9C598;">Field 2 (Title / Detail)</div><input id="scF2" value="${esc(card.b||"")}" class="w-full rounded-lg p-2 text-sm outline-none" style="background:#171314;border:1px solid rgba(181,148,78,0.3);color:#F2EFE9;"><div class="text-[10px] font-bold uppercase" style="color:#D9C598;">Field 3 (Bottom / Clear to Remove)</div><input id="scF3" value="${esc(card.c||"")}" class="w-full rounded-lg p-2 text-sm outline-none" style="background:#171314;border:1px solid rgba(181,148,78,0.25);color:#D9C598;"><div class="flex gap-2 pt-1"><button type="button" id="scAdd" class="flex-1 py-2 rounded-lg text-[11px] font-bold uppercase" style="background:rgba(122,13,24,0.8);border:1px solid #D4AF5A;color:#F3DA8A;">+ Add Card</button><button type="button" id="scDel" class="flex-1 py-2 rounded-lg text-[11px] font-bold uppercase" style="background:rgba(58,5,11,0.7);border:1px solid #A61C28;color:#FF7B87;">Delete Card</button></div></div>`;
+    const isPal = "design_palette" === lay;
+    t.innerHTML = `<div class="space-y-2">${isPal?`<div class="flex gap-2"><button type="button" id="scImpImg" class="flex-1 py-2 rounded-lg text-[11px] font-bold uppercase" style="background:#3A050B;border:1px solid #D4AF5A;color:#F3DA8A;">${card.img?"Replace Image":"Import Image"}</button>${card.img?'<button type="button" id="scClrImg" class="px-3 py-2 rounded-lg text-[11px] font-bold uppercase" style="background:#1E1617;border:1px solid #A61C28;color:#FF8E99;">Clear</button>':""}</div>`:""}<div class="text-[10px] font-bold uppercase" style="color:#D9C598;">Field 1 (Top / Bold / Code)</div><input id="scF1" value="${esc(card.a||"")}" class="w-full rounded-lg p-2 text-sm font-bold outline-none" style="background:#171314;border:1px solid #D4AF5A;color:#F3DA8A;"><div class="text-[10px] font-bold uppercase" style="color:#D9C598;">Field 2 (Title / Detail)</div><input id="scF2" value="${esc(card.b||"")}" class="w-full rounded-lg p-2 text-sm outline-none" style="background:#171314;border:1px solid rgba(181,148,78,0.3);color:#F2EFE9;"><div class="text-[10px] font-bold uppercase" style="color:#D9C598;">Field 3 (Bottom / Clear to Remove)</div><input id="scF3" value="${esc(card.c||"")}" class="w-full rounded-lg p-2 text-sm outline-none" style="background:#171314;border:1px solid rgba(181,148,78,0.25);color:#D9C598;"><div class="flex gap-2 pt-1"><button type="button" id="scAdd" class="flex-1 py-2 rounded-lg text-[11px] font-bold uppercase" style="background:rgba(122,13,24,0.8);border:1px solid #D4AF5A;color:#F3DA8A;">+ Add Card</button><button type="button" id="scDel" class="flex-1 py-2 rounded-lg text-[11px] font-bold uppercase" style="background:rgba(58,5,11,0.7);border:1px solid #A61C28;color:#FF7B87;">Delete Card</button></div></div>`;
+    const impBtn = document.getElementById("scImpImg");
+    impBtn && (impBtn.onclick = () => { buzz(); window._badgeTarget = { arr: cards, i: idx, size: 512, done: () => { saveCards(); renderContextDock(); } }; document.getElementById("hiddenBadgeFile").click(); });
+    const clrImg = document.getElementById("scClrImg");
+    clrImg && (clrImg.onclick = () => { buzz(); card.img = null; saveCards(); renderContextDock(); });
     document.getElementById("scF1").oninput = ev => { card.a = ev.target.value; saveCards(); };
     document.getElementById("scF2").oninput = ev => { card.b = ev.target.value; saveCards(); };
     document.getElementById("scF3").oninput = ev => { card.c = ev.target.value; saveCards(); };
@@ -3635,11 +3803,37 @@ function renderContextDock() {
     document.getElementById("scDel").onclick = () => { cards.splice(idx, 1); state.selected = null; saveCards(); renderContextDock(); };
     return;
   }
+  if (state.selected && state.selected.type === "quoteIcon" && "mind_cover" === getTpl().layout) {
+    const e = document.getElementById("ctxTitle"), t = document.getElementById("ctxBody"), a = document.getElementById("ctxClear"), o = state.d;
+    a && a.classList.remove("hidden");
+    const opts = [["“","“"],["❝","❝"],["✦","✦"],["★","★"],["◆","◆"],["—","—"],["NOTE","NOTE"],["IDEA","IDEA"],["RULE","RULE"],["KEY","KEY"],["01","01"],["","∅"]];
+    const curG = o.quoteGlyph !== undefined ? o.quoteGlyph : "“";
+    e.textContent = "Top Quote Button";
+    t.innerHTML = `<div class="grid grid-cols-4 gap-1.5">${opts.map(([g,lbl])=>`<button type="button" data-mcg="${g}" class="py-2 rounded-lg text-xs font-bold" style="background:${curG===g?"rgba(212,175,90,0.28)":"rgba(255,255,255,0.04)"};border:1px solid ${curG===g?"#F3DA8A":"rgba(181,148,78,0.24)"};color:#F3DA8A;">${lbl}</button>`).join("")}</div>`;
+    t.querySelectorAll("[data-mcg]").forEach(btn => btn.onclick = () => { buzz(5); o.quoteGlyph = btn.dataset.mcg; renderContextDock(); redraw(); saveState(true); });
+    return;
+  }
   if (state.selected && state.selected.type === "quoteIcon") { state.selected = { ...state.selected, type: "quote" }; }
+  if (state.selected && state.selected.type === "psn_cards") {
+    const e = document.getElementById("ctxTitle"), t = document.getElementById("ctxBody"), a = document.getElementById("ctxClear"), o = state.d;
+    a && a.classList.remove("hidden");
+    if (!Array.isArray(o.psnCards)) o.psnCards = [{a:"CUE 01",b:"Visual contrast guides the eye."},{a:"CUE 02",b:"Framing builds silent tension."}];
+    e.textContent = `Side Cards (${o.psnCards.length}/4)`;
+    const qOn = o.showQuoteCard !== !1;
+    t.innerHTML = `<div class="flex gap-2"><button type="button" id="psnAdd" class="flex-1 py-2 rounded-lg text-[11px] font-bold uppercase" style="background:rgba(122,13,24,0.85);border:1px solid #D4AF5A;color:#F3DA8A;">+ Add Card</button><button type="button" id="psnClearAll" class="px-3 py-2 rounded-lg text-[11px] font-bold uppercase" style="background:rgba(58,5,11,0.72);border:1px solid #A61C28;color:#FF8E99;">Remove All</button></div><div class="space-y-2">${o.psnCards.map((pc, idx) => `<div class="p-2 rounded-lg flex items-start gap-2" style="background:rgba(255,255,255,0.03);border:1px solid rgba(212,175,90,0.28);"><div class="flex-1 space-y-1"><input data-pa="${idx}" value="${esc(pc.a||"")}" placeholder="Title" class="w-full rounded px-2 py-1 text-xs font-bold uppercase outline-none" style="background:#171314;color:#F3DA8A;border:1px solid rgba(181,148,78,0.28);"><input data-pb="${idx}" value="${esc(pc.b||"")}" placeholder="Detail" class="w-full rounded px-2 py-1 text-[11px] outline-none" style="background:#171314;color:#E4DFD6;border:1px solid rgba(181,148,78,0.2);"></div><button type="button" data-pdel="${idx}" class="del-row" title="Remove card">×</button></div>`).join("") || '<div class="text-[11px] text-center py-2" style="color:#9A9284;">All side cards removed. Tap + Add Card anytime.</div>'}</div><button type="button" id="psnBotToggle" class="w-full py-1.5 rounded-lg text-[10px] font-bold uppercase" style="background:rgba(255,255,255,0.04);border:1px solid rgba(181,148,78,0.24);color:#D9C598;">${qOn?"Remove Bottom Quote Card":"Add Bottom Quote Card"}</button>`;
+    document.getElementById("psnAdd").onclick = () => { if (o.psnCards.length < 4) { o.psnCards.push({ a: `CUE 0${o.psnCards.length + 1}`, b: "New side note." }); renderContextDock(); redraw(); saveState(true); } else showToast("Max 4 cards"); };
+    document.getElementById("psnClearAll").onclick = () => { o.psnCards = []; renderContextDock(); redraw(); saveState(true); };
+    document.getElementById("psnBotToggle").onclick = () => { o.showQuoteCard = !qOn; renderContextDock(); redraw(); saveState(true); };
+    t.querySelectorAll("[data-pa]").forEach(inp => inp.oninput = () => { o.psnCards[+inp.dataset.pa].a = inp.value; redraw(); saveState(); });
+    t.querySelectorAll("[data-pb]").forEach(inp => inp.oninput = () => { o.psnCards[+inp.dataset.pb].b = inp.value; redraw(); saveState(); });
+    t.querySelectorAll("[data-pdel]").forEach(btn => btn.onclick = () => { o.psnCards.splice(+btn.dataset.pdel, 1); renderContextDock(); redraw(); saveState(true); });
+    return;
+  }
   if (state.selected && /^habit_(\d+)$/.test(state.selected.type || "")) {
     const day = +RegExp.$1;
     state.d.habitMap = (state.d.habitMap && typeof state.d.habitMap === "object") ? state.d.habitMap : {};
-    state.d.habitMap[day] = !state.d.habitMap[day];
+    const cur = state.d.habitMap[day] === 2 ? 2 : (state.d.habitMap[day] === 1 || state.d.habitMap[day] === true) ? 1 : 0;
+    state.d.habitMap[day] = (cur + 1) % 3;
     state.selected = null;
     redraw(); saveState(!0);
     return;
@@ -3653,7 +3847,8 @@ function renderContextDock() {
     if (a.classList.remove("hidden"), t.classList.remove("dock-pop"), t.offsetWidth, t.classList.add("dock-pop"), "slot" === l.type) {
       state.activeSlot = l.idx || 0;
       const a = o.slots[state.activeSlot];
-      e.textContent = `Image Frame #${state.activeSlot+1}`, t.innerHTML = `${CURTAIN_FRAME_INFO[getTpl().layout] ? `<div class="text-[10px] px-2.5 py-1.5 rounded-lg mb-2" style="background:rgba(122,13,24,0.28);border:1px solid rgba(212,175,90,0.3);color:#F3DA8A;">${CURTAIN_FRAME_INFO[getTpl().layout]}</div>` : `<div class="text-[10px] mb-1.5" style="color:#9A9284;">Default locked frame (no frame size switching)</div>`}\n      <div class="flex gap-2">\n        <button id="ctxUpload" class="flex-1 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider" style="background:#3A050B;border:1px solid #D4AF5A;color:#F3DA8A;">${a.img?"Replace Photo":"Add Photo"}</button>\n        ${a.img?'<button id="ctxFit" class="px-3 py-2 rounded-lg text-xs font-bold uppercase" style="background:#1A1516;border:1px solid #B5944E;color:#F3DA8A;">Fit / Reset</button>':""}\n      </div>\n      \n      ${a.img?`\n      <div class="space-y-2.5">\n        <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Zoom</span><span id="vZ" class="tabular font-bold" style="color:#F3DA8A;">${Math.round(100*a.zoom)}%</span></div><input id="slZ" type="range" min="0.5" max="4" step="0.01" value="${a.zoom}" class="hzf-range"></div>\n        <div class="grid grid-cols-2 gap-3">\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Crop Left</span><span id="vCL" class="tabular font-bold" style="color:#F3DA8A;">${a.cropL}%</span></div><input id="slCL" type="range" min="0" max="45" value="${a.cropL}" class="hzf-range"></div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Crop Right</span><span id="vCR" class="tabular font-bold" style="color:#F3DA8A;">${a.cropR}%</span></div><input id="slCR" type="range" min="0" max="45" value="${a.cropR}" class="hzf-range"></div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Crop Top</span><span id="vCT" class="tabular font-bold" style="color:#F3DA8A;">${a.cropT}%</span></div><input id="slCT" type="range" min="0" max="45" value="${a.cropT}" class="hzf-range"></div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Crop Bottom</span><span id="vCB" class="tabular font-bold" style="color:#F3DA8A;">${a.cropB}%</span></div><input id="slCB" type="range" min="0" max="45" value="${a.cropB}" class="hzf-range"></div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Move X</span><span id="vX" class="tabular">${Math.round(a.x)}</span></div><input id="slX" type="range" min="-450" max="450" value="${a.x}" class="hzf-range"></div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Move Y</span><span id="vY" class="tabular">${Math.round(a.y)}</span></div><input id="slY" type="range" min="-450" max="450" value="${a.y}" class="hzf-range"></div>\n        </div>\n        <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Reddish Tint Opacity</span><span id="vT" class="tabular font-bold" style="color:#F3DA8A;">${a.redTint}%</span></div><input id="slT" type="range" min="0" max="100" value="${a.redTint}" class="hzf-range tint-range"></div>\n      </div>`:'<p class="text-[11px]" style="color:#9A9284;">After adding a photo, use 1 finger to drag, 2 fingers to pinch-zoom, or Crop Left / Right / Top / Bottom sliders.</p>'}`, document.getElementById("ctxUpload").onclick = () => document.getElementById("hiddenFile").click();
+      const isMhSlot = "news_masthead" === getTpl().layout;
+      e.textContent = `Image Frame #${state.activeSlot+1}`, t.innerHTML = `${isMhSlot?'<button type="button" id="btnMhRmSlot" class="w-full py-2 mb-2 rounded-lg text-[11px] font-bold uppercase" style="background:rgba(58,5,11,0.75);border:1px solid #A61C28;color:#FF8E99;">Remove Image Frame</button>':""}${CURTAIN_FRAME_INFO[getTpl().layout] ? `<div class="text-[10px] px-2.5 py-1.5 rounded-lg mb-2" style="background:rgba(122,13,24,0.28);border:1px solid rgba(212,175,90,0.3);color:#F3DA8A;">${CURTAIN_FRAME_INFO[getTpl().layout]}</div>` : `<div class="text-[10px] mb-1.5" style="color:#9A9284;">Default locked frame (no frame size switching)</div>`}\n      <div class="flex gap-2">\n        <button id="ctxUpload" class="flex-1 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider" style="background:#3A050B;border:1px solid #D4AF5A;color:#F3DA8A;">${a.img?"Replace Photo":"Add Photo"}</button>\n        ${a.img?'<button id="ctxFit" class="px-3 py-2 rounded-lg text-xs font-bold uppercase" style="background:#1A1516;border:1px solid #B5944E;color:#F3DA8A;">Fit / Reset</button>':""}\n      </div>\n      \n      ${a.img?`\n      <div class="space-y-2.5">\n        <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Zoom</span><span id="vZ" class="tabular font-bold" style="color:#F3DA8A;">${Math.round(100*a.zoom)}%</span></div><input id="slZ" type="range" min="0.5" max="4" step="0.01" value="${a.zoom}" class="hzf-range"></div>\n        <div class="grid grid-cols-2 gap-3">\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Crop Left</span><span id="vCL" class="tabular font-bold" style="color:#F3DA8A;">${a.cropL}%</span></div><input id="slCL" type="range" min="0" max="45" value="${a.cropL}" class="hzf-range"></div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Crop Right</span><span id="vCR" class="tabular font-bold" style="color:#F3DA8A;">${a.cropR}%</span></div><input id="slCR" type="range" min="0" max="45" value="${a.cropR}" class="hzf-range"></div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Crop Top</span><span id="vCT" class="tabular font-bold" style="color:#F3DA8A;">${a.cropT}%</span></div><input id="slCT" type="range" min="0" max="45" value="${a.cropT}" class="hzf-range"></div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Crop Bottom</span><span id="vCB" class="tabular font-bold" style="color:#F3DA8A;">${a.cropB}%</span></div><input id="slCB" type="range" min="0" max="45" value="${a.cropB}" class="hzf-range"></div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Move X</span><span id="vX" class="tabular">${Math.round(a.x)}</span></div><input id="slX" type="range" min="-450" max="450" value="${a.x}" class="hzf-range"></div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Move Y</span><span id="vY" class="tabular">${Math.round(a.y)}</span></div><input id="slY" type="range" min="-450" max="450" value="${a.y}" class="hzf-range"></div>\n        </div>\n        <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Reddish Tint Opacity</span><span id="vT" class="tabular font-bold" style="color:#F3DA8A;">${a.redTint}%</span></div><input id="slT" type="range" min="0" max="100" value="${a.redTint}" class="hzf-range tint-range"></div>\n      </div>`:'<p class="text-[11px]" style="color:#9A9284;">After adding a photo, use 1 finger to drag, 2 fingers to pinch-zoom, or Crop Left / Right / Top / Bottom sliders.</p>'}`, document.getElementById("ctxUpload").onclick = () => document.getElementById("hiddenFile").click();
       const r = document.getElementById("ctxFit");
       r && (r.onclick = () => {
         a.zoom = 1, a.x = 0, a.y = 0, a.cropL = 0, a.cropR = 0, a.cropT = 0, a.cropB = 0, renderContextDock(), redraw(), saveState(!0)
@@ -3664,6 +3859,7 @@ function renderContextDock() {
           a[t] = +r.value, document.getElementById(l).textContent = `${"zoom"===t?Math.round(100*a[t]):Math.round(a[t])}${o}`, redraw(), saveState()
         })
       };
+      const mhRm = document.getElementById("btnMhRmSlot"); mhRm && (mhRm.onclick = () => { o.showMastheadImg = !1; state.selected = null; renderContextDock(); redraw(); saveState(!0); });
       s("slZ", "zoom", "vZ", "%"), s("slCL", "cropL", "vCL", "%"), s("slCR", "cropR", "vCR", "%"), s("slCT", "cropT", "vCT", "%"), s("slCB", "cropB", "vCB", "%"), s("slX", "x", "vX"), s("slY", "y", "vY"), s("slT", "redTint", "vT", "%");
 
     } else if ("headline" === l.type) e.textContent = "Headline Text", t.innerHTML = `<textarea id="ctxTxt" rows="2" class="w-full rounded-lg p-2.5 text-sm font-semibold outline-none" style="background:rgba(23,19,20,0.8);border:1px solid #B5944E;color:#F2EFE9;">${esc(o.headline)}</textarea>${alignBtnsHTML(o.headAlign)}<div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Text Scale</span><span id="vSz" class="tabular font-bold" style="color:#F3DA8A;">${o.headlineSize}px</span></div><input id="ctxSz" type="range" min="32" max="130" value="${o.headlineSize}" class="hzf-range"></div>`, document.getElementById("ctxTxt").oninput = e => {
@@ -3677,13 +3873,12 @@ function renderContextDock() {
       o.subSize = +e.target.value, document.getElementById("vSz").textContent = `${o.subSize}px`, redraw(), saveState()
     }, bindAlign("subAlign");
     else if (["badge", "lbl1", "lbl2", "t1", "t2", "meta", "quote"].includes(l.type)) {
+      const isTopBadge = "badge" === l.type;
       const scKey = l.type + "Scale";
       const curSc = Number(o[scKey]) || 100;
-      if (e.textContent = l.type.toUpperCase(), t.innerHTML = `<textarea id="ctxTxt" rows="${"quote"===l.type?3:1}" class="w-full rounded-lg p-2.5 text-sm outline-none" style="background:rgba(23,19,20,0.8);border:1px solid #B5944E;color:#F2EFE9;">${esc(o[l.type]||"")}</textarea>${"quote"===l.type?alignBtnsHTML(o.quoteAlign):""}<div class="scale-row"><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Text Scale</span><span id="vSc" class="tabular font-bold" style="color:#F3DA8A;">${curSc}%</span></div><input id="ctxSc" type="range" min="50" max="200" step="2" value="${curSc}" class="hzf-range"></div>`, document.getElementById("ctxTxt").oninput = e => {
+      if (e.textContent = isTopBadge ? "TOP BADGE TEXT" : l.type.toUpperCase(), t.innerHTML = `<textarea id="ctxTxt" rows="${"quote"===l.type?3:1}" class="w-full rounded-lg p-2.5 text-sm outline-none" style="background:rgba(23,19,20,0.8);border:1px solid #B5944E;color:#F2EFE9;">${esc(o[l.type]||"")}</textarea>${"quote"===l.type?alignBtnsHTML(o.quoteAlign):""}${isTopBadge?"":`<div class="scale-row"><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Text Scale</span><span id="vSc" class="tabular font-bold" style="color:#F3DA8A;">${curSc}%</span></div><input id="ctxSc" type="range" min="50" max="200" step="2" value="${curSc}" class="hzf-range"></div>`}`, document.getElementById("ctxTxt").oninput = e => {
           o[l.type] = e.target.value, redraw(), saveState()
-        }, document.getElementById("ctxSc").oninput = e => {
-          o[scKey] = +e.target.value, document.getElementById("vSc").textContent = `${o[scKey]}%`, redraw(), saveState()
-        },
+        }, (() => { const scEl = document.getElementById("ctxSc"); scEl && (scEl.oninput = e => { o[scKey] = +e.target.value, document.getElementById("vSc").textContent = `${o[scKey]}%`, redraw(), saveState() }); })(),
         "badge" === l.type && "curtain_badge" === getTpl().layout && (() => {
           const yw = document.createElement("div");
           yw.className = "space-y-1 pt-2";
@@ -3717,24 +3912,27 @@ function renderContextDock() {
           const dw = document.createElement("div");
           dw.className = "space-y-1.5 pt-2";
           const curD = [28,29,30,31].includes(+o.habitDays) ? +o.habitDays : 30;
-          dw.innerHTML = `<div class="text-[11px] font-bold uppercase" style="color:#D9C598;">Days in Month</div><div class="grid grid-cols-4 gap-1.5">${[28,29,30,31].map(d=>`<button type="button" data-hdays="${d}" class="py-1.5 rounded-lg text-xs font-bold" style="background:${curD===d?"rgba(122,13,24,0.85)":"rgba(255,255,255,0.04)"};border:1px solid ${curD===d?"#F3DA8A":"rgba(181,148,78,0.22)"};color:#F3DA8A;">${d}</button>`).join("")}</div>`;
+          dw.innerHTML = `<div class="text-[11px] font-bold uppercase" style="color:#D9C598;">Days in Month</div><div class="grid grid-cols-4 gap-1.5">${[28,29,30,31].map(d=>`<button type="button" data-hdays="${d}" class="py-1.5 rounded-lg text-xs font-bold" style="background:${curD===d?"rgba(122,13,24,0.85)":"rgba(255,255,255,0.04)"};border:1px solid ${curD===d?"#F3DA8A":"rgba(181,148,78,0.22)"};color:#F3DA8A;">${d}</button>`).join("")}</div><div class="text-[11px] font-bold uppercase pt-2" style="color:#D9C598;">Legend Ball Labels (Tap days: Empty → Yellow → Red)</div><div class="grid grid-cols-3 gap-1.5"><input id="hl0" value="${esc(o.habitLbl0||"EMPTY")}" placeholder="Empty" class="rounded px-2 py-1 text-[10px] font-bold uppercase outline-none" style="background:#171314;border:1px solid rgba(181,148,78,0.3);color:#D9C598;"><input id="hl1" value="${esc(o.habitLbl1||"DONE")}" placeholder="Yellow" class="rounded px-2 py-1 text-[10px] font-bold uppercase outline-none" style="background:#171314;border:1px solid #D4AF5A;color:#F3DA8A;"><input id="hl2" value="${esc(o.habitLbl2||"MISSED")}" placeholder="Red" class="rounded px-2 py-1 text-[10px] font-bold uppercase outline-none" style="background:#171314;border:1px solid #E12D3F;color:#FF8E99;"></div>`;
           t.appendChild(dw);
           dw.querySelectorAll("[data-hdays]").forEach(btn => btn.onclick = () => { o.habitDays = +btn.dataset.hdays; renderContextDock(); redraw(); saveState(true); });
+          ["0","1","2"].forEach(k => { const el = document.getElementById("hl"+k); el && (el.oninput = () => { o["habitLbl"+k] = el.value; redraw(); saveState(); }); });
         })(),
         "meta" === l.type && "review_proof" === getTpl().layout && (() => {
           const sw = document.createElement("div");
           sw.className = "pt-2";
           const on = o.showStars !== !1;
-          sw.innerHTML = `<button type="button" id="btnToggleStars" class="w-full py-2 rounded-lg text-xs font-bold uppercase" style="background:${on?"rgba(122,13,24,0.85)":"rgba(255,255,255,0.05)"};border:1px solid ${on?"#F3DA8A":"rgba(181,148,78,0.25)"};color:#F3DA8A;">${on?"★ Stars On (Tap to Hide)":"☆ Stars Off (Tap to Show)"}</button>`;
+          sw.innerHTML = `<button type="button" id="btnToggleStars" class="w-full py-2 rounded-lg text-xs font-bold uppercase" style="background:${on?"rgba(122,13,24,0.85)":"rgba(255,255,255,0.05)"};border:1px solid ${on?"#F3DA8A":"rgba(181,148,78,0.25)"};color:#F3DA8A;">${on?"No Stars (Hide Stars)":"Show Stars"}</button>`;
           t.appendChild(sw);
           document.getElementById("btnToggleStars").onclick = () => { o.showStars = !on; renderContextDock(); redraw(); saveState(true); };
         })(),
-        "quote" === l.type && "photo_side_notes" === getTpl().layout && (() => {
+        ["quote","headline","sub"].includes(l.type) && "photo_side_notes" === getTpl().layout && (() => {
           const bw = document.createElement("div");
-          bw.className = "pt-2";
+          bw.className = "pt-2 space-y-1.5";
           const on = o.showQuoteCard !== !1;
-          bw.innerHTML = `<button type="button" id="btnTogglePsnCard" class="w-full py-2 rounded-lg text-xs font-bold uppercase" style="background:${on?"rgba(122,13,24,0.85)":"rgba(255,255,255,0.05)"};border:1px solid ${on?"#F3DA8A":"rgba(181,148,78,0.25)"};color:#F3DA8A;">${on?"Remove Bottom Card (0 Cards)":"Add Bottom Card"}</button>`;
+          const curCnt = Array.isArray(o.psnCards) ? o.psnCards.length : 2;
+          bw.innerHTML = `<button type="button" id="btnOpenPsnCards" class="w-full py-2 rounded-lg text-xs font-bold uppercase" style="background:rgba(122,13,24,0.85);border:1px solid #D4AF5A;color:#F3DA8A;">Edit Side Cards (${curCnt}) • Add / Remove</button><button type="button" id="btnTogglePsnCard" class="w-full py-1.5 rounded-lg text-[11px] font-bold uppercase" style="background:${on?"rgba(58,5,11,0.72)":"rgba(255,255,255,0.05)"};border:1px solid ${on?"#A61C28":"rgba(181,148,78,0.25)"};color:${on?"#FF8E99":"#F3DA8A"};">${on?"Remove Bottom Quote Card":"Add Bottom Quote Card"}</button>`;
           t.appendChild(bw);
+          document.getElementById("btnOpenPsnCards").onclick = () => { state.selected = { type: "psn_cards" }; renderContextDock(); };
           document.getElementById("btnTogglePsnCard").onclick = () => { o.showQuoteCard = !on; renderContextDock(); redraw(); saveState(true); };
         })(),
         ["headline","sub","meta"].includes(l.type) && "news_masthead" === getTpl().layout && (() => {
@@ -3748,19 +3946,23 @@ function renderContextDock() {
         const e = document.createElement("div");
         e.className = "flex gap-1 pt-1", e.innerHTML = ["bar", "hero"].map((e => `<button type="button" data-qsty="${e}" class="flex-1 min-w-[46px] py-1.5 px-1 rounded-md text-[10px] font-bold uppercase" style="background:${(o.quoteStyle||"bar")===e?"rgba(122,13,24,0.82)":"rgba(255,255,255,0.04)"};border:1px solid ${(o.quoteStyle||"bar")===e?"#F3DA8A":"rgba(181,148,78,0.22)"};color:${(o.quoteStyle||"bar")===e?"#F3DA8A":"#9A9284"};">${"bar"===e?"Editorial Bar":"Hero Centered"}</button>`)).join(""), t.appendChild(e), e.querySelectorAll("[data-qsty]").forEach((e => e.onclick = () => {
           buzz(6), o.quoteStyle = e.dataset.qsty, renderContextDock(), redraw(), saveState(!0)
-        }))
+        }));
+        if ("hero" === (o.quoteStyle || "bar")) {
+          const ig = document.createElement("div");
+          ig.className = "space-y-1 pt-2";
+          const glyphs = [["“","“"],["”","”"],["❝","❝"],["❞","❞"],["—","—"],["✦","✦"],["★","★"],["◆","◆"],["«","«"],["»","»"],["§","§"],["","∅"]];
+          const curG = o.quoteGlyph !== undefined ? o.quoteGlyph : "“";
+          ig.innerHTML = `<div class="text-[10px] font-bold uppercase" style="color:#D9C598;">Hero Icon</div><div class="grid grid-cols-6 gap-1">${glyphs.map(([g,lbl])=>`<button type="button" data-qeg="${g}" class="py-1.5 rounded-lg text-sm font-bold" style="background:${curG===g?"rgba(122,13,24,0.85)":"rgba(255,255,255,0.04)"};border:1px solid ${curG===g?"#F3DA8A":"rgba(181,148,78,0.22)"};color:#F3DA8A;">${lbl}</button>`).join("")}</div>`;
+          t.appendChild(ig);
+          ig.querySelectorAll("[data-qeg]").forEach(btn => btn.onclick = () => { buzz(5); o.quoteGlyph = btn.dataset.qeg; renderContextDock(); redraw(); saveState(true); });
+        }
       }
     } else if ("counter" === l.type) {
-      e.textContent = `Counter (${o.counterCur} / ${o.counterTot})`, t.innerHTML = `<div class="flex items-center gap-1.5"><button id="cDec" type="button" class="w-9 h-9 rounded-lg font-bold text-base" style="background:#2A2422;border:1px solid #B5944E;color:#F3DA8A;">−</button><input id="cCur" type="number" min="0" max="999" inputmode="numeric" value="${o.counterCur}" class="flex-1 rounded-lg p-2 text-center font-bold tabular outline-none" style="background:#171314;border:1px solid #D4AF5A;color:#F3DA8A;"><span class="font-bold" style="color:#9A9284;">/</span><input id="cTot" type="number" min="1" max="999" inputmode="numeric" value="${o.counterTot}" class="flex-1 rounded-lg p-2 text-center font-bold tabular outline-none" style="background:#171314;border:1px solid #B5944E;color:#F2EFE9;"><button id="cInc" type="button" class="w-9 h-9 rounded-lg font-bold text-base" style="background:#3A050B;border:1px solid #D4AF5A;color:#F3DA8A;">+</button></div><div class="space-y-2 pt-1"><div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Counter Text Scale</span><span id="vCSc" class="tabular font-bold" style="color:#F3DA8A;">${o.counterScale||100}%</span></div><input id="slCSc" type="range" min="60" max="180" step="2" value="${o.counterScale||100}" class="hzf-range"></div><div class="grid grid-cols-2 gap-2.5"><div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Bar Offset Y</span><span id="vPO" class="tabular font-bold" style="color:#F3DA8A;">${o.progOffset||0}px</span></div><input id="slPO" type="range" min="-20" max="28" value="${o.progOffset||0}" class="hzf-range"></div><div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Bar Height</span><span id="vPH" class="tabular font-bold" style="color:#F3DA8A;">${o.progH||6}px</span></div><input id="slPH" type="range" min="4" max="16" value="${o.progH||6}" class="hzf-range"></div></div></div>`;
+      e.textContent = `Counter (${o.counterCur} / ${o.counterTot})`, t.innerHTML = `<div class="flex items-center gap-2"><input id="cCur" type="number" min="0" max="999" inputmode="numeric" value="${o.counterCur}" aria-label="Current slide" class="flex-1 rounded-lg p-2.5 text-center text-sm font-bold tabular outline-none" style="background:#171314;border:1px solid #D4AF5A;color:#F3DA8A;"><span class="font-bold text-base" style="color:#9A9284;">/</span><input id="cTot" type="number" min="1" max="999" inputmode="numeric" value="${o.counterTot}" aria-label="Total slides" class="flex-1 rounded-lg p-2.5 text-center text-sm font-bold tabular outline-none" style="background:#171314;border:1px solid #B5944E;color:#F2EFE9;"></div>`;
       const syncC = () => {
         o.counterCur = Math.max(0, parseInt(document.getElementById("cCur").value, 10) || 0), o.counterTot = Math.max(1, parseInt(document.getElementById("cTot").value, 10) || 1), e.textContent = `Counter (${o.counterCur} / ${o.counterTot})`, redraw(), saveState()
       };
-      document.getElementById("cCur").oninput = syncC, document.getElementById("cTot").oninput = syncC,
-      document.getElementById("cDec").onclick = () => { buzz(5); document.getElementById("cCur").value = Math.max(0, (Number(o.counterCur)||0) - 1); syncC(); },
-      document.getElementById("cInc").onclick = () => { buzz(5); document.getElementById("cCur").value = Math.min(Number(o.counterTot)||999, (Number(o.counterCur)||0) + 1); syncC(); },
-      document.getElementById("slCSc").oninput = ev => { o.counterScale = +ev.target.value; document.getElementById("vCSc").textContent = `${o.counterScale}%`; redraw(); saveState(); },
-      document.getElementById("slPO").oninput = ev => { o.progOffset = +ev.target.value; document.getElementById("vPO").textContent = `${o.progOffset}px`; redraw(); saveState(); },
-      document.getElementById("slPH").oninput = ev => { o.progH = +ev.target.value; document.getElementById("vPH").textContent = `${o.progH}px`; redraw(); saveState(); }
+      document.getElementById("cCur").oninput = syncC, document.getElementById("cTot").oninput = syncC
     } else if ("icon" === l.type) e.textContent = "Hero Gold Icon", t.innerHTML = `<div class="grid grid-cols-5 gap-1.5">${OUTRO_ICONS.map((e=>`<button data-pick-icon="${e.id}" class="p-2 rounded-xl flex flex-col items-center gap-1" style="background:${state.outroIcon===e.id?"#3A050B":"#171314"};border:1.5px solid ${state.outroIcon===e.id?"#D4AF5A":"rgba(181,148,78,0.22)"};"><img src="${svgIconUrl(e.id)}" class="w-8 h-8 object-contain"><span class="text-[9px] font-bold uppercase">${e.label}</span></button>`)).join("")}</div>`, t.querySelectorAll("[data-pick-icon]").forEach((e => e.onclick = () => {
       state.outroIcon = e.dataset.pickIcon;
       const t = OUTRO_ICONS.find((e => e.id === state.outroIcon));
@@ -3834,7 +4036,7 @@ function renderContextDock() {
           const o = +t.dataset.del;
           e.length <= a ? showToast(`Keep at least ${a}`) : (buzz(10), e.splice(o, 1), l())
         }));
-      if (["timeline_v", "checklist", "two_col"].includes(a)) {
+      if (["timeline_v", "two_col"].includes(a)) {
         const S = "two_col" === a ? 6 : 5;
         e.textContent = "two_col" === a ? `Items (${o.listItems.length}/6 • A:1–3, B:4–6)` : `Items (${o.listItems.length}/${S})`, t.innerHTML = n("+ Add Item") + i({
           grid: "1fr 24px",
@@ -3961,7 +4163,7 @@ function renderContextDock() {
             },
             fin_compound: {
               max: 6,
-              lbl: ["Year", "Value", "Height 1–100"]
+              lbl: ["Year", "Value"]
             },
             fit_workout: {
               max: 6,
@@ -4060,7 +4262,19 @@ function renderContextDock() {
         t.innerHTML = (m.fixed ? "" : n("+ Add Card")) + i({
           grid: u ? "34px 1fr 24px" : "1fr 24px",
           labels: u ? ["Badge", m.lbl.slice(1).join(" / "), (m.fixed, "")] : [m.lbl.join(" / "), (m.fixed, "")]
-        }, f) + c(o.cards.slice(0, m.max).map(((e, t) => `<div class="p-2 rounded-lg flex items-center gap-2" style="${s}">${u?S(e,t):""}<div class="flex-1 space-y-1 min-w-0"><div class="flex gap-1.5">${u?"":`<input data-ca="${t}" value="${esc(e.a??"")}" placeholder="${m.lbl[0]}" class="${r} text-[11px] font-bold uppercase ${2===m.lbl.length?"flex-1":"w-20"}" style="color:#F3DA8A;">`}<input data-cb="${t}" value="${esc(e.b??"")}" placeholder="${m.lbl[1]}" class="${r} text-xs font-bold flex-1"></div>${m.lbl[2]?`<input data-cc="${t}" value="${esc(e.c??"")}" placeholder="${m.lbl[2]}" class="${r} text-[11px]" style="color:#9A9284;">`:""}</div>${m.fixed?"":d(t)}</div>`)).join("")), m.fixed || (document.getElementById("dAdd").onclick = () => {
+        }, f) + c(o.cards.slice(0, m.max).map(((e, t) => {
+          const isWo = "fit_workout" === a;
+          const isFn = "biz_funnel" === a;
+          const pts = String(e.c || "").split("•").map(z => z.trim());
+          const boxV = e.d !== undefined ? (e.c || "") : (pts[0] || "");
+          const restV = e.d !== undefined ? (e.d || "") : (pts[1] || "");
+          const curTh = e.theme === "red" || e.theme === "yellow" ? e.theme : (t < 2 ? "red" : "yellow");
+          return `<div class="p-2 rounded-lg flex items-center gap-2" style="${s}">${u?S(e,t):""}<div class="flex-1 space-y-1 min-w-0"><div class="flex gap-1.5">${u?"":`<input data-ca="${t}" value="${esc(e.a??"")}" placeholder="${m.lbl[0]}" class="${r} text-[11px] font-bold uppercase ${2===m.lbl.length?"flex-1":"w-20"}" style="color:#F3DA8A;">`}<input data-cb="${t}" value="${esc(e.b??"")}" placeholder="${m.lbl[1]}" class="${r} text-xs font-bold flex-1"></div>${isWo?`<div class="grid grid-cols-2 gap-1.5"><input data-cwbox="${t}" value="${esc(boxV)}" placeholder="Box (e.g. 4×10)" class="${r} text-[11px]" style="color:#F3DA8A;"><input data-cwrest="${t}" value="${esc(restV)}" placeholder="Rest (e.g. 90s)" class="${r} text-[11px]" style="color:#D9C598;"></div>`:(m.lbl[2]?`<input data-cc="${t}" value="${esc(e.c??"")}" placeholder="${m.lbl[2]}" class="${r} text-[11px]" style="color:#9A9284;">`:"")}${isFn?`<div class="flex gap-1 pt-0.5"><button type="button" data-fth="${t}" data-th="red" class="flex-1 py-1 rounded text-[10px] font-bold uppercase" style="background:${curTh==="red"?"rgba(255,94,108,0.28)":"rgba(255,255,255,0.04)"};border:1px solid ${curTh==="red"?"#FF5E6C":"rgba(255,255,255,0.1)"};color:#FF8E99;">Red</button><button type="button" data-fth="${t}" data-th="yellow" class="flex-1 py-1 rounded text-[10px] font-bold uppercase" style="background:${curTh==="yellow"?"rgba(243,218,138,0.24)":"rgba(255,255,255,0.04)"};border:1px solid ${curTh==="yellow"?"#F3DA8A":"rgba(255,255,255,0.1)"};color:#F3DA8A;">Yellow</button></div>`:""}</div>${m.fixed?"":d(t)}</div>`;
+        })).join("")),
+        t.querySelectorAll("[data-cwbox]").forEach(el => el.oninput = () => { const c = o.cards[+el.dataset.cwbox]; if (c.d === undefined) { const p = String(c.c||"").split("•").map(z=>z.trim()); c.d = p[1] || ""; } c.c = el.value; redraw(); saveState(); }),
+        t.querySelectorAll("[data-cwrest]").forEach(el => el.oninput = () => { const c = o.cards[+el.dataset.cwrest]; if (c.d === undefined) { const p = String(c.c||"").split("•").map(z=>z.trim()); c.c = p[0] || ""; } c.d = el.value; redraw(); saveState(); }),
+        t.querySelectorAll("[data-fth]").forEach(btn => btn.onclick = () => { o.cards[+btn.dataset.fth].theme = btn.dataset.th; l(); }),
+        m.fixed || (document.getElementById("dAdd").onclick = () => {
           o.cards.length < m.max ? (buzz(), o.cards.push({
             a: u ? String(o.cards.length + 1) : `0${o.cards.length+1}`,
             b: "NEW ITEM",
@@ -4260,11 +4474,12 @@ previewCanvas.addEventListener("pointerdown", (e => {
   l.onload = () => {
     const e = new Image;
     e.onload = () => {
+      const sz = a.size || 128;
       const t = document.createElement("canvas");
-      t.width = 128, t.height = 128;
+      t.width = sz, t.height = sz;
       const l = t.getContext("2d"),
-        o = Math.max(128 / e.width, 128 / e.height);
-      l.drawImage(e, (128 - e.width * o) / 2, (128 - e.height * o) / 2, e.width * o, e.height * o), a.arr[a.i].img = t.toDataURL("image/webp", .82), redraw(), saveState(!0), a.done(), showToast("Badge image added!")
+        o = Math.max(sz / e.width, sz / e.height);
+      l.drawImage(e, (sz - e.width * o) / 2, (sz - e.height * o) / 2, e.width * o, e.height * o), a.arr[a.i].img = t.toDataURL("image/webp", .84), redraw(), saveState(!0), a.done(), showToast("Image added!")
     }, e.src = l.result
   }, l.readAsDataURL(t), e.target.value = ""
 })), document.getElementById("btnFloatDel").onclick = () => {
@@ -4540,4 +4755,3 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 </script>
 </body>
 </html>
-
