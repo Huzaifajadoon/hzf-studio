@@ -60,7 +60,7 @@ button:active:not(:disabled),[data-open-tpl]:active,[data-niche]:active,[data-pi
 
 </style>
 </head>
-<body class="ambient-bg"><header class="glass-bar sticky top-0 z-[60] px-3 sm:px-5 min-h-[3.5rem] grid grid-cols-3 items-center gap-2" style="padding-top:env(safe-area-inset-top);"><div class="flex items-center justify-start min-w-0"><button aria-label="Go Back" id="btnBack" type="button" style="display:none!important;"><span id="btnBackLabel">Back</span></button><button class="flex items-center gap-2 min-w-0 focus:outline-none" id="btnLogo" type="button"><div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background:linear-gradient(145deg,#7A0D18,#3A050B);border:1px solid #B5944E;"><span class="font-oswald font-bold text-sm" style="color:#F3DA8A;">H</span></div><div class="text-left leading-tight min-w-0"><div class="font-oswald font-bold text-base tracking-wider uppercase truncate" style="color:#F2EFE9;">HZF STUDIO</div><div class="text-[9px] tracking-[0.14em] uppercase truncate" id="hdrSub" style="color:#9A9284;">1080 × 1350</div></div></button></div><div class="flex items-center justify-center"><button type="button" id="jadoonAiFab" aria-label="Jadoon AI"><span class="jai-dot"></span><span>🤖 JADOON AI</span></button></div><div class="flex items-center justify-end shrink-0"><button class="hidden cinema-btn min-h-[36px] px-3 py-1.5 rounded-full text-xs uppercase flex items-center gap-1.5" id="btnExportTop" type="button"><svg fill="none" height="13" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="13"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg><span>Export</span></button></div></header><input accept="image/*" class="hidden" id="hiddenFile" type="file"/><input accept="image/*" class="hidden" id="hiddenBadgeFile" type="file"/><main class="max-w-6xl mx-auto px-4 py-5 sm:py-7" id="viewHome"><div class="flex flex-wrap items-center justify-between gap-3 mb-5"><div class="flex p-1 rounded-xl liquid-glass gap-0.5" id="homeTabs"><button class="htab-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider" data-htab="sequence">1 → End</button><button class="htab-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider" data-htab="groups">Groups</button><button class="htab-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider" data-htab="niches">Niches</button></div><input class="w-full sm:w-64 px-3.5 py-2 rounded-xl text-xs outline-none liquid-glass" id="homeSearch" placeholder="Search templates..." style="color:#F2EFE9;" type="text"/></div><div id="homeBody"></div><div class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4" id="nicheGrid"></div></main><main class="hidden max-w-4xl mx-auto px-4 py-8 sm:py-12" id="viewPick"><div class="text-center mb-8"><div class="text-[11px] font-bold uppercase tracking-[0.16em] mb-2" id="pickNicheTag" style="color:#F3DA8A;">MOVIES &amp; CINEMA</div><h1 class="font-oswald font-bold text-3xl sm:text-4xl uppercase tracking-wide">Select Slide Section</h1></div><div class="grid grid-cols-1 md:grid-cols-3 gap-4"><button class="text-left rounded-2xl p-5 gold-border transition hover:-translate-y-0.5 active:scale-[0.98]" data-pick="intro" style="background:linear-gradient(160deg,#1F0B0E,#0E0B0C);"><div class="text-[10px] font-bold uppercase tracking-[0.15em] mb-2" style="color:#F3DA8A;">OPENING HOOK</div><h2 class="font-oswald font-bold text-2xl uppercase mb-1">Intro</h2><p class="text-xs mb-4" id="pickIntroDesc" style="color:#9A9284;">Opening hooks crafted to stop the scroll.</p><span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md" id="pickIntroBadge" style="background:#3A050B;color:#F3DA8A;">Browse →</span></button><button class="text-left rounded-2xl p-5 gold-border transition hover:-translate-y-0.5 active:scale-[0.98]" data-pick="middle" style="background:linear-gradient(160deg,#181213,#0E0B0C);"><div class="text-[10px] font-bold uppercase tracking-[0.15em] mb-2" style="color:#D4AF5A;">STORY &amp; DATA</div><h2 class="font-oswald font-bold text-2xl uppercase mb-1">Middle</h2><p class="text-xs mb-4" id="pickMidDesc" style="color:#9A9284;">Layouts tailored specifically to this niche.</p><span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md" id="pickMidBadge" style="background:#2A2422;color:#F3DA8A;">Browse →</span></button><button class="text-left rounded-2xl p-5 gold-border transition hover:-translate-y-0.5 active:scale-[0.98]" data-pick="outro" style="background:linear-gradient(160deg,#1D0D10,#0E0B0C);"><div class="text-[10px] font-bold uppercase tracking-[0.15em] mb-2" style="color:#F3DA8A;">CALL TO ACTION</div><h2 class="font-oswald font-bold text-2xl uppercase mb-1">Outro</h2><p class="text-xs mb-4" id="pickOutDesc" style="color:#9A9284;">Engagement finales designed for saves &amp; shares.</p><span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md" id="pickOutBadge" style="background:#3A050B;color:#F3DA8A;">Browse →</span></button></div></main><main class="hidden max-w-6xl mx-auto px-4 py-5 sm:py-7" id="viewLibrary"><div class="flex flex-wrap items-center justify-between gap-3 mb-4"><div><h1 class="font-oswald font-bold text-2xl sm:text-3xl uppercase tracking-wide" id="libTitle">Templates</h1><p class="text-xs" id="libCount" style="color:#9A9284;">Live preview on every card • Tap card to edit, eye to zoom</p></div><div class="flex p-0.5 rounded-lg liquid-glass" id="libModeToggle"><button class="tmode-btn px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider" data-tmode="all">1 → End</button><button class="tmode-btn px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider" data-tmode="grouped">Groups</button></div></div><div class="hidden mb-4 space-y-2.5" id="libFilterWrap"><input class="w-full px-3.5 py-2.5 rounded-xl text-sm outline-none" id="libSearch" placeholder="Search templates..." style="background:#151112;border:1px solid rgba(181,148,78,0.28);color:#F2EFE9;" type="text"/><div class="flex gap-1.5 overflow-x-auto no-scroll pb-1" id="libCatChips"></div></div><div id="libBody"></div></main><main class="hidden max-w-3xl mx-auto px-3 sm:px-4 pt-3 pb-10 flex flex-col items-center gap-3" id="viewEditor"><div id="stageWrap"><canvas height="1350" id="previewCanvas" width="1080"></canvas><div class="hidden absolute top-2.5 right-2.5 flex items-center gap-1.5 z-20" id="frameActions"><button class="w-9 h-9 rounded-full flex items-center justify-center shadow-lg" id="btnFloatLock" type="button" style="background:rgba(17,14,15,0.92);border:1.5px solid #D4AF5A;color:#F3DA8A;" title="Lock / Unlock Photo Move"><svg fill="none" height="15" id="icoLock" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="15"><rect height="11" rx="2" width="18" x="3" y="11"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg></button><button type="button" class="w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition active:scale-90" id="btnFloatFit" style="background:rgba(17,14,15,0.92);border:1.5px solid #D4AF5A;color:#F3DA8A;" title="Fit / Reset Crop"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button><button class="w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition active:scale-90" id="btnFloatDel" type="button" style="background:rgba(58,5,11,0.94);border:1.5px solid #A61C28;color:#FF7B87;" title="Delete Image"><svg fill="none" height="15" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="15"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg></button></div></div><div class="w-full max-w-[440px] rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 liquid-glass" id="seqNav"><button class="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider active:scale-95 transition" id="btnSeqPrev" style="background:rgba(58,5,11,0.72);border:1px solid rgba(212,175,90,0.4);color:#F3DA8A;" type="button">← Prev</button><div class="text-center min-w-0 flex-1"><div class="text-xs font-bold tabular tracking-wider" id="seqNavPos" style="color:#F3DA8A;">01 / 12</div><div class="text-[10px] truncate" id="seqNavName" style="color:#9A9284;">Template</div></div><button class="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider active:scale-95 transition" id="btnSeqNext" style="background:rgba(58,5,11,0.72);border:1px solid rgba(212,175,90,0.4);color:#F3DA8A;" type="button">Next →</button></div><div class="w-full max-w-[440px] rounded-2xl p-3.5 liquid-glass slim-scroll" id="contextDock"><div class="flex items-center justify-between gap-2 mb-2"><div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full shrink-0" style="background:#D4AF5A;"></span><span class="text-xs font-bold uppercase tracking-wider truncate" id="ctxTitle" style="color:#F3DA8A;">Tap any item on the slide to edit</span></div><button class="hidden text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded" id="ctxClear" style="color:#9A9284;background:#1A1516;">Done</button></div><div class="space-y-3" id="ctxBody"></div></div><button class="w-full max-w-[440px] cinema-btn py-3 rounded-xl text-sm uppercase flex items-center justify-center gap-2" id="btnExportMain" type="button"><svg fill="none" height="16" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg><span>Export 1080 × 1350 HD PNG</span></button></main><div class="hidden fixed inset-0 z-[110] flex items-center justify-center p-4" id="previewModal" style="background:rgba(0,0,0,0.9);backdrop-filter:blur(10px);"><div class="w-full max-w-[440px] rounded-2xl p-4 gold-border space-y-3" style="background:#120E0F;"><div class="flex items-center justify-between gap-2"><div class="min-w-0"><div class="font-oswald font-bold text-lg uppercase truncate" id="pvModalTitle">Preview</div><div class="text-[11px] truncate" id="pvModalSub" style="color:#9A9284;">1080 × 1350 locked frame</div></div><button aria-label="Close Preview" class="w-9 h-9 shrink-0 rounded-full flex items-center justify-center gold-border-soft" id="btnClosePv" style="background:#1E1819;color:#F3DA8A;" type="button">✕</button></div><div class="w-full rounded-xl overflow-hidden gold-border-soft" style="aspect-ratio:4/5;background:#0A0A0C;"><canvas class="w-full h-full block" height="1350" id="pvModalCanvas" width="1080"></canvas></div><button class="w-full cinema-btn py-2.5 rounded-xl text-xs uppercase tracking-wider" id="btnUsePvTpl" type="button">Open in Editor</button></div></div><div class="hidden fixed inset-0 z-[120] flex items-center justify-center p-4" id="aiModal" style="background:rgba(0,0,0,0.88);backdrop-filter:blur(8px);"><div class="w-full max-w-lg rounded-2xl p-5 gold-border space-y-3 max-h-[88vh] flex flex-col" style="background:#130F10;"><div class="flex items-center justify-between"><h3 class="font-oswald font-bold text-xl uppercase">Graph / Data JSON Model</h3><button aria-label="Close JSON Modal" class="w-9 h-9 shrink-0 rounded-full flex items-center justify-center gold-border-soft" id="btnCloseAi" style="background:#1D1718;color:#F3DA8A;" type="button">✕</button></div><div class="overflow-y-auto slim-scroll space-y-3 flex-1"><div><div class="flex justify-between mb-1"><span class="text-[11px] font-bold uppercase" style="color:#F3DA8A;">0. Graph Controls (Copy-Paste)</span><button class="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase" id="btnCopyModalGuide" style="background:#2A2422;border:1px solid #B5944E;color:#F3DA8A;" type="button">Copy Guide</button></div><textarea class="w-full rounded-lg p-2 text-[11px] font-mono outline-none" id="aiGuideBox" readonly="" rows="4" style="background:#0B090A;border:1px solid rgba(181,148,78,0.28);color:#D9C598;"></textarea></div><div><div class="flex justify-between mb-1"><span class="text-[11px] font-bold uppercase" style="color:#F3DA8A;">1. Copy AI Instructions</span><button class="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase" id="btnCopyAiPrompt" type="button" style="background:#3A050B;border:1px solid #D4AF5A;color:#F3DA8A;">Copy</button></div><textarea class="w-full rounded-lg p-2 text-[11px] font-mono outline-none" id="aiPromptBox" readonly="" rows="5" style="background:#0B090A;border:1px solid rgba(181,148,78,0.28);color:#E4DFD6;"></textarea></div><div><div class="flex justify-between mb-1"><span class="text-[11px] font-bold uppercase" style="color:#F3DA8A;">2. Paste JSON Output</span><button class="text-[10px] underline" id="btnLoadCurrentJson" type="button" style="color:#D9C598;">Load current</button></div><textarea class="w-full rounded-lg p-2 text-[11px] font-mono outline-none" id="aiJsonInput" rows="6" style="background:#0B090A;border:1px solid rgba(181,148,78,0.28);color:#F3DA8A;"></textarea></div></div><div class="flex justify-end gap-2 pt-2 border-t" style="border-color:rgba(181,148,78,0.18);"><button class="px-4 py-2 text-xs uppercase" id="btnCloseAi2" type="button" style="color:#9A9284;">Cancel</button><button class="cinema-btn px-5 py-2 rounded-lg text-xs uppercase" id="btnApplyJson" type="button">Apply</button></div></div></div><div aria-label="Jump to template number" class="hidden" id="numRail"><div id="numThumb"></div></div><div class="liquid-glass" id="numBubble">01</div><div class="toast" id="toast"></div>
+<body class="ambient-bg"><header class="glass-bar sticky top-0 z-[60] px-3 sm:px-5 min-h-[3.5rem] grid grid-cols-3 items-center gap-2" style="padding-top:env(safe-area-inset-top);"><div class="flex items-center justify-start min-w-0"><button aria-label="Go Back" id="btnBack" type="button" style="display:none!important;"><span id="btnBackLabel">Back</span></button><button class="flex items-center gap-2 min-w-0 focus:outline-none" id="btnLogo" type="button"><div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background:linear-gradient(145deg,#7A0D18,#3A050B);border:1px solid #B5944E;"><span class="font-oswald font-bold text-sm" style="color:#F3DA8A;">H</span></div><div class="text-left leading-tight min-w-0"><div class="font-oswald font-bold text-base tracking-wider uppercase truncate" style="color:#F2EFE9;">HZF STUDIO</div><div class="text-[9px] tracking-[0.14em] uppercase truncate" id="hdrSub" style="color:#9A9284;">1080 × 1350</div></div></button></div><div class="flex items-center justify-center"><div class="jai-fab-wrap"><button type="button" id="jadoonAiFab" aria-label="Jadoon AI"><span class="jai-dot"></span><span class="jai-bot" aria-hidden="true"><svg viewBox="0 0 36 36" width="20" height="20" fill="none"><line x1="18" y1="2" x2="18" y2="7" stroke="#F3DA8A" stroke-width="2.4" stroke-linecap="round"/><circle cx="18" cy="2.5" r="2" fill="#FF4B5C"/><rect x="5" y="7" width="26" height="22" rx="6" fill="#3A050B" stroke="#F3DA8A" stroke-width="2.2"/><rect x="2" y="14" width="3" height="8" rx="1.5" fill="#F3DA8A"/><rect x="31" y="14" width="3" height="8" rx="1.5" fill="#F3DA8A"/><path d="M9.5 14.5 L15.5 17" stroke="#FF4B5C" stroke-width="2.4" stroke-linecap="round"/><path d="M26.5 14.5 L20.5 17" stroke="#FF4B5C" stroke-width="2.4" stroke-linecap="round"/><circle cx="12.5" cy="19" r="2" fill="#F3DA8A"/><circle cx="23.5" cy="19" r="2" fill="#F3DA8A"/><path d="M12 24.5 L15 22.8 L18 24.5 L21 22.8 L24 24.5" stroke="#FF8E99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>JADOON AI</span></button><div id="jaiNagBubble" role="status" aria-live="polite">Give me task!</div></div></div><div class="flex items-center justify-end shrink-0"><button class="hidden cinema-btn min-h-[36px] px-3 py-1.5 rounded-full text-xs uppercase flex items-center gap-1.5" id="btnExportTop" type="button"><svg fill="none" height="13" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="13"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg><span>Export</span></button></div></header><input accept="image/*" class="hidden" id="hiddenFile" type="file"/><input accept="image/*" class="hidden" id="hiddenBadgeFile" type="file"/><main class="max-w-6xl mx-auto px-4 py-5 sm:py-7" id="viewHome"><div class="flex flex-wrap items-center justify-between gap-3 mb-5"><div class="flex p-1 rounded-xl liquid-glass gap-0.5" id="homeTabs"><button class="htab-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider" data-htab="sequence">1 → End</button><button class="htab-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider" data-htab="groups">Groups</button><button class="htab-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider" data-htab="niches">Niches</button></div><input class="w-full sm:w-64 px-3.5 py-2 rounded-xl text-xs outline-none liquid-glass" id="homeSearch" placeholder="Search templates..." style="color:#F2EFE9;" type="text"/></div><div id="homeBody"></div><div class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4" id="nicheGrid"></div></main><main class="hidden max-w-4xl mx-auto px-4 py-8 sm:py-12" id="viewPick"><div class="text-center mb-8"><div class="text-[11px] font-bold uppercase tracking-[0.16em] mb-2" id="pickNicheTag" style="color:#F3DA8A;">MOVIES &amp; CINEMA</div><h1 class="font-oswald font-bold text-3xl sm:text-4xl uppercase tracking-wide">Select Slide Section</h1></div><div class="grid grid-cols-1 md:grid-cols-3 gap-4"><button class="text-left rounded-2xl p-5 gold-border transition hover:-translate-y-0.5 active:scale-[0.98]" data-pick="intro" style="background:linear-gradient(160deg,#1F0B0E,#0E0B0C);"><div class="text-[10px] font-bold uppercase tracking-[0.15em] mb-2" style="color:#F3DA8A;">OPENING HOOK</div><h2 class="font-oswald font-bold text-2xl uppercase mb-1">Intro</h2><p class="text-xs mb-4" id="pickIntroDesc" style="color:#9A9284;">Opening hooks crafted to stop the scroll.</p><span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md" id="pickIntroBadge" style="background:#3A050B;color:#F3DA8A;">Browse →</span></button><button class="text-left rounded-2xl p-5 gold-border transition hover:-translate-y-0.5 active:scale-[0.98]" data-pick="middle" style="background:linear-gradient(160deg,#181213,#0E0B0C);"><div class="text-[10px] font-bold uppercase tracking-[0.15em] mb-2" style="color:#D4AF5A;">STORY &amp; DATA</div><h2 class="font-oswald font-bold text-2xl uppercase mb-1">Middle</h2><p class="text-xs mb-4" id="pickMidDesc" style="color:#9A9284;">Layouts tailored specifically to this niche.</p><span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md" id="pickMidBadge" style="background:#2A2422;color:#F3DA8A;">Browse →</span></button><button class="text-left rounded-2xl p-5 gold-border transition hover:-translate-y-0.5 active:scale-[0.98]" data-pick="outro" style="background:linear-gradient(160deg,#1D0D10,#0E0B0C);"><div class="text-[10px] font-bold uppercase tracking-[0.15em] mb-2" style="color:#F3DA8A;">CALL TO ACTION</div><h2 class="font-oswald font-bold text-2xl uppercase mb-1">Outro</h2><p class="text-xs mb-4" id="pickOutDesc" style="color:#9A9284;">Engagement finales designed for saves &amp; shares.</p><span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md" id="pickOutBadge" style="background:#3A050B;color:#F3DA8A;">Browse →</span></button></div></main><main class="hidden max-w-6xl mx-auto px-4 py-5 sm:py-7" id="viewLibrary"><div class="flex flex-wrap items-center justify-between gap-3 mb-4"><div><h1 class="font-oswald font-bold text-2xl sm:text-3xl uppercase tracking-wide" id="libTitle">Templates</h1><p class="text-xs" id="libCount" style="color:#9A9284;">Live preview on every card • Tap card to edit, eye to zoom</p></div><div class="flex p-0.5 rounded-lg liquid-glass" id="libModeToggle"><button class="tmode-btn px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider" data-tmode="all">1 → End</button><button class="tmode-btn px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider" data-tmode="grouped">Groups</button></div></div><div class="hidden mb-4 space-y-2.5" id="libFilterWrap"><input class="w-full px-3.5 py-2.5 rounded-xl text-sm outline-none" id="libSearch" placeholder="Search templates..." style="background:#151112;border:1px solid rgba(181,148,78,0.28);color:#F2EFE9;" type="text"/><div class="flex gap-1.5 overflow-x-auto no-scroll pb-1" id="libCatChips"></div></div><div id="libBody"></div></main><main class="hidden max-w-3xl mx-auto px-3 sm:px-4 pt-3 pb-10 flex flex-col items-center gap-3" id="viewEditor"><div id="stageWrap"><canvas height="1350" id="previewCanvas" width="1080"></canvas><div class="hidden absolute top-2.5 right-2.5 flex items-center gap-1.5 z-20" id="frameActions"><button class="w-9 h-9 rounded-full flex items-center justify-center shadow-lg" id="btnFloatLock" type="button" style="background:rgba(17,14,15,0.92);border:1.5px solid #D4AF5A;color:#F3DA8A;" title="Lock / Unlock Photo Move"><svg fill="none" height="15" id="icoLock" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="15"><rect height="11" rx="2" width="18" x="3" y="11"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg></button><button type="button" class="w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition active:scale-90" id="btnFloatFit" style="background:rgba(17,14,15,0.92);border:1.5px solid #D4AF5A;color:#F3DA8A;" title="Fit / Reset Crop"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button><button class="w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition active:scale-90" id="btnFloatDel" type="button" style="background:rgba(58,5,11,0.94);border:1.5px solid #A61C28;color:#FF7B87;" title="Delete Image"><svg fill="none" height="15" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="15"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg></button></div></div><div class="w-full max-w-[440px] rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 liquid-glass" id="seqNav"><button class="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider active:scale-95 transition" id="btnSeqPrev" style="background:rgba(58,5,11,0.72);border:1px solid rgba(212,175,90,0.4);color:#F3DA8A;" type="button">← Prev</button><div class="text-center min-w-0 flex-1"><div class="text-xs font-bold tabular tracking-wider" id="seqNavPos" style="color:#F3DA8A;">01 / 12</div><div class="text-[10px] truncate" id="seqNavName" style="color:#9A9284;">Template</div></div><button class="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider active:scale-95 transition" id="btnSeqNext" style="background:rgba(58,5,11,0.72);border:1px solid rgba(212,175,90,0.4);color:#F3DA8A;" type="button">Next →</button></div><div class="w-full max-w-[440px] rounded-2xl p-3.5 liquid-glass slim-scroll" id="contextDock"><div class="flex items-center justify-between gap-2 mb-2"><div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full shrink-0" style="background:#D4AF5A;"></span><span class="text-xs font-bold uppercase tracking-wider truncate" id="ctxTitle" style="color:#F3DA8A;">Tap any item on the slide to edit</span></div><button class="hidden text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded" id="ctxClear" style="color:#9A9284;background:#1A1516;">Done</button></div><div class="space-y-3" id="ctxBody"></div></div><button class="w-full max-w-[440px] cinema-btn py-3 rounded-xl text-sm uppercase flex items-center justify-center gap-2" id="btnExportMain" type="button"><svg fill="none" height="16" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg><span>Export 1080 × 1350 HD PNG</span></button></main><div class="hidden fixed inset-0 z-[110] flex items-center justify-center p-4" id="previewModal" style="background:rgba(0,0,0,0.9);backdrop-filter:blur(10px);"><div class="w-full max-w-[440px] rounded-2xl p-4 gold-border space-y-3" style="background:#120E0F;"><div class="flex items-center justify-between gap-2"><div class="min-w-0"><div class="font-oswald font-bold text-lg uppercase truncate" id="pvModalTitle">Preview</div><div class="text-[11px] truncate" id="pvModalSub" style="color:#9A9284;">1080 × 1350 locked frame</div></div><button aria-label="Close Preview" class="w-9 h-9 shrink-0 rounded-full flex items-center justify-center gold-border-soft" id="btnClosePv" style="background:#1E1819;color:#F3DA8A;" type="button">✕</button></div><div class="w-full rounded-xl overflow-hidden gold-border-soft" style="aspect-ratio:4/5;background:#0A0A0C;"><canvas class="w-full h-full block" height="1350" id="pvModalCanvas" width="1080"></canvas></div><button class="w-full cinema-btn py-2.5 rounded-xl text-xs uppercase tracking-wider" id="btnUsePvTpl" type="button">Open in Editor</button></div></div><div class="hidden fixed inset-0 z-[120] flex items-center justify-center p-4" id="aiModal" style="background:rgba(0,0,0,0.88);backdrop-filter:blur(8px);"><div class="w-full max-w-lg rounded-2xl p-5 gold-border space-y-3 max-h-[88vh] flex flex-col" style="background:#130F10;"><div class="flex items-center justify-between"><h3 class="font-oswald font-bold text-xl uppercase">Graph / Data JSON Model</h3><button aria-label="Close JSON Modal" class="w-9 h-9 shrink-0 rounded-full flex items-center justify-center gold-border-soft" id="btnCloseAi" style="background:#1D1718;color:#F3DA8A;" type="button">✕</button></div><div class="overflow-y-auto slim-scroll space-y-3 flex-1"><div><div class="flex justify-between mb-1"><span class="text-[11px] font-bold uppercase" style="color:#F3DA8A;">0. Graph Controls (Copy-Paste)</span><button class="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase" id="btnCopyModalGuide" style="background:#2A2422;border:1px solid #B5944E;color:#F3DA8A;" type="button">Copy Guide</button></div><textarea class="w-full rounded-lg p-2 text-[11px] font-mono outline-none" id="aiGuideBox" readonly="" rows="4" style="background:#0B090A;border:1px solid rgba(181,148,78,0.28);color:#D9C598;"></textarea></div><div><div class="flex justify-between mb-1"><span class="text-[11px] font-bold uppercase" style="color:#F3DA8A;">1. Copy AI Instructions</span><button class="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase" id="btnCopyAiPrompt" type="button" style="background:#3A050B;border:1px solid #D4AF5A;color:#F3DA8A;">Copy</button></div><textarea class="w-full rounded-lg p-2 text-[11px] font-mono outline-none" id="aiPromptBox" readonly="" rows="5" style="background:#0B090A;border:1px solid rgba(181,148,78,0.28);color:#E4DFD6;"></textarea></div><div><div class="flex justify-between mb-1"><span class="text-[11px] font-bold uppercase" style="color:#F3DA8A;">2. Paste JSON Output</span><button class="text-[10px] underline" id="btnLoadCurrentJson" type="button" style="color:#D9C598;">Load current</button></div><textarea class="w-full rounded-lg p-2 text-[11px] font-mono outline-none" id="aiJsonInput" rows="6" style="background:#0B090A;border:1px solid rgba(181,148,78,0.28);color:#F3DA8A;"></textarea></div></div><div class="flex justify-end gap-2 pt-2 border-t" style="border-color:rgba(181,148,78,0.18);"><button class="px-4 py-2 text-xs uppercase" id="btnCloseAi2" type="button" style="color:#9A9284;">Cancel</button><button class="cinema-btn px-5 py-2 rounded-lg text-xs uppercase" id="btnApplyJson" type="button">Apply</button></div></div></div><div aria-label="Jump to template number" class="hidden" id="numRail"><div id="numThumb"></div></div><div class="liquid-glass" id="numBubble">01</div><div class="toast" id="toast"></div>
 
 <script>
 /* HZF Studio — Custom Luxury Crimson & Gold SVG Emoji Library (48 Icons) */
@@ -4941,17 +4941,23 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 }
 </script>
 
-<!-- === JADOON AI PANEL (no examples, no extra text, never on exported PNG) === -->
+<!-- === JADOON AI PANEL (text/cards/graphs/data ONLY — zero photo/image code) === -->
 <style>
   #btnBack { display: none !important; }
+  .jai-fab-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
   #jadoonAiFab {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 7px 12px;
+    padding: 6px 12px;
     border-radius: 999px;
-    background: linear-gradient(135deg, rgba(58, 5, 11, 0.94), rgba(23, 19, 20, 0.96));
+    background: linear-gradient(135deg, rgba(58, 5, 11, 0.95), rgba(23, 19, 20, 0.96));
     border: 1.5px solid #D4AF5A;
     color: #F3DA8A;
     font-family: Inter, system-ui, sans-serif;
@@ -4961,14 +4967,26 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     white-space: nowrap;
     cursor: pointer;
     user-select: none;
-    transition: transform 0.15s ease, opacity 0.2s ease, border-color 0.2s ease;
+    transition: opacity 0.2s ease, border-color 0.2s ease;
   }
   #jadoonAiFab:active { transform: scale(0.95); }
+  #jadoonAiFab .jai-bot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    animation: jaiJump 0.95s ease-in-out infinite;
+    transform-origin: center bottom;
+  }
   #jadoonAiFab.jai-off {
     opacity: 0.55;
     border-color: #6B5B40;
     color: #B9AE9A;
     background: rgba(20, 17, 18, 0.92);
+  }
+  #jadoonAiFab.jai-off .jai-bot {
+    animation: none;
+    filter: grayscale(1);
+    opacity: 0.65;
   }
   #jadoonAiFab .jai-dot {
     width: 7px;
@@ -4981,6 +4999,52 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   #jadoonAiFab.jai-off .jai-dot {
     background: #777;
     box-shadow: none;
+  }
+  @keyframes jaiJump {
+    0%, 100% { transform: translateY(0) scaleY(1); }
+    20% { transform: translateY(-4px) scaleY(1.06) rotate(-5deg); }
+    40% { transform: translateY(0) scaleY(0.93) rotate(0deg); }
+    60% { transform: translateY(-3px) scaleY(1.04) rotate(5deg); }
+    80% { transform: translateY(0) scaleY(0.97) rotate(0deg); }
+  }
+  #jaiNagBubble {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%) translateY(-4px);
+    background: #A61C28;
+    border: 1.5px solid #F3DA8A;
+    color: #FFF4D6;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    padding: 5px 11px;
+    border-radius: 999px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    cursor: pointer;
+    z-index: 9992;
+  }
+  #jaiNagBubble::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    background: #A61C28;
+    border-left: 1.5px solid #F3DA8A;
+    border-top: 1.5px solid #F3DA8A;
+    transform: translateX(-50%) rotate(45deg);
+  }
+  #jaiNagBubble.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
   }
   #jadoonAiPanel {
     position: fixed;
@@ -5091,18 +5155,48 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     color: #D9C598;
     border: 1px solid rgba(212, 175, 90, 0.35);
   }
+  .jai-status-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 9px;
+  }
   #jadoonAiStatus {
-    margin-top: 7px;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
     color: #F3DA8A;
-    min-height: 15px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .jai-prog-track {
+    flex: 1;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(212, 175, 90, 0.25);
+    overflow: hidden;
+  }
+  #jadoonAiProgFill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #A61C28, #D4AF5A, #F3DA8A);
+    box-shadow: 0 0 8px rgba(243, 218, 138, 0.45);
+    transition: width 0.25s ease;
+  }
+  #jadoonAiProgPct {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #D9C598;
+    min-width: 32px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
   }
 </style>
 
 <div id="jadoonAiPanel" role="dialog" aria-label="Jadoon AI">
   <div class="jai-hdr">
-    <div class="jai-title">🤖 <span>JADOON AI</span></div>
+    <div class="jai-title"><span>JADOON AI</span></div>
     <div class="jai-controls">
       <button type="button" id="jadoonAiPower" class="jai-power">ON</button>
       <button type="button" id="jadoonAiClose" class="jai-close" aria-label="Close">✕</button>
@@ -5113,12 +5207,17 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     <button type="button" id="jadoonAiClear" class="jai-btn jai-clear">Clear</button>
     <button type="button" id="jadoonAiApply" class="jai-btn jai-apply">Apply</button>
   </div>
-  <div id="jadoonAiStatus"></div>
+  <div class="jai-status-row">
+    <div id="jadoonAiStatus">Ready</div>
+    <div class="jai-prog-track"><div id="jadoonAiProgFill"></div></div>
+    <div id="jadoonAiProgPct">0%</div>
+  </div>
 </div>
 
 <script>
 (() => {
   const fab = document.getElementById("jadoonAiFab");
+  const nag = document.getElementById("jaiNagBubble");
   const panel = document.getElementById("jadoonAiPanel");
   const powerBtn = document.getElementById("jadoonAiPower");
   const closeBtn = document.getElementById("jadoonAiClose");
@@ -5126,40 +5225,73 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   const applyBtn = document.getElementById("jadoonAiApply");
   const inputEl = document.getElementById("jadoonAiInput");
   const statusEl = document.getElementById("jadoonAiStatus");
+  const progFill = document.getElementById("jadoonAiProgFill");
+  const progPct = document.getElementById("jadoonAiProgPct");
 
   let enabled = localStorage.getItem("jadoonAiEnabled") !== "false";
+  let nagTimer = null;
 
-  function syncPowerUI() {
-    fab.classList.toggle("jai-off", !enabled);
-    powerBtn.classList.toggle("off", !enabled);
-    powerBtn.textContent = enabled ? "ON" : "OFF";
+  function setProgress(done, total) {
+    const pct = total > 0 ? Math.max(0, Math.min(100, Math.round((done / total) * 100))) : 0;
+    progFill.style.width = `${pct}%`;
+    progPct.textContent = `${pct}%`;
   }
-  syncPowerUI();
 
   function setStatus(msg, isErr) {
     statusEl.style.color = isErr ? "#FF8E99" : "#F3DA8A";
     statusEl.textContent = msg;
   }
 
-  function isSlideOpen() {
-    const ed = document.getElementById("viewEditor");
-    return ed && !ed.classList.contains("hidden") && typeof state !== "undefined" && state && state.d;
+  function hideNag() {
+    nag.classList.remove("show");
+    if (nagTimer) { clearTimeout(nagTimer); nagTimer = null; }
+  }
+
+  function showNag() {
+    if (!enabled || panel.classList.contains("jai-open")) return;
+    nag.classList.add("show");
+    if (nagTimer) clearTimeout(nagTimer);
+    nagTimer = setTimeout(hideNag, 5000);
+  }
+
+  // Every 60 seconds, angry waiting robot pops up "Give me task!"
+  setInterval(showNag, 60000);
+
+  function syncPowerUI() {
+    fab.classList.toggle("jai-off", !enabled);
+    powerBtn.classList.toggle("off", !enabled);
+    powerBtn.textContent = enabled ? "ON" : "OFF";
+    if (!enabled) hideNag();
+  }
+  syncPowerUI();
+
+  function openPanel() {
+    hideNag();
+    panel.classList.add("jai-open");
+    setStatus(enabled ? "Ready" : "OFF", !enabled);
+    if (!enabled) setProgress(0, 1);
   }
 
   fab.onclick = () => {
-    panel.classList.toggle("jai-open");
-    if (panel.classList.contains("jai-open")) setStatus(enabled ? "Ready for this slide." : "Jadoon AI is OFF. Tap ON to use.");
+    if (panel.classList.contains("jai-open")) {
+      panel.classList.remove("jai-open");
+    } else {
+      openPanel();
+    }
   };
+  nag.onclick = openPanel;
   closeBtn.onclick = () => panel.classList.remove("jai-open");
   powerBtn.onclick = () => {
     enabled = !enabled;
     localStorage.setItem("jadoonAiEnabled", String(enabled));
     syncPowerUI();
-    setStatus(enabled ? "Jadoon AI turned ON." : "Jadoon AI turned OFF.");
+    setStatus(enabled ? "Ready" : "OFF", !enabled);
+    if (!enabled) setProgress(0, 1);
   };
   clearBtn.onclick = () => {
     inputEl.value = "";
-    setStatus("Cleared.");
+    setStatus("Ready", false);
+    setProgress(0, 1);
   };
 
   function stripMdAndNotes(val) {
@@ -5191,132 +5323,239 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     return res;
   }
 
-  function applyParsedToOpenSlide(text) {
-    const d = state.d;
-    const raw = text.trim();
-    if (!raw) return 0;
-    let changes = 0;
+  // Find template across all 80 templates by #number (1..80), layout key, or id
+  function findTemplate(spec) {
+    if (typeof UNIQUE_TEMPLATES === "undefined" || !Array.isArray(UNIQUE_TEMPLATES)) return null;
+    if (typeof spec === "number" && spec >= 1 && spec <= UNIQUE_TEMPLATES.length) {
+      return UNIQUE_TEMPLATES[spec - 1];
+    }
+    const s = String(spec || "").trim().toLowerCase();
+    if (!s) return null;
+    const numMatch = s.match(/^#?(\d{1,3})$/);
+    if (numMatch) {
+      const n = parseInt(numMatch[1], 10);
+      if (n >= 1 && n <= UNIQUE_TEMPLATES.length) return UNIQUE_TEMPLATES[n - 1];
+    }
+    return UNIQUE_TEMPLATES.find(t =>
+      (t.id && t.id.toLowerCase() === s) ||
+      (t.layout && t.layout.toLowerCase() === s) ||
+      (t.name && t.name.toLowerCase() === s)
+    ) || null;
+  }
 
-    // 1. Try JSON first (raw or inside ```json ... ```)
+  // Open template automatically from ANY screen (Home / Groups / Niches / Library / Editor)
+  function openTemplateIfFound(raw) {
+    // 1. Check JSON template/slide field first
     const jsonMatch = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
     const jsonCandidate = jsonMatch ? jsonMatch[1].trim() : (raw.startsWith("{") ? raw : null);
     if (jsonCandidate && jsonCandidate.startsWith("{")) {
       try {
         const obj = JSON.parse(jsonCandidate);
-        ["headline", "subheadline", "badge", "meta", "quote", "quoteStyle", "trendName1", "trendName2"].forEach(k => {
-          if (obj[k] !== undefined) { d[k] = obj[k]; changes++; }
+        const key = obj.template ?? obj.slide ?? obj.tpl ?? obj.layout ?? obj.id;
+        const found = findTemplate(key);
+        if (found && typeof openTpl === "function") {
+          openTpl(found.id, UNIQUE_TEMPLATES);
+          return found;
+        }
+      } catch (e) {}
+    }
+    // 2. Check plain text line: Template: #80 | Slide: #27 | Design: #01 | Pick: #04
+    const m = raw.match(/^(?:[-*•]\s*)?(?:template|slide\s*number|pick|design|carousel\s*number)\s*:\s*#?([^\r\n|]+)/im);
+    if (m) {
+      const token = stripMdAndNotes(m[1]).split(/\s+/)[0];
+      const found = findTemplate(token);
+      if (found && typeof openTpl === "function") {
+        openTpl(found.id, UNIQUE_TEMPLATES);
+        return found;
+      }
+    }
+    return null;
+  }
+
+  function isSlideOpen() {
+    const ed = document.getElementById("viewEditor");
+    return ed && !ed.classList.contains("hidden") && typeof state !== "undefined" && state && state.d;
+  }
+
+  // Strictly NO photo/image/slot/zoom/crop/tint changes!
+  function applyParsedToOpenSlide(text) {
+    const d = state.d;
+    const raw = text.trim();
+    if (!raw) return { done: 0, total: 0 };
+    let done = 0;
+    let total = 0;
+
+    // 1. JSON mode (raw or inside ```json ... ```)
+    const jsonMatch = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    const jsonCandidate = jsonMatch ? jsonMatch[1].trim() : (raw.startsWith("{") ? raw : null);
+    if (jsonCandidate && jsonCandidate.startsWith("{")) {
+      try {
+        const obj = JSON.parse(jsonCandidate);
+        ["headline", "subheadline", "badge", "meta", "quote", "quoteStyle", "lbl1", "lbl2", "t1", "t2", "trendName1", "trendName2"].forEach(k => {
+          if (obj[k] !== undefined) { total++; d[k] = obj[k]; done++; }
         });
         ["kpis", "bars", "tableCols", "tableRows", "listItems", "cards", "trendLabels", "trendSeries1", "trendSeries2"].forEach(k => {
-          if (Array.isArray(obj[k])) { d[k] = obj[k]; changes++; }
+          if (Array.isArray(obj[k])) { total++; d[k] = obj[k]; done++; }
         });
-        if (typeof obj.graphTextScale === "number") { d.graphTextScale = obj.graphTextScale; changes++; }
-        if (typeof obj.graphShadow === "boolean") { d.graphShadow = obj.graphShadow; changes++; }
-        return changes;
+        if (typeof obj.headlineSize === "number") { total++; d.headlineSize = Math.max(32, Math.min(130, obj.headlineSize)); done++; }
+        if (typeof obj.subSize === "number") { total++; d.subSize = Math.max(16, Math.min(64, obj.subSize)); done++; }
+        if (typeof obj.headAlign === "string") { total++; d.headAlign = obj.headAlign.toLowerCase(); done++; }
+        if (typeof obj.subAlign === "string") { total++; d.subAlign = obj.subAlign.toLowerCase(); done++; }
+        if (typeof obj.badgeY === "number") { total++; d.badgeY = obj.badgeY; done++; }
+        if (typeof obj.badgeOpacity === "number") { total++; d.badgeOpacity = Math.max(0, Math.min(100, obj.badgeOpacity)); done++; }
+        if (typeof obj.graphTextScale === "number") { total++; d.graphTextScale = Math.max(65, Math.min(150, obj.graphTextScale)); done++; }
+        if (typeof obj.graphShadow === "boolean") { total++; d.graphShadow = obj.graphShadow; done++; }
+        return { done, total };
       } catch (err) {
         // fall through to plain-text parser
       }
     }
 
-    // 2. Smart plain-text parser for chat instructions
+    // 2. Plain-text parser (controls EVERYTHING except images/photos)
     const lines = raw.split(/\r?\n/).map(l => l.replace(/^[-*•]\s*/, "").trim()).filter(Boolean);
     const newCards = [];
     const newKpis = [];
-    const slotIdx = typeof state.activeSlot === "number" ? state.activeSlot : 0;
-    const slot = (d.slots && d.slots[slotIdx]) ? d.slots[slotIdx] : null;
+    const newBars = [];
+    const newRows = [];
+    let newCols = null;
 
     lines.forEach(line => {
       const cleanLine = line.replace(/\*\*/g, "").replace(/`/g, "");
       let m;
 
+      // Skip any photo / image / slider lines cleanly
+      if (/^(?:photo|image|google\s*images|left\s*photo|right\s*photo|top\s*photo|bottom\s*photo|big\s*box\s*search|small\s*box|box\s*\d+\s*search|sliders?)\b/i.test(cleanLine)) {
+        return;
+      }
+      // Already handled template selector
+      if (/^(?:template|slide\s*number|pick|design|carousel\s*number)\s*:/i.test(cleanLine)) {
+        return;
+      }
+
       if ((m = cleanLine.match(/^(?:headline\s*text|headline)\s*:\s*(.+)$/i))) {
+        total++;
         const p = parseSizeAlign(m[1]);
-        if (p.text) { d.headline = p.text; changes++; }
-        if (p.size) { d.headlineSize = Math.max(32, Math.min(130, p.size)); changes++; }
-        if (p.align) { d.headAlign = p.align; changes++; }
+        if (p.text) { d.headline = p.text; done++; }
+        if (p.size) { total++; d.headlineSize = Math.max(32, Math.min(130, p.size)); done++; }
+        if (p.align) { total++; d.headAlign = p.align; done++; }
       } else if ((m = cleanLine.match(/^(?:small\s*text|subheadline|sub)\s*:\s*(.+)$/i))) {
+        total++;
         const p = parseSizeAlign(m[1]);
-        if (p.text) { d.subheadline = p.text; changes++; }
-        if (p.size) { d.subSize = Math.max(16, Math.min(64, p.size)); changes++; }
-        if (p.align) { d.subAlign = p.align; changes++; }
-      } else if ((m = cleanLine.match(/^badge\s*:\s*(.+)$/i))) {
-        d.badge = stripMdAndNotes(m[1]); changes++;
-      } else if ((m = cleanLine.match(/^quote\s*:\s*(.+)$/i))) {
-        d.quote = stripMdAndNotes(m[1]).replace(/^[“"]|[”"]$/g, ""); changes++;
-      } else if ((m = cleanLine.match(/^quote\s*style\s*:\s*(bar|hero)/i))) {
-        d.quoteStyle = m[1].toLowerCase(); changes++;
-      } else if ((m = cleanLine.match(/^graph\s*text\s*scale\s*:\s*(\d+)/i))) {
-        d.graphTextScale = Math.max(65, Math.min(150, parseInt(m[1], 10))); changes++;
-      } else if ((m = cleanLine.match(/^graph\s*shadow\s*:\s*(on|off|true|false)/i))) {
-        const v = m[1].toLowerCase();
-        d.graphShadow = (v === "on" || v === "true"); changes++;
+        if (p.text) { d.subheadline = p.text; done++; }
+        if (p.size) { total++; d.subSize = Math.max(16, Math.min(64, p.size)); done++; }
+        if (p.align) { total++; d.subAlign = p.align; done++; }
+      } else if ((m = cleanLine.match(/^badge\s*y\s*:\s*(\d+)/i))) {
+        total++; d.badgeY = parseInt(m[1], 10); done++;
       } else if ((m = cleanLine.match(/^badge\s*opacity\s*:\s*(\d+)/i))) {
-        d.badgeOpacity = Math.max(0, Math.min(100, parseInt(m[1], 10))); changes++;
+        total++; d.badgeOpacity = Math.max(0, Math.min(100, parseInt(m[1], 10))); done++;
+      } else if ((m = cleanLine.match(/^badge\s*:\s*(.+)$/i))) {
+        total++; d.badge = stripMdAndNotes(m[1]); done++;
+      } else if ((m = cleanLine.match(/^meta\s*:\s*(.+)$/i))) {
+        total++; d.meta = stripMdAndNotes(m[1]); done++;
+      } else if ((m = cleanLine.match(/^quote\s*style\s*:\s*(bar|hero)/i))) {
+        total++; d.quoteStyle = m[1].toLowerCase(); done++;
+      } else if ((m = cleanLine.match(/^quote\s*:\s*(.+)$/i))) {
+        total++; d.quote = stripMdAndNotes(m[1]).replace(/^[“"]|[”"]$/g, ""); done++;
+      } else if ((m = cleanLine.match(/^(?:label|lbl)\s*1\s*:\s*(.+)$/i))) {
+        total++; d.lbl1 = stripMdAndNotes(m[1]); done++;
+      } else if ((m = cleanLine.match(/^(?:label|lbl)\s*2\s*:\s*(.+)$/i))) {
+        total++; d.lbl2 = stripMdAndNotes(m[1]); done++;
       } else if ((m = cleanLine.match(/^card\s*(\d+)\s*:\s*(.+)$/i))) {
+        total++;
         const idx = parseInt(m[1], 10) - 1;
         const parts = m[2].split("|").map(s => stripMdAndNotes(s));
         newCards.push({ idx, a: parts[0] || "", b: parts[1] || "", c: parts[2] || "" });
+        done++;
       } else if ((m = cleanLine.match(/^(?:box|kpi)\s*(\d+)\s*:\s*(.+)$/i))) {
-        const idx = parseInt(m[1], 10) - 1;
         const parts = m[2].split("|").map(s => stripMdAndNotes(s));
         if (parts.length >= 2) {
+          total++;
+          const idx = parseInt(m[1], 10) - 1;
           newKpis.push({ idx, label: parts[0].replace(/^label\s*/i, "").trim(), value: parts[1].replace(/^value\s*/i, "").trim(), delta: (parts[2] || "").replace(/^change\s*/i, "").trim() });
+          done++;
         }
+      } else if ((m = cleanLine.match(/^bar\s*(\d+)\s*:\s*(.+)$/i))) {
+        const parts = m[2].split("|").map(s => stripMdAndNotes(s));
+        if (parts.length >= 2) {
+          total++;
+          newBars.push({ idx: parseInt(m[1], 10) - 1, label: parts[0], value: parseFloat(parts[1]) || 0 });
+          done++;
+        }
+      } else if ((m = cleanLine.match(/^cols?\s*:\s*(.+)$/i))) {
+        total++;
+        newCols = m[1].split("|").map(s => stripMdAndNotes(s));
+        done++;
+      } else if ((m = cleanLine.match(/^row\s*(\d+)\s*:\s*(.+)$/i))) {
+        total++;
+        newRows.push({ idx: parseInt(m[1], 10) - 1, cells: m[2].split("|").map(s => stripMdAndNotes(s)) });
+        done++;
       }
 
-      // Inline slider specs (can appear multiple per line separated by |)
-      if (slot) {
-        const z = cleanLine.match(/zoom\s*:?\s*(\d+(?:\.\d+)?)\s*(%?)/i);
-        if (z) {
-          let val = parseFloat(z[1]);
-          if (z[2] === "%" || val > 5) val = val / 100;
-          slot.zoom = Math.max(0.5, Math.min(4, val)); changes++;
-        }
-        const mx = cleanLine.match(/move\s*x\s*:?\s*(-?\d+)/i);
-        if (mx) { slot.x = Math.max(-450, Math.min(450, parseInt(mx[1], 10))); changes++; }
-        const my = cleanLine.match(/move\s*y\s*:?\s*(-?\d+)/i);
-        if (my) { slot.y = Math.max(-450, Math.min(450, parseInt(my[1], 10))); changes++; }
-        const ct = cleanLine.match(/crop\s*top\s*:?\s*(\d+)/i);
-        if (ct) { slot.cropT = Math.max(0, Math.min(45, parseInt(ct[1], 10))); changes++; }
-        const cb = cleanLine.match(/crop\s*bottom\s*:?\s*(\d+)/i);
-        if (cb) { slot.cropB = Math.max(0, Math.min(45, parseInt(cb[1], 10))); changes++; }
-        const cl = cleanLine.match(/crop\s*left\s*:?\s*(\d+)/i);
-        if (cl) { slot.cropL = Math.max(0, Math.min(45, parseInt(cl[1], 10))); changes++; }
-        const cr = cleanLine.match(/crop\s*right\s*:?\s*(\d+)/i);
-        if (cr) { slot.cropR = Math.max(0, Math.min(45, parseInt(cr[1], 10))); changes++; }
-        const rt = cleanLine.match(/reddish\s*tint(?:\s*opacity)?\s*:?\s*(\d+)/i);
-        if (rt) { slot.redTint = Math.max(0, Math.min(100, parseInt(rt[1], 10))); changes++; }
+      // Support inline graph controls on the same line
+      const gs = cleanLine.match(/graph\s*text\s*scale\s*:?\s*(\d+)/i);
+      if (gs) { total++; d.graphTextScale = Math.max(65, Math.min(150, parseInt(gs[1], 10))); done++; }
+      const sh = cleanLine.match(/graph\s*shadow\s*:?\s*(on|off|true|false)/i);
+      if (sh) {
+        total++;
+        const v = sh[1].toLowerCase();
+        d.graphShadow = (v === "on" || v === "true");
+        done++;
       }
     });
 
-    if (newCards.length > 0) {
-      d.cards = newCards.sort((a, b) => a.idx - b.idx).map(({ a, b, c }) => ({ a, b, c }));
-      changes += d.cards.length;
-    }
-    if (newKpis.length > 0) {
-      d.kpis = newKpis.sort((a, b) => a.idx - b.idx).map(({ label, value, delta }) => ({ label, value, delta }));
-      changes += d.kpis.length;
-    }
-    return changes;
+    if (newCards.length > 0) d.cards = newCards.sort((a, b) => a.idx - b.idx).map(({ a, b, c }) => ({ a, b, c }));
+    if (newKpis.length > 0) d.kpis = newKpis.sort((a, b) => a.idx - b.idx).map(({ label, value, delta }) => ({ label, value, delta }));
+    if (newBars.length > 0) d.bars = newBars.sort((a, b) => a.idx - b.idx).map(({ label, value }) => ({ label, value }));
+    if (newCols) d.tableCols = newCols;
+    if (newRows.length > 0) d.tableRows = newRows.sort((a, b) => a.idx - b.idx).map(r => r.cells);
+    return { done, total };
   }
 
   applyBtn.onclick = () => {
     if (!enabled) {
-      setStatus("Jadoon AI is OFF. Tap ON first.", true);
+      setStatus("OFF", true);
+      setProgress(0, 1);
       return;
     }
-    if (!isSlideOpen()) {
-      setStatus("Open a slide first, then tap Apply.", true);
+    const raw = inputEl.value.trim();
+    if (!raw) {
+      setStatus("Ready", false);
+      setProgress(0, 1);
       return;
     }
-    const count = applyParsedToOpenSlide(inputEl.value);
-    if (count > 0) {
+
+    // Step 1: Automatically open the requested template #1..#80 from ANY screen!
+    const openedTpl = openTemplateIfFound(raw);
+    if (!openedTpl && !isSlideOpen()) {
+      setStatus("Add Template: #", true);
+      setProgress(0, 1);
+      return;
+    }
+
+    // Step 2: Apply every field EXCEPT images/photos
+    const { done, total } = applyParsedToOpenSlide(raw);
+    const activeTpl = openedTpl || (typeof getTpl === "function" ? getTpl() : null);
+    const photoSlots = activeTpl && typeof activeTpl.slots === "number" ? activeTpl.slots : 0;
+
+    if (openedTpl || done > 0) {
+      const fTotal = Math.max(1, total + (openedTpl ? 1 : 0));
+      const fDone = done + (openedTpl ? 1 : 0);
+      setProgress(fDone, fTotal);
+
       if (typeof redraw === "function") redraw();
       if (typeof renderContextDock === "function") renderContextDock();
       if (typeof saveState === "function") saveState(!0);
-      setStatus(`Done! Applied ${count} updates to this slide.`);
-      if (typeof showToast === "function") showToast(`Jadoon AI: ${count} updates applied`);
+
+      if (photoSlots > 0) {
+        setStatus(`Ready — add ${photoSlots} photo${photoSlots > 1 ? "s" : ""}`, false);
+        if (typeof showToast === "function") showToast(`All ready! Just add your ${photoSlots} photo${photoSlots > 1 ? "s" : ""}.`);
+      } else {
+        setStatus("All ready!", false);
+        if (typeof showToast === "function") showToast("Everything is ready!");
+      }
     } else {
-      setStatus("Couldn't find slide fields. Paste JSON or Headline/Card lines.", true);
+      setProgress(0, 1);
+      setStatus("No commands", true);
     }
   };
 })();
