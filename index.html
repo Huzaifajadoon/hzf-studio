@@ -19,7 +19,6 @@
 .badge-chip img.hzf-em-img{width:22px;height:22px;object-fit:contain}
 .graph-ctrl-box{background:rgba(12,9,10,0.88);border:1px solid rgba(212,175,90,0.3);border-radius:10px;padding:8px 10px}
 .copy-guide-pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;line-height:1.45;color:#D9C598;white-space:pre-wrap;word-break:break-word;margin:0}
-.scale-row{padding-top:4px}
 
 
 /* Lively tactile UI polish & pinned editor stage */
@@ -38,6 +37,102 @@ button:active:not(:disabled),[data-open-tpl]:active,[data-niche]:active,[data-pi
 #stageWrap.slide-pop{animation:hzfSlidePulse .22s cubic-bezier(.22,1,.36,1)}
 .hzf-ripple{position:absolute;width:44px;height:44px;border-radius:50%;border:2px solid rgba(243,218,138,.78);background:radial-gradient(circle,rgba(243,218,138,.28),transparent 70%);pointer-events:none;z-index:30;animation:hzfTapRipple .42s cubic-bezier(.22,1,.36,1) forwards}
 #contextDock{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+
+/* === Gear-Style Selected Text Scale Control (Single Source of Truth) === */
+.gear-bar{
+  margin:4px 0 4px;
+  padding:8px 10px;
+  border-radius:16px;
+  background:linear-gradient(155deg,rgba(24,14,16,0.94),rgba(12,10,11,0.96));
+  border:1px solid rgba(212,175,90,0.42);
+  box-shadow:0 8px 24px rgba(0,0,0,0.48),inset 0 1px 0 rgba(243,218,138,0.16);
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-family:Inter,system-ui,sans-serif;
+  transition:opacity .18s ease,border-color .18s ease,box-shadow .18s ease;
+  touch-action:none;
+  user-select:none;
+}
+.gear-bar.is-idle{
+  opacity:0.58;
+  border-color:rgba(181,148,78,0.22);
+  box-shadow:0 4px 14px rgba(0,0,0,0.34);
+}
+.gear-bar:not(.is-idle){
+  border-color:rgba(243,218,138,0.62);
+  box-shadow:0 8px 26px rgba(0,0,0,0.52),0 0 0 1px rgba(212,175,90,0.12),inset 0 1px 0 rgba(243,218,138,0.2);
+}
+.gear-dial-btn{
+  width:46px;height:46px;border-radius:50%;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 35% 30%,rgba(122,13,24,0.45),rgba(10,8,9,0.95));
+  border:1px solid rgba(243,218,138,0.45);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,0.65);
+  cursor:ew-resize;
+  touch-action:none;
+  padding:0;
+}
+.gear-bar.is-idle .gear-dial-btn{cursor:pointer;filter:grayscale(0.35);}
+.gear-dial-btn:active{transform:scale(0.96);}
+#gearRotor{transform-origin:32px 32px;transition:transform .08s linear;}
+.gear-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;}
+.gear-top-row{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.gear-pill{
+  font-size:9.5px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;
+  color:#F3DA8A;background:rgba(122,13,24,0.65);
+  border:1px solid rgba(212,175,90,0.42);border-radius:999px;
+  padding:2px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:165px;
+}
+.gear-bar.is-idle .gear-pill{background:rgba(255,255,255,0.05);color:#9A9284;border-color:rgba(181,148,78,0.2);}
+.gear-val{font-size:12px;font-weight:900;color:#F3DA8A;letter-spacing:0.03em;min-width:42px;text-align:right;}
+.gear-bar.is-idle .gear-val{color:#9A9284;}
+.gear-track{
+  position:relative;height:20px;border-radius:10px;
+  background:linear-gradient(180deg,#0A0809,#181213);
+  border:1px solid rgba(212,175,90,0.34);
+  overflow:visible;cursor:ew-resize;touch-action:none;
+}
+.gear-bar.is-idle .gear-track{cursor:pointer;}
+.gear-fill{
+  position:absolute;left:0;top:0;bottom:0;border-radius:9px;
+  background:linear-gradient(90deg,#7A0D18 0%,#C82333 38%,#D4AF5A 100%);
+  width:33.33%;pointer-events:none;
+}
+.gear-bar.is-idle .gear-fill{width:0%;}
+.gear-ticks{
+  position:absolute;inset:2px 4px;border-radius:7px;pointer-events:none;
+  background:repeating-linear-gradient(90deg,rgba(243,218,138,0.35) 0 2px,transparent 2px 9px);
+}
+.gear-knob{
+  position:absolute;top:50%;left:33.33%;
+  width:18px;height:24px;transform:translate(-50%,-50%);
+  border-radius:6px;
+  background:linear-gradient(180deg,#FFF0C2 0%,#D4AF5A 48%,#8C651C 100%);
+  border:1.5px solid #2A1905;
+  box-shadow:0 2px 8px rgba(0,0,0,0.72),inset 0 1px 0 rgba(255,255,255,0.65);
+  pointer-events:none;
+}
+.gear-knob::before{
+  content:"";position:absolute;inset:4px 5px;
+  background:repeating-linear-gradient(90deg,rgba(58,5,11,0.7) 0 1.5px,transparent 1.5px 3px);
+  border-radius:1px;
+}
+.gear-bar.is-idle .gear-knob{background:#3A322C;border-color:#201B19;}
+.gear-actions{display:flex;align-items:center;gap:4px;flex:0 0 auto;}
+.gear-nudge{
+  width:26px;height:26px;border-radius:8px;
+  background:rgba(58,5,11,0.76);border:1px solid rgba(212,175,90,0.38);
+  color:#F3DA8A;font-size:14px;font-weight:800;line-height:1;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;
+}
+.gear-nudge:active{transform:scale(0.92);}
+.gear-reset{
+  height:26px;padding:0 7px;border-radius:8px;
+  background:rgba(255,255,255,0.05);border:1px solid rgba(212,175,90,0.32);
+  color:#D9C598;font-size:9.5px;font-weight:800;letter-spacing:0.03em;cursor:pointer;
+}
+.gear-reset:active{transform:scale(0.94);}
 </style>
 <style>
 
@@ -60,7 +155,7 @@ button:active:not(:disabled),[data-open-tpl]:active,[data-niche]:active,[data-pi
 
 </style>
 </head>
-<body class="ambient-bg"><header class="glass-bar sticky top-0 z-[60] px-3 sm:px-5 min-h-[3.5rem] grid grid-cols-3 items-center gap-2" style="padding-top:env(safe-area-inset-top);"><div class="flex items-center justify-start min-w-0"><button aria-label="Go Back" id="btnBack" type="button" style="display:none!important;"><span id="btnBackLabel">Back</span></button><button class="flex items-center gap-2 min-w-0 focus:outline-none" id="btnLogo" type="button"><div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background:linear-gradient(145deg,#7A0D18,#3A050B);border:1px solid #B5944E;"><span class="font-oswald font-bold text-sm" style="color:#F3DA8A;">H</span></div><div class="text-left leading-tight min-w-0"><div class="font-oswald font-bold text-base tracking-wider uppercase truncate" style="color:#F2EFE9;">HZF STUDIO</div><div class="text-[9px] tracking-[0.14em] uppercase truncate" id="hdrSub" style="color:#9A9284;">1080 × 1350</div></div></button></div><div class="flex items-center justify-center"><div class="jai-fab-wrap"><button type="button" id="jadoonAiFab" aria-label="Jadoon AI"><span class="jai-dot"></span><span class="jai-bot" aria-hidden="true"><svg viewBox="0 0 36 36" width="20" height="20" fill="none"><line x1="18" y1="2" x2="18" y2="7" stroke="#F3DA8A" stroke-width="2.4" stroke-linecap="round"/><circle cx="18" cy="2.5" r="2" fill="#FF4B5C"/><rect x="5" y="7" width="26" height="22" rx="6" fill="#3A050B" stroke="#F3DA8A" stroke-width="2.2"/><rect x="2" y="14" width="3" height="8" rx="1.5" fill="#F3DA8A"/><rect x="31" y="14" width="3" height="8" rx="1.5" fill="#F3DA8A"/><path d="M9.5 14.5 L15.5 17" stroke="#FF4B5C" stroke-width="2.4" stroke-linecap="round"/><path d="M26.5 14.5 L20.5 17" stroke="#FF4B5C" stroke-width="2.4" stroke-linecap="round"/><circle cx="12.5" cy="19" r="2" fill="#F3DA8A"/><circle cx="23.5" cy="19" r="2" fill="#F3DA8A"/><path d="M12 24.5 L15 22.8 L18 24.5 L21 22.8 L24 24.5" stroke="#FF8E99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>JADOON AI</span></button><div id="jaiNagBubble" role="status" aria-live="polite">Give me task!</div></div></div><div class="flex items-center justify-end shrink-0"><button class="hidden cinema-btn min-h-[36px] px-3 py-1.5 rounded-full text-xs uppercase flex items-center gap-1.5" id="btnExportTop" type="button"><svg fill="none" height="13" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="13"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg><span>Export</span></button></div></header><input accept="image/*" class="hidden" id="hiddenFile" type="file"/><input accept="image/*" class="hidden" id="hiddenBadgeFile" type="file"/><main class="max-w-6xl mx-auto px-4 py-5 sm:py-7" id="viewHome"><div class="flex flex-wrap items-center justify-between gap-3 mb-5"><div class="flex p-1 rounded-xl liquid-glass gap-0.5" id="homeTabs"><button class="htab-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider" data-htab="sequence">1 → End</button><button class="htab-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider" data-htab="groups">Groups</button><button class="htab-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider" data-htab="niches">Niches</button></div><input class="w-full sm:w-64 px-3.5 py-2 rounded-xl text-xs outline-none liquid-glass" id="homeSearch" placeholder="Search templates..." style="color:#F2EFE9;" type="text"/></div><div id="homeBody"></div><div class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4" id="nicheGrid"></div></main><main class="hidden max-w-4xl mx-auto px-4 py-8 sm:py-12" id="viewPick"><div class="text-center mb-8"><div class="text-[11px] font-bold uppercase tracking-[0.16em] mb-2" id="pickNicheTag" style="color:#F3DA8A;">MOVIES &amp; CINEMA</div><h1 class="font-oswald font-bold text-3xl sm:text-4xl uppercase tracking-wide">Select Slide Section</h1></div><div class="grid grid-cols-1 md:grid-cols-3 gap-4"><button class="text-left rounded-2xl p-5 gold-border transition hover:-translate-y-0.5 active:scale-[0.98]" data-pick="intro" style="background:linear-gradient(160deg,#1F0B0E,#0E0B0C);"><div class="text-[10px] font-bold uppercase tracking-[0.15em] mb-2" style="color:#F3DA8A;">OPENING HOOK</div><h2 class="font-oswald font-bold text-2xl uppercase mb-1">Intro</h2><p class="text-xs mb-4" id="pickIntroDesc" style="color:#9A9284;">Opening hooks crafted to stop the scroll.</p><span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md" id="pickIntroBadge" style="background:#3A050B;color:#F3DA8A;">Browse →</span></button><button class="text-left rounded-2xl p-5 gold-border transition hover:-translate-y-0.5 active:scale-[0.98]" data-pick="middle" style="background:linear-gradient(160deg,#181213,#0E0B0C);"><div class="text-[10px] font-bold uppercase tracking-[0.15em] mb-2" style="color:#D4AF5A;">STORY &amp; DATA</div><h2 class="font-oswald font-bold text-2xl uppercase mb-1">Middle</h2><p class="text-xs mb-4" id="pickMidDesc" style="color:#9A9284;">Layouts tailored specifically to this niche.</p><span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md" id="pickMidBadge" style="background:#2A2422;color:#F3DA8A;">Browse →</span></button><button class="text-left rounded-2xl p-5 gold-border transition hover:-translate-y-0.5 active:scale-[0.98]" data-pick="outro" style="background:linear-gradient(160deg,#1D0D10,#0E0B0C);"><div class="text-[10px] font-bold uppercase tracking-[0.15em] mb-2" style="color:#F3DA8A;">CALL TO ACTION</div><h2 class="font-oswald font-bold text-2xl uppercase mb-1">Outro</h2><p class="text-xs mb-4" id="pickOutDesc" style="color:#9A9284;">Engagement finales designed for saves &amp; shares.</p><span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md" id="pickOutBadge" style="background:#3A050B;color:#F3DA8A;">Browse →</span></button></div></main><main class="hidden max-w-6xl mx-auto px-4 py-5 sm:py-7" id="viewLibrary"><div class="flex flex-wrap items-center justify-between gap-3 mb-4"><div><h1 class="font-oswald font-bold text-2xl sm:text-3xl uppercase tracking-wide" id="libTitle">Templates</h1><p class="text-xs" id="libCount" style="color:#9A9284;">Live preview on every card • Tap card to edit, eye to zoom</p></div><div class="flex p-0.5 rounded-lg liquid-glass" id="libModeToggle"><button class="tmode-btn px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider" data-tmode="all">1 → End</button><button class="tmode-btn px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider" data-tmode="grouped">Groups</button></div></div><div class="hidden mb-4 space-y-2.5" id="libFilterWrap"><input class="w-full px-3.5 py-2.5 rounded-xl text-sm outline-none" id="libSearch" placeholder="Search templates..." style="background:#151112;border:1px solid rgba(181,148,78,0.28);color:#F2EFE9;" type="text"/><div class="flex gap-1.5 overflow-x-auto no-scroll pb-1" id="libCatChips"></div></div><div id="libBody"></div></main><main class="hidden max-w-3xl mx-auto px-3 sm:px-4 pt-3 pb-10 flex flex-col items-center gap-3" id="viewEditor"><div id="stageWrap"><canvas height="1350" id="previewCanvas" width="1080"></canvas><div class="hidden absolute top-2.5 right-2.5 flex items-center gap-1.5 z-20" id="frameActions"><button class="w-9 h-9 rounded-full flex items-center justify-center shadow-lg" id="btnFloatLock" type="button" style="background:rgba(17,14,15,0.92);border:1.5px solid #D4AF5A;color:#F3DA8A;" title="Lock / Unlock Photo Move"><svg fill="none" height="15" id="icoLock" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="15"><rect height="11" rx="2" width="18" x="3" y="11"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg></button><button type="button" class="w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition active:scale-90" id="btnFloatFit" style="background:rgba(17,14,15,0.92);border:1.5px solid #D4AF5A;color:#F3DA8A;" title="Fit / Reset Crop"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button><button class="w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition active:scale-90" id="btnFloatDel" type="button" style="background:rgba(58,5,11,0.94);border:1.5px solid #A61C28;color:#FF7B87;" title="Delete Image"><svg fill="none" height="15" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="15"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg></button></div></div><div class="w-full max-w-[440px] rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 liquid-glass" id="seqNav"><button class="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider active:scale-95 transition" id="btnSeqPrev" style="background:rgba(58,5,11,0.72);border:1px solid rgba(212,175,90,0.4);color:#F3DA8A;" type="button">← Prev</button><div class="text-center min-w-0 flex-1"><div class="text-xs font-bold tabular tracking-wider" id="seqNavPos" style="color:#F3DA8A;">01 / 12</div><div class="text-[10px] truncate" id="seqNavName" style="color:#9A9284;">Template</div></div><button class="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider active:scale-95 transition" id="btnSeqNext" style="background:rgba(58,5,11,0.72);border:1px solid rgba(212,175,90,0.4);color:#F3DA8A;" type="button">Next →</button></div><div id="globalTextScaleBar" style="margin:8px 0 6px;padding:9px 12px;border-radius:14px;background:rgba(16,12,13,0.88);border:1px solid rgba(212,175,90,0.38);display:flex;align-items:center;gap:10px;font-family:Inter,system-ui,sans-serif;"><span style="font-size:10.5px;font-weight:800;letter-spacing:0.05em;color:#D9C598;white-space:nowrap;text-transform:uppercase;">Text Scale</span><input id="slGlobalText" type="range" min="50" max="160" step="2" value="100" class="hzf-range" style="flex:1;"><span id="vGlobalText" class="tabular" style="font-size:11px;font-weight:800;color:#F3DA8A;min-width:36px;text-align:right;">100%</span><button type="button" id="btnResetGlobalText" style="padding:3px 8px;border-radius:999px;font-size:9.5px;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;background:rgba(58,5,11,0.7);border:1px solid rgba(212,175,90,0.4);color:#F3DA8A;cursor:pointer;">Reset</button></div><div class="w-full max-w-[440px] rounded-2xl p-3.5 liquid-glass slim-scroll" id="contextDock"><div class="flex items-center justify-between gap-2 mb-2"><div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full shrink-0" style="background:#D4AF5A;"></span><span class="text-xs font-bold uppercase tracking-wider truncate" id="ctxTitle" style="color:#F3DA8A;">Tap any item on the slide to edit</span></div><button class="hidden text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded" id="ctxClear" style="color:#9A9284;background:#1A1516;">Done</button></div><div class="space-y-3" id="ctxBody"></div></div><button class="w-full max-w-[440px] cinema-btn py-3 rounded-xl text-sm uppercase flex items-center justify-center gap-2" id="btnExportMain" type="button"><svg fill="none" height="16" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg><span>Export 1080 × 1350 HD PNG</span></button></main><div class="hidden fixed inset-0 z-[110] flex items-center justify-center p-4" id="previewModal" style="background:rgba(0,0,0,0.9);backdrop-filter:blur(10px);"><div class="w-full max-w-[440px] rounded-2xl p-4 gold-border space-y-3" style="background:#120E0F;"><div class="flex items-center justify-between gap-2"><div class="min-w-0"><div class="font-oswald font-bold text-lg uppercase truncate" id="pvModalTitle">Preview</div><div class="text-[11px] truncate" id="pvModalSub" style="color:#9A9284;">1080 × 1350 locked frame</div></div><button aria-label="Close Preview" class="w-9 h-9 shrink-0 rounded-full flex items-center justify-center gold-border-soft" id="btnClosePv" style="background:#1E1819;color:#F3DA8A;" type="button">✕</button></div><div class="w-full rounded-xl overflow-hidden gold-border-soft" style="aspect-ratio:4/5;background:#0A0A0C;"><canvas class="w-full h-full block" height="1350" id="pvModalCanvas" width="1080"></canvas></div><button class="w-full cinema-btn py-2.5 rounded-xl text-xs uppercase tracking-wider" id="btnUsePvTpl" type="button">Open in Editor</button></div></div><div class="hidden fixed inset-0 z-[120] flex items-center justify-center p-4" id="aiModal" style="background:rgba(0,0,0,0.88);backdrop-filter:blur(8px);"><div class="w-full max-w-lg rounded-2xl p-5 gold-border space-y-3 max-h-[88vh] flex flex-col" style="background:#130F10;"><div class="flex items-center justify-between"><h3 class="font-oswald font-bold text-xl uppercase">Graph / Data JSON Model</h3><button aria-label="Close JSON Modal" class="w-9 h-9 shrink-0 rounded-full flex items-center justify-center gold-border-soft" id="btnCloseAi" style="background:#1D1718;color:#F3DA8A;" type="button">✕</button></div><div class="overflow-y-auto slim-scroll space-y-3 flex-1"><div><div class="flex justify-between mb-1"><span class="text-[11px] font-bold uppercase" style="color:#F3DA8A;">0. Graph Controls (Copy-Paste)</span><button class="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase" id="btnCopyModalGuide" style="background:#2A2422;border:1px solid #B5944E;color:#F3DA8A;" type="button">Copy Guide</button></div><textarea class="w-full rounded-lg p-2 text-[11px] font-mono outline-none" id="aiGuideBox" readonly="" rows="4" style="background:#0B090A;border:1px solid rgba(181,148,78,0.28);color:#D9C598;"></textarea></div><div><div class="flex justify-between mb-1"><span class="text-[11px] font-bold uppercase" style="color:#F3DA8A;">1. Copy AI Instructions</span><button class="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase" id="btnCopyAiPrompt" type="button" style="background:#3A050B;border:1px solid #D4AF5A;color:#F3DA8A;">Copy</button></div><textarea class="w-full rounded-lg p-2 text-[11px] font-mono outline-none" id="aiPromptBox" readonly="" rows="5" style="background:#0B090A;border:1px solid rgba(181,148,78,0.28);color:#E4DFD6;"></textarea></div><div><div class="flex justify-between mb-1"><span class="text-[11px] font-bold uppercase" style="color:#F3DA8A;">2. Paste JSON Output</span><button class="text-[10px] underline" id="btnLoadCurrentJson" type="button" style="color:#D9C598;">Load current</button></div><textarea class="w-full rounded-lg p-2 text-[11px] font-mono outline-none" id="aiJsonInput" rows="6" style="background:#0B090A;border:1px solid rgba(181,148,78,0.28);color:#F3DA8A;"></textarea></div></div><div class="flex justify-end gap-2 pt-2 border-t" style="border-color:rgba(181,148,78,0.18);"><button class="px-4 py-2 text-xs uppercase" id="btnCloseAi2" type="button" style="color:#9A9284;">Cancel</button><button class="cinema-btn px-5 py-2 rounded-lg text-xs uppercase" id="btnApplyJson" type="button">Apply</button></div></div></div><div aria-label="Jump to template number" class="hidden" id="numRail"><div id="numThumb"></div></div><div class="liquid-glass" id="numBubble">01</div><div class="toast" id="toast"></div>
+<body class="ambient-bg"><header class="glass-bar sticky top-0 z-[60] px-3 sm:px-5 min-h-[3.5rem] grid grid-cols-3 items-center gap-2" style="padding-top:env(safe-area-inset-top);"><div class="flex items-center justify-start min-w-0"><button aria-label="Go Back" id="btnBack" type="button" style="display:none!important;"><span id="btnBackLabel">Back</span></button><button class="flex items-center gap-2 min-w-0 focus:outline-none" id="btnLogo" type="button"><div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background:linear-gradient(145deg,#7A0D18,#3A050B);border:1px solid #B5944E;"><span class="font-oswald font-bold text-sm" style="color:#F3DA8A;">H</span></div><div class="text-left leading-tight min-w-0"><div class="font-oswald font-bold text-base tracking-wider uppercase truncate" style="color:#F2EFE9;">HZF STUDIO</div><div class="text-[9px] tracking-[0.14em] uppercase truncate" id="hdrSub" style="color:#9A9284;">1080 × 1350</div></div></button></div><div class="flex items-center justify-center"><div class="jai-fab-wrap"><button type="button" id="jadoonAiFab" aria-label="Jadoon AI"><span class="jai-dot"></span><span class="jai-bot" aria-hidden="true"><svg viewBox="0 0 36 36" width="20" height="20" fill="none"><line x1="18" y1="2" x2="18" y2="7" stroke="#F3DA8A" stroke-width="2.4" stroke-linecap="round"/><circle cx="18" cy="2.5" r="2" fill="#FF4B5C"/><rect x="5" y="7" width="26" height="22" rx="6" fill="#3A050B" stroke="#F3DA8A" stroke-width="2.2"/><rect x="2" y="14" width="3" height="8" rx="1.5" fill="#F3DA8A"/><rect x="31" y="14" width="3" height="8" rx="1.5" fill="#F3DA8A"/><path d="M9.5 14.5 L15.5 17" stroke="#FF4B5C" stroke-width="2.4" stroke-linecap="round"/><path d="M26.5 14.5 L20.5 17" stroke="#FF4B5C" stroke-width="2.4" stroke-linecap="round"/><circle cx="12.5" cy="19" r="2" fill="#F3DA8A"/><circle cx="23.5" cy="19" r="2" fill="#F3DA8A"/><path d="M12 24.5 L15 22.8 L18 24.5 L21 22.8 L24 24.5" stroke="#FF8E99" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>JADOON AI</span></button><div id="jaiNagBubble" role="status" aria-live="polite">Give me task!</div></div></div><div class="flex items-center justify-end shrink-0"><button class="hidden cinema-btn min-h-[36px] px-3 py-1.5 rounded-full text-xs uppercase flex items-center gap-1.5" id="btnExportTop" type="button"><svg fill="none" height="13" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="13"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg><span>Export</span></button></div></header><input accept="image/*" class="hidden" id="hiddenFile" type="file"/><input accept="image/*" class="hidden" id="hiddenBadgeFile" type="file"/><main class="max-w-6xl mx-auto px-4 py-5 sm:py-7" id="viewHome"><div class="flex flex-wrap items-center justify-between gap-3 mb-5"><div class="flex p-1 rounded-xl liquid-glass gap-0.5" id="homeTabs"><button class="htab-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider" data-htab="sequence">1 → End</button><button class="htab-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider" data-htab="groups">Groups</button><button class="htab-btn px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider" data-htab="niches">Niches</button></div><input class="w-full sm:w-64 px-3.5 py-2 rounded-xl text-xs outline-none liquid-glass" id="homeSearch" placeholder="Search templates..." style="color:#F2EFE9;" type="text"/></div><div id="homeBody"></div><div class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4" id="nicheGrid"></div></main><main class="hidden max-w-4xl mx-auto px-4 py-8 sm:py-12" id="viewPick"><div class="text-center mb-8"><div class="text-[11px] font-bold uppercase tracking-[0.16em] mb-2" id="pickNicheTag" style="color:#F3DA8A;">MOVIES &amp; CINEMA</div><h1 class="font-oswald font-bold text-3xl sm:text-4xl uppercase tracking-wide">Select Slide Section</h1></div><div class="grid grid-cols-1 md:grid-cols-3 gap-4"><button class="text-left rounded-2xl p-5 gold-border transition hover:-translate-y-0.5 active:scale-[0.98]" data-pick="intro" style="background:linear-gradient(160deg,#1F0B0E,#0E0B0C);"><div class="text-[10px] font-bold uppercase tracking-[0.15em] mb-2" style="color:#F3DA8A;">OPENING HOOK</div><h2 class="font-oswald font-bold text-2xl uppercase mb-1">Intro</h2><p class="text-xs mb-4" id="pickIntroDesc" style="color:#9A9284;">Opening hooks crafted to stop the scroll.</p><span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md" id="pickIntroBadge" style="background:#3A050B;color:#F3DA8A;">Browse →</span></button><button class="text-left rounded-2xl p-5 gold-border transition hover:-translate-y-0.5 active:scale-[0.98]" data-pick="middle" style="background:linear-gradient(160deg,#181213,#0E0B0C);"><div class="text-[10px] font-bold uppercase tracking-[0.15em] mb-2" style="color:#D4AF5A;">STORY &amp; DATA</div><h2 class="font-oswald font-bold text-2xl uppercase mb-1">Middle</h2><p class="text-xs mb-4" id="pickMidDesc" style="color:#9A9284;">Layouts tailored specifically to this niche.</p><span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md" id="pickMidBadge" style="background:#2A2422;color:#F3DA8A;">Browse →</span></button><button class="text-left rounded-2xl p-5 gold-border transition hover:-translate-y-0.5 active:scale-[0.98]" data-pick="outro" style="background:linear-gradient(160deg,#1D0D10,#0E0B0C);"><div class="text-[10px] font-bold uppercase tracking-[0.15em] mb-2" style="color:#F3DA8A;">CALL TO ACTION</div><h2 class="font-oswald font-bold text-2xl uppercase mb-1">Outro</h2><p class="text-xs mb-4" id="pickOutDesc" style="color:#9A9284;">Engagement finales designed for saves &amp; shares.</p><span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md" id="pickOutBadge" style="background:#3A050B;color:#F3DA8A;">Browse →</span></button></div></main><main class="hidden max-w-6xl mx-auto px-4 py-5 sm:py-7" id="viewLibrary"><div class="flex flex-wrap items-center justify-between gap-3 mb-4"><div><h1 class="font-oswald font-bold text-2xl sm:text-3xl uppercase tracking-wide" id="libTitle">Templates</h1><p class="text-xs" id="libCount" style="color:#9A9284;">Live preview on every card • Tap card to edit, eye to zoom</p></div><div class="flex p-0.5 rounded-lg liquid-glass" id="libModeToggle"><button class="tmode-btn px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider" data-tmode="all">1 → End</button><button class="tmode-btn px-3 py-1.5 rounded-md text-xs font-bold uppercase tracking-wider" data-tmode="grouped">Groups</button></div></div><div class="hidden mb-4 space-y-2.5" id="libFilterWrap"><input class="w-full px-3.5 py-2.5 rounded-xl text-sm outline-none" id="libSearch" placeholder="Search templates..." style="background:#151112;border:1px solid rgba(181,148,78,0.28);color:#F2EFE9;" type="text"/><div class="flex gap-1.5 overflow-x-auto no-scroll pb-1" id="libCatChips"></div></div><div id="libBody"></div></main><main class="hidden max-w-3xl mx-auto px-3 sm:px-4 pt-3 pb-10 flex flex-col items-center gap-3" id="viewEditor"><div id="stageWrap"><canvas height="1350" id="previewCanvas" width="1080"></canvas><div class="hidden absolute top-2.5 right-2.5 flex items-center gap-1.5 z-20" id="frameActions"><button class="w-9 h-9 rounded-full flex items-center justify-center shadow-lg" id="btnFloatLock" type="button" style="background:rgba(17,14,15,0.92);border:1.5px solid #D4AF5A;color:#F3DA8A;" title="Lock / Unlock Photo Move"><svg fill="none" height="15" id="icoLock" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="15"><rect height="11" rx="2" width="18" x="3" y="11"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg></button><button type="button" class="w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition active:scale-90" id="btnFloatFit" style="background:rgba(17,14,15,0.92);border:1.5px solid #D4AF5A;color:#F3DA8A;" title="Fit / Reset Crop"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button><button class="w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition active:scale-90" id="btnFloatDel" type="button" style="background:rgba(58,5,11,0.94);border:1.5px solid #A61C28;color:#FF7B87;" title="Delete Image"><svg fill="none" height="15" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="15"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg></button></div></div><div class="w-full max-w-[440px] rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 liquid-glass" id="seqNav"><button class="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider active:scale-95 transition" id="btnSeqPrev" style="background:rgba(58,5,11,0.72);border:1px solid rgba(212,175,90,0.4);color:#F3DA8A;" type="button">← Prev</button><div class="text-center min-w-0 flex-1"><div class="text-xs font-bold tabular tracking-wider" id="seqNavPos" style="color:#F3DA8A;">01 / 12</div><div class="text-[10px] truncate" id="seqNavName" style="color:#9A9284;">Template</div></div><button class="px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider active:scale-95 transition" id="btnSeqNext" style="background:rgba(58,5,11,0.72);border:1px solid rgba(212,175,90,0.4);color:#F3DA8A;" type="button">Next →</button></div><div id="gearTextScaleBar" class="w-full max-w-[440px] gear-bar is-idle" role="group" aria-label="Selected Text Gear Scale"><button type="button" id="gearDialBtn" class="gear-dial-btn" aria-label="Drag to scale selected text"><svg id="gearSvg" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true"><defs><linearGradient id="gRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF0C2"/><stop offset="50%" stop-color="#D4AF5A"/><stop offset="100%" stop-color="#8A651E"/></linearGradient><radialGradient id="gCore" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="#7A0D18"/><stop offset="100%" stop-color="#240509"/></radialGradient></defs><g id="gearRotor"><path d="M29 4h6l1.3 6.2c2 .5 3.9 1.3 5.6 2.3l5.3-3.4 4.2 4.2-3.4 5.3c1 1.7 1.8 3.6 2.3 5.6L56.5 25.5v6l-6.2 1.3c-.5 2-1.3 3.9-2.3 5.6l3.4 5.3-4.2 4.2-5.3-3.4c-1.7 1-3.6 1.8-5.6 2.3L35 53h-6l-1.3-6.2c-2-.5-3.9-1.3-5.6-2.3l-5.3 3.4-4.2-4.2 3.4-5.3c-1-1.7-1.8-3.6-2.3-5.6L7.5 31.5v-6l6.2-1.3c.5-2 1.3-3.9 2.3-5.6l-3.4-5.3 4.2-4.2 5.3 3.4c1.7-1 3.6-1.8 5.6-2.3Z" transform="translate(0,3.5)" fill="url(#gRim)" stroke="#2B1E08" stroke-width="1"/><circle cx="32" cy="32" r="16" fill="url(#gCore)" stroke="#F3DA8A" stroke-width="1.6"/><circle cx="32" cy="32" r="10.5" fill="none" stroke="rgba(243,218,138,0.38)" stroke-width="1.2" stroke-dasharray="2.5 2.5"/><line x1="32" y1="32" x2="32" y2="17" stroke="#F3DA8A" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="32" r="4" fill="#F3DA8A" stroke="#3A050B" stroke-width="1.5"/></g></svg></button><div class="gear-main"><div class="gear-top-row"><span id="gearTargetPill" class="gear-pill">TAP TEXT</span><span id="gearVal" class="gear-val tabular">--</span></div><div id="gearTrack" class="gear-track" role="slider" aria-label="Selected text scale percentage" aria-valuemin="50" aria-valuemax="200" aria-valuenow="100" aria-disabled="true" tabindex="0"><div id="gearFill" class="gear-fill"></div><div class="gear-ticks" aria-hidden="true"></div><div id="gearKnob" class="gear-knob" aria-hidden="true"></div></div></div><div class="gear-actions"><button type="button" id="btnGearMinus" class="gear-nudge" aria-label="Scale down">−</button><button type="button" id="btnGearPlus" class="gear-nudge" aria-label="Scale up">+</button><button type="button" id="btnGearReset" class="gear-reset" aria-label="Reset selected text scale to 100%">100%</button></div></div><div class="w-full max-w-[440px] rounded-2xl p-3.5 liquid-glass slim-scroll" id="contextDock"><div class="flex items-center justify-between gap-2 mb-2"><div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full shrink-0" style="background:#D4AF5A;"></span><span class="text-xs font-bold uppercase tracking-wider truncate" id="ctxTitle" style="color:#F3DA8A;">Tap any item on the slide to edit</span></div><button class="hidden text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded" id="ctxClear" style="color:#9A9284;background:#1A1516;">Done</button></div><div class="space-y-3" id="ctxBody"></div></div><button class="w-full max-w-[440px] cinema-btn py-3 rounded-xl text-sm uppercase flex items-center justify-center gap-2" id="btnExportMain" type="button"><svg fill="none" height="16" stroke="currentColor" stroke-width="2.5" viewbox="0 0 24 24" width="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg><span>Export 1080 × 1350 HD PNG</span></button></main><div class="hidden fixed inset-0 z-[110] flex items-center justify-center p-4" id="previewModal" style="background:rgba(0,0,0,0.9);backdrop-filter:blur(10px);"><div class="w-full max-w-[440px] rounded-2xl p-4 gold-border space-y-3" style="background:#120E0F;"><div class="flex items-center justify-between gap-2"><div class="min-w-0"><div class="font-oswald font-bold text-lg uppercase truncate" id="pvModalTitle">Preview</div><div class="text-[11px] truncate" id="pvModalSub" style="color:#9A9284;">1080 × 1350 locked frame</div></div><button aria-label="Close Preview" class="w-9 h-9 shrink-0 rounded-full flex items-center justify-center gold-border-soft" id="btnClosePv" style="background:#1E1819;color:#F3DA8A;" type="button">✕</button></div><div class="w-full rounded-xl overflow-hidden gold-border-soft" style="aspect-ratio:4/5;background:#0A0A0C;"><canvas class="w-full h-full block" height="1350" id="pvModalCanvas" width="1080"></canvas></div><button class="w-full cinema-btn py-2.5 rounded-xl text-xs uppercase tracking-wider" id="btnUsePvTpl" type="button">Open in Editor</button></div></div><div class="hidden fixed inset-0 z-[120] flex items-center justify-center p-4" id="aiModal" style="background:rgba(0,0,0,0.88);backdrop-filter:blur(8px);"><div class="w-full max-w-lg rounded-2xl p-5 gold-border space-y-3 max-h-[88vh] flex flex-col" style="background:#130F10;"><div class="flex items-center justify-between"><h3 class="font-oswald font-bold text-xl uppercase">Graph / Data JSON Model</h3><button aria-label="Close JSON Modal" class="w-9 h-9 shrink-0 rounded-full flex items-center justify-center gold-border-soft" id="btnCloseAi" style="background:#1D1718;color:#F3DA8A;" type="button">✕</button></div><div class="overflow-y-auto slim-scroll space-y-3 flex-1"><div><div class="flex justify-between mb-1"><span class="text-[11px] font-bold uppercase" style="color:#F3DA8A;">0. Graph Controls (Copy-Paste)</span><button class="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase" id="btnCopyModalGuide" style="background:#2A2422;border:1px solid #B5944E;color:#F3DA8A;" type="button">Copy Guide</button></div><textarea class="w-full rounded-lg p-2 text-[11px] font-mono outline-none" id="aiGuideBox" readonly="" rows="4" style="background:#0B090A;border:1px solid rgba(181,148,78,0.28);color:#D9C598;"></textarea></div><div><div class="flex justify-between mb-1"><span class="text-[11px] font-bold uppercase" style="color:#F3DA8A;">1. Copy AI Instructions</span><button class="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase" id="btnCopyAiPrompt" type="button" style="background:#3A050B;border:1px solid #D4AF5A;color:#F3DA8A;">Copy</button></div><textarea class="w-full rounded-lg p-2 text-[11px] font-mono outline-none" id="aiPromptBox" readonly="" rows="5" style="background:#0B090A;border:1px solid rgba(181,148,78,0.28);color:#E4DFD6;"></textarea></div><div><div class="flex justify-between mb-1"><span class="text-[11px] font-bold uppercase" style="color:#F3DA8A;">2. Paste JSON Output</span><button class="text-[10px] underline" id="btnLoadCurrentJson" type="button" style="color:#D9C598;">Load current</button></div><textarea class="w-full rounded-lg p-2 text-[11px] font-mono outline-none" id="aiJsonInput" rows="6" style="background:#0B090A;border:1px solid rgba(181,148,78,0.28);color:#F3DA8A;"></textarea></div></div><div class="flex justify-end gap-2 pt-2 border-t" style="border-color:rgba(181,148,78,0.18);"><button class="px-4 py-2 text-xs uppercase" id="btnCloseAi2" type="button" style="color:#9A9284;">Cancel</button><button class="cinema-btn px-5 py-2 rounded-lg text-xs uppercase" id="btnApplyJson" type="button">Apply</button></div></div></div><div aria-label="Jump to template number" class="hidden" id="numRail"><div id="numThumb"></div></div><div class="liquid-glass" id="numBubble">01</div><div class="toast" id="toast"></div>
 
 <script>
 /* HZF Studio — Custom Luxury Crimson & Gold SVG Emoji Library (48 Icons) */
@@ -864,24 +959,24 @@ const CURTAIN_FRAME_INFO = {
 
 const GRAPH_LAYOUTS = new Set(["chart_bars","chart_vbars","chart_trend","chart_donut","table_matrix","kpi_deck","fin_budget","fin_compound","fit_macros","biz_funnel","trend_radar","trend_velocity","scorecard","critic_clash","career_habitchain"]);
 const GRAPH_CONTROLS_GUIDE = {
-  chart_bars: "HORIZONTAL BARS CONTROLS:\n- Tap chart box -> edit Label & numeric Value for each bar.\n- Tap + Add Bar to add (max 7) or x to delete.\n- Percentages & bar widths auto-calculate from Value.\n- Use Graph Text Scale to resize labels.\n- Toggle Graph Shadow (applies ONLY on graph text).\n- Tap JSON / Code to paste bulk bars JSON: bars: [{label, value}].",
-  chart_vbars: "VERTICAL BARS CONTROLS:\n- Tap chart box -> edit Label & numeric Value per column.\n- Tap + Add Bar (max 7) or x to remove.\n- Heights auto-scale to the highest value.\n- Use Graph Text Scale & Graph Shadow (on-graph only).\n- Tap JSON / Code for bulk paste: bars: [{label, value}].",
-  chart_donut: "DONUT SPLIT CONTROLS:\n- Tap donut card -> edit segment Label & Value.\n- Shares (%) recalculate automatically to 100%.\n- Tap + Add Bar (max 7) or x to remove.\n- Use Graph Text Scale & Graph Shadow (on-graph only).\n- Tap JSON / Code for bulk paste: bars: [{label, value}].",
-  chart_trend: "DUAL TREND LINE CONTROLS:\n- Edit Series A (Gold) & Series B (Red) legend names.\n- Each row = 1 X-axis point: X-Label | Gold Value | Red Value.\n- Tap + Add Point (max 8) or x to delete (min 2).\n- Use Graph Text Scale & Graph Shadow (on-graph only).\n- Tap JSON / Code for bulk paste: trendLabels, trendSeries1, trendSeries2.",
-  table_matrix: "DATA MATRIX CONTROLS:\n- Top row edits column headers.\n- Each row edits cell values directly.\n- Tap + Add Row (max 6) or x to delete a row.\n- Use Graph Text Scale & Graph Shadow (on-graph only).\n- Tap JSON / Code to paste tableCols & tableRows.",
-  kpi_deck: "KPI SNAPSHOT CONTROLS:\n- Tap KPI card -> edit Metric Label, Big Value, and Change (delta).\n- Tap + Add KPI (max 3) or x to delete.\n- Use Graph Text Scale & Graph Shadow (on-graph only).\n- Tap JSON / Code to paste kpis: [{label, value, delta}].",
-  fin_budget: "50/30/20 BUDGET SPLIT CONTROLS:\n- Edit Bucket Name, Share %, and Description.\n- Proportional bar recalculates automatically.\n- Tap + Add Card (max 4) or x to delete.\n- Use Graph Text Scale & Graph Shadow (on-graph only).",
-  fin_compound: "COMPOUNDING LADDER CONTROLS:\n- Edit Year label, Display Value, and Bar Height (1-100).\n- Tap + Add Card (max 6) or x to delete.\n- Use Graph Text Scale & Graph Shadow (on-graph only).",
-  fit_macros: "MACRO SPLIT CONTROLS:\n- Edit Macro name, Grams text, and Bar % (0-100).\n- Tap + Add Card (max 4) or x to delete.\n- Use Graph Text Scale & Graph Shadow (on-graph only).",
-  biz_funnel: "CONVERSION FUNNEL CONTROLS:\n- Edit Stage name, % metric, and Description.\n- Tap + Add Card (max 5) or x to delete.\n- Use Graph Text Scale & Graph Shadow (on-graph only).",
-  trend_radar: "HYPE QUADRANT CONTROLS:\n- Edit all 4 quadrant titles & subtitles.\n- Quadrant 2 is highlighted in crimson/gold.\n- Use Graph Text Scale & Graph Shadow (on-graph only).",
-  trend_velocity: "ADOPTION CURVE CONTROLS:\n- Edit each curve point: Stage Label & Height (1-100).\n- Tap + Add Point (max 6) or x to delete.\n- Line curve & point markers auto-redraw smoothly.\n- Use Graph Text Scale & Graph Shadow (on-graph only).",
-  scorecard: "CRITICS SCORECARD CONTROLS:\n- Tap gold badge to pick A-Z, 1-9, Custom Emoji, or Image.\n- Edit Category name & Score (0-100).\n- Tap Overall Score on canvas to edit final rating & scale.\n- Use Graph Text Scale & Graph Shadow (on-graph only).",
-  critic_clash: "CRITIC VS AUDIENCE CONTROLS:\n- Tap cards to edit Critics %, Audience %, and optional 3rd/4th notes.\n- Point gap pill calculates automatically from the first 2 cards.\n- Use Graph Text Scale & Graph Shadow (on-graph only).",
-  career_habitchain: "HABIT STREAK GRID CONTROLS:\n- Edit Day label, Habit name, and Done (1 or 0).\n- Tap streak badge pill to edit text & scale.\n- Use Graph Text Scale & Graph Shadow (on-graph only)."
+  chart_bars: "HORIZONTAL BARS CONTROLS:\n- Tap chart box -> edit Label & numeric Value for each bar.\n- Tap + Add Bar to add (max 7) or x to delete.\n- Percentages & bar widths auto-calculate from Value.\n- Tap text & use Gear Text Scale dial to resize labels.\n- Toggle Graph Shadow (applies ONLY on graph text).\n- Tap JSON / Code to paste bulk bars JSON: bars: [{label, value}].",
+  chart_vbars: "VERTICAL BARS CONTROLS:\n- Tap chart box -> edit Label & numeric Value per column.\n- Tap + Add Bar (max 7) or x to remove.\n- Heights auto-scale to the highest value.\n- Tap text & use Gear Text Scale dial. Graph Shadow (on-graph only).\n- Tap JSON / Code for bulk paste: bars: [{label, value}].",
+  chart_donut: "DONUT SPLIT CONTROLS:\n- Tap donut card -> edit segment Label & Value.\n- Shares (%) recalculate automatically to 100%.\n- Tap + Add Bar (max 7) or x to remove.\n- Tap text & use Gear Text Scale dial. Graph Shadow (on-graph only).\n- Tap JSON / Code for bulk paste: bars: [{label, value}].",
+  chart_trend: "DUAL TREND LINE CONTROLS:\n- Edit Series A (Gold) & Series B (Red) legend names.\n- Each row = 1 X-axis point: X-Label | Gold Value | Red Value.\n- Tap + Add Point (max 8) or x to delete (min 2).\n- Tap text & use Gear Text Scale dial. Graph Shadow (on-graph only).\n- Tap JSON / Code for bulk paste: trendLabels, trendSeries1, trendSeries2.",
+  table_matrix: "DATA MATRIX CONTROLS:\n- Top row edits column headers.\n- Each row edits cell values directly.\n- Tap + Add Row (max 6) or x to delete a row.\n- Tap text & use Gear Text Scale dial. Graph Shadow (on-graph only).\n- Tap JSON / Code to paste tableCols & tableRows.",
+  kpi_deck: "KPI SNAPSHOT CONTROLS:\n- Tap KPI card -> edit Metric Label, Big Value, and Change (delta).\n- Tap + Add KPI (max 3) or x to delete.\n- Tap text & use Gear Text Scale dial. Graph Shadow (on-graph only).\n- Tap JSON / Code to paste kpis: [{label, value, delta}].",
+  fin_budget: "50/30/20 BUDGET SPLIT CONTROLS:\n- Edit Bucket Name, Share %, and Description.\n- Proportional bar recalculates automatically.\n- Tap + Add Card (max 4) or x to delete.\n- Tap text & use Gear Text Scale dial. Graph Shadow (on-graph only).",
+  fin_compound: "COMPOUNDING LADDER CONTROLS:\n- Edit Year label, Display Value, and Bar Height (1-100).\n- Tap + Add Card (max 6) or x to delete.\n- Tap text & use Gear Text Scale dial. Graph Shadow (on-graph only).",
+  fit_macros: "MACRO SPLIT CONTROLS:\n- Edit Macro name, Grams text, and Bar % (0-100).\n- Tap + Add Card (max 4) or x to delete.\n- Tap text & use Gear Text Scale dial. Graph Shadow (on-graph only).",
+  biz_funnel: "CONVERSION FUNNEL CONTROLS:\n- Edit Stage name, % metric, and Description.\n- Tap + Add Card (max 5) or x to delete.\n- Tap text & use Gear Text Scale dial. Graph Shadow (on-graph only).",
+  trend_radar: "HYPE QUADRANT CONTROLS:\n- Edit all 4 quadrant titles & subtitles.\n- Quadrant 2 is highlighted in crimson/gold.\n- Tap text & use Gear Text Scale dial. Graph Shadow (on-graph only).",
+  trend_velocity: "ADOPTION CURVE CONTROLS:\n- Edit each curve point: Stage Label & Height (1-100).\n- Tap + Add Point (max 6) or x to delete.\n- Line curve & point markers auto-redraw smoothly.\n- Tap text & use Gear Text Scale dial. Graph Shadow (on-graph only).",
+  scorecard: "CRITICS SCORECARD CONTROLS:\n- Tap gold badge to pick A-Z, 1-9, Custom Emoji, or Image.\n- Edit Category name & Score (0-100).\n- Tap Overall Score on canvas to edit final rating & scale.\n- Tap text & use Gear Text Scale dial. Graph Shadow (on-graph only).",
+  critic_clash: "CRITIC VS AUDIENCE CONTROLS:\n- Tap cards to edit Critics %, Audience %, and optional 3rd/4th notes.\n- Point gap pill calculates automatically from the first 2 cards.\n- Tap text & use Gear Text Scale dial. Graph Shadow (on-graph only).",
+  career_habitchain: "HABIT STREAK GRID CONTROLS:\n- Edit Day label, Habit name, and Done (1 or 0).\n- Tap streak badge pill to edit text & scale.\n- Tap text & use Gear Text Scale dial. Graph Shadow (on-graph only)."
 };
 function getGraphGuide(layout) {
-  return GRAPH_CONTROLS_GUIDE[layout] || "GRAPH / DATA CONTROLS:\n- Tap chart/card on slide to open controls.\n- Add, edit, or delete rows/points inline.\n- Use Graph Text Scale to resize labels.\n- Toggle Graph Shadow (applies ONLY while on graph).\n- Use JSON / Code button for copy-paste editing.";
+  return GRAPH_CONTROLS_GUIDE[layout] || "GRAPH / DATA CONTROLS:\n- Tap chart/card on slide to open controls.\n- Add, edit, or delete rows/points inline.\n- Tap text & use Gear Text Scale dial to resize labels.\n- Toggle Graph Shadow (applies ONLY while on graph).\n- Use JSON / Code button for copy-paste editing.";
 }
 function withGraphShadow(ctx, mini, fn) {
   const on = !mini && state.d.graphShadow !== false;
@@ -903,7 +998,7 @@ function withGraphShadow(ctx, mini, fn) {
   ctx.restore();
 }
 function gScale() {
-  return Math.max(0.65, Math.min(1.5, (Number(state.d.graphTextScale) || 100) / 100));
+  return Math.max(0.5, Math.min(2.0, (Number(state.d.graphTextScale) || 100) / 100));
 }
 
 function getBadgeImg(e) {
@@ -1634,9 +1729,11 @@ const DEF_CARDS = {
       counterTot: 8,
       headline: "MOVIE RED FLAGS",
       headlineSize: 82,
+      headlineScale: 100,
       headAlign: "auto",
       subheadline: "Which one ruins the movie for you?",
       subSize: 34,
+      subScale: 100,
       subAlign: "auto",
       quoteAlign: "auto",
       badgeScale: 100,
@@ -1926,8 +2023,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     g = l ? h(t.lbl2 ?? p.lbl2, "SIDE B") : h(a.lbl2, p.lbl2),
     E = l ? h(t.t1 ?? p.t1, "OPTION A") : h(a.t1, p.t1),
     A = l ? h(t.t2 ?? p.t2, "OPTION B") : h(a.t2, p.t2),
-    b = l ? 68 : a.headlineSize || 66,
-    _ = l ? 32 : a.subSize || 32,
+    b = l ? 68 : Math.round((a.headlineSize || 66) * Math.max(0.5, Math.min(2, (Number(a.headlineScale) || 100) / 100))),
+    _ = l ? 32 : Math.round((a.subSize || 32) * Math.max(0.5, Math.min(2, (Number(a.subScale) || 100) / 100))),
     scOf = k => l ? 1 : Math.max(0.5, Math.min(2, (Number(a[k]) || 100) / 100)),
     bSc = scOf("badgeScale"),
     l1Sc = scOf("lbl1Scale"),
@@ -4101,23 +4198,17 @@ function renderContextDock() {
       const mhRm = document.getElementById("btnMhRmSlot"); mhRm && (mhRm.onclick = () => { o.showMastheadImg = !1; state.selected = null; renderContextDock(); redraw(); saveState(!0); });
       s("slZ", "zoom", "vZ", "%"), s("slCL", "cropL", "vCL", "%"), s("slCR", "cropR", "vCR", "%"), s("slCT", "cropT", "vCT", "%"), s("slCB", "cropB", "vCB", "%"), s("slX", "x", "vX"), s("slY", "y", "vY"), s("slT", "redTint", "vT", "%");
 
-    } else if ("headline" === l.type) e.textContent = "Headline Text", t.innerHTML = `<textarea id="ctxTxt" rows="2" class="w-full rounded-lg p-2.5 text-sm font-semibold outline-none" style="background:rgba(23,19,20,0.8);border:1px solid #B5944E;color:#F2EFE9;">${esc(o.headline)}</textarea>${alignBtnsHTML(o.headAlign)}<div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Text Scale</span><span id="vSz" class="tabular font-bold" style="color:#F3DA8A;">${o.headlineSize}px</span></div><input id="ctxSz" type="range" min="32" max="130" value="${o.headlineSize}" class="hzf-range"></div>`, document.getElementById("ctxTxt").oninput = e => {
+    } else if ("headline" === l.type) e.textContent = "Headline Text", t.innerHTML = `<textarea id="ctxTxt" rows="2" class="w-full rounded-lg p-2.5 text-sm font-semibold outline-none" style="background:rgba(23,19,20,0.8);border:1px solid #B5944E;color:#F2EFE9;">${esc(o.headline)}</textarea>${alignBtnsHTML(o.headAlign)}`, document.getElementById("ctxTxt").oninput = e => {
       o.headline = e.target.value, redraw(), saveState()
-    }, document.getElementById("ctxSz").oninput = e => {
-      o.headlineSize = +e.target.value, document.getElementById("vSz").textContent = `${o.headlineSize}px`, redraw(), saveState()
     }, bindAlign("headAlign");
-    else if ("sub" === l.type) e.textContent = "Small Text", t.innerHTML = `<textarea id="ctxTxt" rows="2" class="w-full rounded-lg p-2.5 text-sm outline-none" style="background:rgba(23,19,20,0.8);border:1px solid #B5944E;color:#F2EFE9;">${esc(o.subheadline)}</textarea>${alignBtnsHTML(o.subAlign)}<div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Text Scale</span><span id="vSz" class="tabular font-bold" style="color:#F3DA8A;">${o.subSize}px</span></div><input id="ctxSz" type="range" min="16" max="64" value="${o.subSize}" class="hzf-range"></div>`, document.getElementById("ctxTxt").oninput = e => {
+    else if ("sub" === l.type) e.textContent = "Small Text", t.innerHTML = `<textarea id="ctxTxt" rows="2" class="w-full rounded-lg p-2.5 text-sm outline-none" style="background:rgba(23,19,20,0.8);border:1px solid #B5944E;color:#F2EFE9;">${esc(o.subheadline)}</textarea>${alignBtnsHTML(o.subAlign)}`, document.getElementById("ctxTxt").oninput = e => {
       o.subheadline = e.target.value, redraw(), saveState()
-    }, document.getElementById("ctxSz").oninput = e => {
-      o.subSize = +e.target.value, document.getElementById("vSz").textContent = `${o.subSize}px`, redraw(), saveState()
     }, bindAlign("subAlign");
     else if (["badge", "lbl1", "lbl2", "t1", "t2", "meta", "quote"].includes(l.type)) {
       const isTopBadge = "badge" === l.type;
-      const scKey = l.type + "Scale";
-      const curSc = Number(o[scKey]) || 100;
-      if (e.textContent = isTopBadge ? "TOP BADGE TEXT" : l.type.toUpperCase(), t.innerHTML = `<textarea id="ctxTxt" rows="${"quote"===l.type?3:1}" class="w-full rounded-lg p-2.5 text-sm outline-none" style="background:rgba(23,19,20,0.8);border:1px solid #B5944E;color:#F2EFE9;">${esc(o[l.type]||"")}</textarea>${"quote"===l.type?alignBtnsHTML(o.quoteAlign):""}${isTopBadge?"":`<div class="scale-row"><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Text Scale</span><span id="vSc" class="tabular font-bold" style="color:#F3DA8A;">${curSc}%</span></div><input id="ctxSc" type="range" min="50" max="200" step="2" value="${curSc}" class="hzf-range"></div>`}`, document.getElementById("ctxTxt").oninput = e => {
+      if (e.textContent = isTopBadge ? "TOP BADGE TEXT" : l.type.toUpperCase(), t.innerHTML = `<textarea id="ctxTxt" rows="${"quote"===l.type?3:1}" class="w-full rounded-lg p-2.5 text-sm outline-none" style="background:rgba(23,19,20,0.8);border:1px solid #B5944E;color:#F2EFE9;">${esc(o[l.type]||"")}</textarea>${"quote"===l.type?alignBtnsHTML(o.quoteAlign):""}`, document.getElementById("ctxTxt").oninput = e => {
           o[l.type] = e.target.value, redraw(), saveState()
-        }, (() => { const scEl = document.getElementById("ctxSc"); scEl && (scEl.oninput = e => { o[scKey] = +e.target.value, document.getElementById("vSc").textContent = `${o[scKey]}%`, redraw(), saveState() }); })(),
+        },
         "badge" === l.type && "curtain_badge" === getTpl().layout && (() => {
           const yw = document.createElement("div");
           yw.className = "space-y-1 pt-2";
@@ -4559,10 +4650,6 @@ function renderContextDock() {
         const gGuide = getGraphGuide(a);
         const shOn = o.graphShadow !== false;
         gBox.innerHTML = `
-          <div>
-            <div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Graph Text Scale</span><span id="vGSc" class="tabular font-bold" style="color:#F3DA8A;">${o.graphTextScale||100}%</span></div>
-            <input id="slGSc" type="range" min="65" max="150" step="2" value="${o.graphTextScale||100}" class="hzf-range">
-          </div>
           <div class="flex gap-1.5">
             <button id="btnGraphShadow" type="button" class="flex-1 py-1.5 px-2 rounded-lg text-[10px] font-bold uppercase" style="background:${shOn?"rgba(122,13,24,0.85)":"rgba(255,255,255,0.05)"};border:1px solid ${shOn?"#F3DA8A":"rgba(181,148,78,0.26)"};color:${shOn?"#F3DA8A":"#9A9284"};">Graph Shadow: ${shOn?"ON":"OFF"}</button>
             <button id="btnCopyGuide" type="button" class="flex-1 py-1.5 px-2 rounded-lg text-[10px] font-bold uppercase" style="background:#1A1516;border:1px solid #B5944E;color:#F3DA8A;">Copy Controls</button>
@@ -4572,7 +4659,6 @@ function renderContextDock() {
             <pre class="copy-guide-pre">${esc(gGuide)}</pre>
           </div>`;
         t.appendChild(gBox);
-        document.getElementById("slGSc").oninput = ev => { o.graphTextScale = +ev.target.value; document.getElementById("vGSc").textContent = `${o.graphTextScale}%`; redraw(); saveState(); };
         document.getElementById("btnGraphShadow").onclick = () => { buzz(6); o.graphShadow = !(o.graphShadow !== false); renderContextDock(); redraw(); saveState(!0); };
         document.getElementById("btnCopyGuide").onclick = () => { buzz(6); copyTextSafe(gGuide, "Controls guide copied!"); };
       }
@@ -5377,16 +5463,25 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   }
 
   function parseSizeAlign(raw) {
-    const res = { text: stripMdAndNotes(raw), size: null, align: null };
-    const m = res.text.match(/\(\s*(?:size\s*)?(\d{2,3})\s*px[^)]*\)$/i);
-    if (m) {
-      res.size = parseInt(m[1], 10);
-      const inside = m[0].toLowerCase();
+    const res = { text: stripMdAndNotes(raw), size: null, scale: null, align: null };
+    const mPct = res.text.match(/\(\s*(\d{2,3})\s*%[^)]*\)$/i);
+    const mPx = res.text.match(/\(\s*(?:size\s*)?(\d{2,3})\s*px[^)]*\)$/i);
+    if (mPct) {
+      res.scale = Math.max(50, Math.min(200, parseInt(mPct[1], 10)));
+      const inside = mPct[0].toLowerCase();
       if (inside.includes("left")) res.align = "left";
       else if (inside.includes("right")) res.align = "right";
       else if (inside.includes("center")) res.align = "center";
       else if (inside.includes("auto")) res.align = "auto";
-      res.text = res.text.slice(0, m.index).trim();
+      res.text = res.text.slice(0, mPct.index).trim();
+    } else if (mPx) {
+      res.size = parseInt(mPx[1], 10);
+      const inside = mPx[0].toLowerCase();
+      if (inside.includes("left")) res.align = "left";
+      else if (inside.includes("right")) res.align = "right";
+      else if (inside.includes("center")) res.align = "center";
+      else if (inside.includes("auto")) res.align = "auto";
+      res.text = res.text.slice(0, mPx.index).trim();
     } else {
       const mAl = res.text.match(/\(\s*(left|right|center|auto)\s*\)$/i);
       if (mAl) {
@@ -5477,8 +5572,9 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
         if (typeof obj.subAlign === "string") { total++; d.subAlign = obj.subAlign.toLowerCase(); done++; }
         if (typeof obj.badgeY === "number") { total++; d.badgeY = obj.badgeY; done++; }
         if (typeof obj.badgeOpacity === "number") { total++; d.badgeOpacity = Math.max(0, Math.min(100, obj.badgeOpacity)); done++; }
-        if (typeof obj.slideTextScale === "number") { total++; d.slideTextScale = Math.max(50, Math.min(160, obj.slideTextScale)); done++; if (window._syncGlobalTextScale) window._syncGlobalTextScale(); }
-        if (typeof obj.graphTextScale === "number") { total++; d.graphTextScale = Math.max(65, Math.min(150, obj.graphTextScale)); done++; }
+        ["headlineScale", "subScale", "badgeScale", "lbl1Scale", "lbl2Scale", "t1Scale", "t2Scale", "metaScale", "quoteScale", "counterScale", "graphTextScale"].forEach(k => {
+          if (typeof obj[k] === "number") { total++; d[k] = Math.max(50, Math.min(200, Math.round(obj[k]))); done++; }
+        });
         if (typeof obj.graphShadow === "boolean") { total++; d.graphShadow = obj.graphShadow; done++; }
         if (typeof obj.showBarIcons === "boolean") { total++; d.showBarIcons = obj.showBarIcons; done++; }
         if (obj.habitMap && typeof obj.habitMap === "object") { total++; d.habitMap = obj.habitMap; done++; }
@@ -5514,13 +5610,15 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
         total++;
         const p = parseSizeAlign(m[1]);
         if (p.text) { d.headline = p.text; done++; }
-        if (p.size) { total++; d.headlineSize = Math.max(32, Math.min(130, p.size)); done++; }
+        if (p.scale) { total++; d.headlineScale = p.scale; done++; }
+        if (p.size) { total++; d.headlineSize = Math.max(32, Math.min(130, p.size)); d.headlineScale = 100; done++; }
         if (p.align) { total++; d.headAlign = p.align; done++; }
       } else if ((m = cleanLine.match(/^(?:small\s*text|subheadline|sub)\s*:\s*(.+)$/i))) {
         total++;
         const p = parseSizeAlign(m[1]);
         if (p.text) { d.subheadline = p.text; done++; }
-        if (p.size) { total++; d.subSize = Math.max(16, Math.min(64, p.size)); done++; }
+        if (p.scale) { total++; d.subScale = p.scale; done++; }
+        if (p.size) { total++; d.subSize = Math.max(16, Math.min(64, p.size)); d.subScale = 100; done++; }
         if (p.align) { total++; d.subAlign = p.align; done++; }
       } else if ((m = cleanLine.match(/^badge\s*y\s*:\s*(\d+)/i))) {
         total++; d.badgeY = parseInt(m[1], 10); done++;
@@ -5584,11 +5682,30 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
         done++;
       }
 
-      // Support inline graph controls on the same line
-      const sts = cleanLine.match(/^(?:slide\s*)?text\s*scale\s*:?\s*(\d+)/i);
-      if (sts) { total++; d.slideTextScale = Math.max(50, Math.min(160, parseInt(sts[1], 10))); done++; if (window._syncGlobalTextScale) window._syncGlobalTextScale(); }
-      const gs = cleanLine.match(/graph\s*text\s*scale\s*:?\s*(\d+)/i);
-      if (gs) { total++; d.graphTextScale = Math.max(65, Math.min(150, parseInt(gs[1], 10))); done++; }
+      // Per-element text scale commands (50%-200%, default 100%)
+      const perScaleMap = [
+        [/^headline\s*(?:text\s*)?scale\s*:\s*(\d+)/i, "headlineScale"],
+        [/^(?:small\s*text|subheadline|sub)\s*(?:text\s*)?scale\s*:\s*(\d+)/i, "subScale"],
+        [/^badge\s*(?:text\s*)?scale\s*:\s*(\d+)/i, "badgeScale"],
+        [/^(?:label|lbl)\s*(?:1|a)\s*scale\s*:\s*(\d+)/i, "lbl1Scale"],
+        [/^(?:label|lbl)\s*(?:2|b)\s*scale\s*:\s*(\d+)/i, "lbl2Scale"],
+        [/^(?:title|t)\s*(?:1|a)\s*scale\s*:\s*(\d+)/i, "t1Scale"],
+        [/^(?:title|t)\s*(?:2|b)\s*scale\s*:\s*(\d+)/i, "t2Scale"],
+        [/^meta\s*(?:text\s*)?scale\s*:\s*(\d+)/i, "metaScale"],
+        [/^quote\s*(?:text\s*)?scale\s*:\s*(\d+)/i, "quoteScale"],
+        [/^counter\s*(?:text\s*)?scale\s*:\s*(\d+)/i, "counterScale"],
+        [/^graph\s*(?:text\s*)?scale\s*:\s*(\d+)/i, "graphTextScale"]
+      ];
+      for (const [rx, key] of perScaleMap) {
+        const pm = cleanLine.match(rx);
+        if (pm) { total++; d[key] = Math.max(50, Math.min(200, parseInt(pm[1], 10))); done++; break; }
+      }
+      // Generic "Text Scale: X%" applies ONLY to the currently selected text element
+      const selTs = cleanLine.match(/^text\s*scale\s*:\s*(\d+)/i);
+      if (selTs && typeof window._getSelectedTextScaleTarget === "function") {
+        const tgt = window._getSelectedTextScaleTarget();
+        if (tgt) { total++; d[tgt.key] = Math.max(50, Math.min(200, parseInt(selTs[1], 10))); done++; }
+      }
       const sh = cleanLine.match(/graph\s*shadow\s*:?\s*(on|off|true|false)/i);
       if (sh) {
         total++;
@@ -5640,7 +5757,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 
       if (typeof redraw === "function") redraw();
       if (typeof renderContextDock === "function") renderContextDock();
-      if (typeof window._syncGlobalTextScale === "function") window._syncGlobalTextScale();
+      if (typeof window._syncGearTextScale === "function") window._syncGearTextScale();
       if (typeof saveState === "function") saveState(!0);
 
       if (photoSlots > 0) {
@@ -5661,77 +5778,184 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 
 <script>
 (() => {
-  // Universal Text Scale hook: works on ALL 80 templates & EVERY text element
-  const proto = CanvasRenderingContext2D.prototype;
-  const origDesc = Object.getOwnPropertyDescriptor(proto, "font");
-  if (origDesc && origDesc.set) {
-    let activeScale = 1;
-    const origSet = origDesc.set;
-    Object.defineProperty(proto, "font", {
-      configurable: true,
-      get: origDesc.get,
-      set(val) {
-        if (activeScale !== 1 && typeof val === "string") {
-          const scaled = val.replace(/(\d+(?:\.\d+)?)px/g, (_, n) => `${Math.max(8, Math.round(parseFloat(n) * activeScale))}px`);
-          return origSet.call(this, scaled);
-        }
-        return origSet.call(this, val);
-      }
-    });
+  const MIN_SC = 50, MAX_SC = 200, STEP = 2;
 
-    if (typeof window.renderTemplate === "function") {
-      const origRT = window.renderTemplate;
-      window.renderTemplate = function(ctx, tpl, data, mini, exporting) {
-        const s = (data && typeof data.slideTextScale === "number") ? data.slideTextScale : 100;
-        const prev = activeScale;
-        activeScale = (s && s !== 100) ? Math.max(0.5, Math.min(1.6, s / 100)) : 1;
-        try {
-          return origRT.call(this, ctx, tpl, data, mini, exporting);
-        } finally {
-          activeScale = prev;
-        }
-      };
+  function clampScale(v) {
+    const n = Math.round(Number(v) || 100);
+    return Math.max(MIN_SC, Math.min(MAX_SC, n));
+  }
+
+  function getSelectedTextScaleTarget() {
+    if (typeof state === "undefined" || !state || !state.d || !state.selected) return null;
+    const t = String(state.selected.type || "");
+    const map = {
+      headline: { key: "headlineScale", label: "HEADLINE" },
+      sub: { key: "subScale", label: "SMALL TEXT" },
+      badge: { key: "badgeScale", label: "BADGE" },
+      lbl1: { key: "lbl1Scale", label: "LABEL 1" },
+      lbl2: { key: "lbl2Scale", label: "LABEL 2" },
+      t1: { key: "t1Scale", label: "TITLE 1" },
+      t2: { key: "t2Scale", label: "TITLE 2" },
+      meta: { key: "metaScale", label: "META TEXT" },
+      quote: { key: "quoteScale", label: "QUOTE" },
+      counter: { key: "counterScale", label: "COUNTER" },
+      data: { key: "graphTextScale", label: "GRAPH TEXT" },
+      psn_cards: { key: "graphTextScale", label: "CARDS TEXT" }
+    };
+    if (map[t]) return map[t];
+    if (/^scard_(?:(L|R)_)?(\d+)$/.test(t)) return { key: "graphTextScale", label: "CARD TEXT" };
+    if (/^two_col_([01])$/.test(t)) return { key: "graphTextScale", label: "COLUMN TEXT" };
+    return null;
+  }
+  window._getSelectedTextScaleTarget = getSelectedTextScaleTarget;
+
+  const bar = document.getElementById("gearTextScaleBar");
+  const dialBtn = document.getElementById("gearDialBtn");
+  const rotor = document.getElementById("gearRotor");
+  const pill = document.getElementById("gearTargetPill");
+  const valEl = document.getElementById("gearVal");
+  const track = document.getElementById("gearTrack");
+  const fill = document.getElementById("gearFill");
+  const knob = document.getElementById("gearKnob");
+  const btnMinus = document.getElementById("btnGearMinus");
+  const btnPlus = document.getElementById("btnGearPlus");
+  const btnReset = document.getElementById("btnGearReset");
+
+  function syncGearUI() {
+    if (!bar || !pill || !valEl || !fill || !knob || !track) return;
+    const tgt = getSelectedTextScaleTarget();
+    if (!tgt) {
+      bar.classList.add("is-idle");
+      pill.textContent = "TAP TEXT";
+      valEl.textContent = "--";
+      fill.style.width = "0%";
+      knob.style.left = "0%";
+      if (rotor) rotor.style.transform = "rotate(0deg)";
+      track.setAttribute("aria-disabled", "true");
+      return;
     }
+    const cur = clampScale(state.d[tgt.key]);
+    const pct = ((cur - MIN_SC) / (MAX_SC - MIN_SC)) * 100;
+    const deg = -135 + (pct / 100) * 270;
+    bar.classList.remove("is-idle");
+    pill.textContent = tgt.label;
+    valEl.textContent = `${cur}%`;
+    fill.style.width = `${pct}%`;
+    knob.style.left = `${pct}%`;
+    if (rotor) rotor.style.transform = `rotate(${deg.toFixed(1)}deg)`;
+    track.setAttribute("aria-disabled", "false");
+    track.setAttribute("aria-valuenow", String(cur));
+  }
+  window._syncGearTextScale = syncGearUI;
+
+  function applyScale(nextVal, commit) {
+    const tgt = getSelectedTextScaleTarget();
+    if (!tgt) {
+      if (typeof showToast === "function") showToast("Tap any text on the slide first");
+      return;
+    }
+    const v = clampScale(nextVal);
+    state.d[tgt.key] = v;
+    syncGearUI();
+    if (typeof redraw === "function") redraw();
+    if (typeof saveState === "function") saveState(!!commit);
   }
 
-  // Wire the always-visible Text Scale slider
-  const sl = document.getElementById("slGlobalText");
-  const vl = document.getElementById("vGlobalText");
-  const rb = document.getElementById("btnResetGlobalText");
-
-  function syncSlider() {
-    if (!sl || !vl || typeof state === "undefined" || !state.d) return;
-    const cur = (typeof state.d.slideTextScale === "number") ? state.d.slideTextScale : 100;
-    sl.value = cur;
-    vl.textContent = `${Math.round(cur)}%`;
-  }
-
-  if (sl) {
-    sl.addEventListener("input", () => {
-      if (typeof state === "undefined" || !state.d) return;
-      state.d.slideTextScale = Number(sl.value) || 100;
-      vl.textContent = `${Math.round(state.d.slideTextScale)}%`;
-      if (typeof redraw === "function") redraw();
-      if (typeof saveState === "function") saveState();
+  // Track pointer scrub (works with touch & mouse)
+  if (track) {
+    let dragging = false;
+    const fromEvent = (ev) => {
+      const rect = track.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(1, rect.width)));
+      const raw = MIN_SC + ratio * (MAX_SC - MIN_SC);
+      return Math.round(raw / STEP) * STEP;
+    };
+    track.addEventListener("pointerdown", (ev) => {
+      if (!getSelectedTextScaleTarget()) {
+        if (typeof showToast === "function") showToast("Tap any text on the slide first");
+        return;
+      }
+      dragging = true;
+      track.setPointerCapture(ev.pointerId);
+      applyScale(fromEvent(ev), false);
     });
-  }
-  if (rb) {
-    rb.addEventListener("click", () => {
-      if (typeof state === "undefined" || !state.d) return;
-      state.d.slideTextScale = 100;
-      syncSlider();
-      if (typeof redraw === "function") redraw();
-      if (typeof saveState === "function") saveState(true);
-      if (typeof showToast === "function") showToast("Text scale reset to 100%");
+    track.addEventListener("pointermove", (ev) => {
+      if (!dragging) return;
+      applyScale(fromEvent(ev), false);
     });
+    const endDrag = (ev) => {
+      if (!dragging) return;
+      dragging = false;
+      try { track.releasePointerCapture(ev.pointerId); } catch (_) {}
+      applyScale(fromEvent(ev), true);
+    };
+    track.addEventListener("pointerup", endDrag);
+    track.addEventListener("pointercancel", endDrag);
   }
 
-  // Keep slider synced whenever switching slides/templates
+  // Rotary gear dial drag (spin left/right or up/down)
+  if (dialBtn) {
+    let dragging = false, startX = 0, startY = 0, startVal = 100;
+    dialBtn.addEventListener("pointerdown", (ev) => {
+      const tgt = getSelectedTextScaleTarget();
+      if (!tgt) {
+        if (typeof showToast === "function") showToast("Tap any text on the slide first");
+        return;
+      }
+      dragging = true;
+      startX = ev.clientX;
+      startY = ev.clientY;
+      startVal = clampScale(state.d[tgt.key]);
+      dialBtn.setPointerCapture(ev.pointerId);
+    });
+    dialBtn.addEventListener("pointermove", (ev) => {
+      if (!dragging) return;
+      const dx = ev.clientX - startX;
+      const dy = startY - ev.clientY;
+      const delta = Math.round(((dx + dy) * 0.85) / STEP) * STEP;
+      applyScale(startVal + delta, false);
+    });
+    const endDial = () => {
+      if (!dragging) return;
+      dragging = false;
+      const tgt = getSelectedTextScaleTarget();
+      if (tgt && typeof saveState === "function") saveState(true);
+    };
+    dialBtn.addEventListener("pointerup", endDial);
+    dialBtn.addEventListener("pointercancel", endDial);
+  }
+
+  if (btnMinus) btnMinus.addEventListener("click", () => {
+    const tgt = getSelectedTextScaleTarget();
+    if (!tgt) { if (typeof showToast === "function") showToast("Tap any text on the slide first"); return; }
+    applyScale(clampScale(state.d[tgt.key]) - STEP, true);
+  });
+  if (btnPlus) btnPlus.addEventListener("click", () => {
+    const tgt = getSelectedTextScaleTarget();
+    if (!tgt) { if (typeof showToast === "function") showToast("Tap any text on the slide first"); return; }
+    applyScale(clampScale(state.d[tgt.key]) + STEP, true);
+  });
+  if (btnReset) btnReset.addEventListener("click", () => {
+    const tgt = getSelectedTextScaleTarget();
+    if (!tgt) { if (typeof showToast === "function") showToast("Tap any text on the slide first"); return; }
+    applyScale(100, true);
+    if (typeof showToast === "function") showToast(`${tgt.label} reset to 100%`);
+  });
+
+  // Auto-sync whenever user taps text, opens a template, or switches slides
+  if (typeof window.renderContextDock === "function") {
+    const origDock = window.renderContextDock;
+    window.renderContextDock = function(...args) {
+      const res = origDock.apply(this, args);
+      syncGearUI();
+      return res;
+    };
+  }
   if (typeof window.openTpl === "function") {
     const origOpen = window.openTpl;
     window.openTpl = function(...args) {
       const res = origOpen.apply(this, args);
-      syncSlider();
+      syncGearUI();
       return res;
     };
   }
@@ -5739,12 +5963,11 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     const origSeq = window.updateSeqNav;
     window.updateSeqNav = function(...args) {
       const res = origSeq.apply(this, args);
-      syncSlider();
+      syncGearUI();
       return res;
     };
   }
-  window._syncGlobalTextScale = syncSlider;
-  syncSlider();
+  syncGearUI();
 })();
 </script>
 </body>
