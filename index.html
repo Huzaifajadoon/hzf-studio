@@ -2558,7 +2558,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       const bH = Math.min(76, Math.max(38, bStep - 26));
       const bStart = Math.round(712 - (o.length * bStep - (bStep - bH)) / 2);
       const bRad = Math.min(14, Math.round(bH * 0.28));
-      const hasAnyIcon = o.some(b => (b.a && String(b.a).trim()) || (b.icon && String(b.icon).trim()) || b.bpImg);
+      const hasAnyIcon = o.some(b => (b.a && String(b.a).trim()) || (b.icon && String(b.icon).trim()) || b.img);
       const showIcons = a.showBarIcons !== false && hasAnyIcon;
       const barX = 418;
       const barW = 392;
@@ -2583,8 +2583,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
           r = Math.max(16, (Math.max(0, Number(t.value) || 0) / n) * barW);
         // Optional icon/emoji/alphabet/image badge on far left
         if (showIcons) {
-          const badgeObj = { a: (t.a || t.icon || "").trim(), bpImg: t.bpImg || null };
-          if (badgeObj.a || badgeObj.bpImg) {
+          const badgeObj = { a: (t.a || t.icon || "").trim(), img: t.img || null };
+          if (badgeObj.a || badgeObj.img) {
             drawBadgeContent(e, badgeObj, SAFE_L + 10 + iconR, y0 + bH / 2, iconR, idx % 2 ? "#FF8E99" : COL.goldHi);
           }
         }
@@ -4317,7 +4317,7 @@ function renderContextDock() {
         t.innerHTML = n("+ Add Bar", !0) + togHTML + i({
           grid: isHB ? "42px 1fr 68px 24px" : "1fr 74px 24px",
           labels: isHB ? ["Icon", "Label", "Value", ""] : ["Label", "Value", ""]
-        }, isHB ? "Tap badge to set A-Z, 1-9, Emoji, or Image. Leave empty or toggle OFF to hide." : "Bars & percentages recalculate automatically from Value.") + c(o.bars.map(((e, idx) => `<div class="p-2 rounded-lg flex items-center gap-2" style="${s}">${isHB ? `<button type="button" data-bar-badge="${idx}" title="Pick icon/letter/image" class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 overflow-hidden" style="background:rgba(58,5,11,0.72);border:1px solid #B5944E;color:#F3DA8A;font-size:14px;font-weight:800;">${e.bpImg ? `<img src="${e.bpImg}" class="w-full h-full object-cover">` : esc((e.a || e.icon || "+").toString())}</button>` : ""}<input data-bl="${idx}" value="${esc(e.label??"")}" class="${r} text-xs font-bold uppercase flex-1"><input data-bv="${idx}" type="number" value="${e.value}" class="w-16 bg-transparent text-right text-xs font-bold tabular outline-none" style="color:#F3DA8A;">${d(idx)}</div>`)).join(""));
+        }, isHB ? "Tap badge to set A-Z, 1-9, Emoji, or Image. Leave empty or toggle OFF to hide." : "Bars & percentages recalculate automatically from Value.") + c(o.bars.map(((e, idx) => `<div class="p-2 rounded-lg flex items-center gap-2" style="${s}">${isHB ? `<button type="button" data-bar-badge="${idx}" title="Pick icon/letter/image" class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 overflow-hidden" style="background:rgba(58,5,11,0.72);border:1px solid #B5944E;color:#F3DA8A;font-size:14px;font-weight:800;">${e.img ? `<img src="${e.img}" class="w-full h-full object-cover">` : esc((e.a || e.icon || "+").toString())}</button>` : ""}<input data-bl="${idx}" value="${esc(e.label??"")}" class="${r} text-xs font-bold uppercase flex-1"><input data-bv="${idx}" type="number" value="${e.value}" class="w-16 bg-transparent text-right text-xs font-bold tabular outline-none" style="color:#F3DA8A;">${d(idx)}</div>`)).join(""));
         const bt = document.getElementById("btnBarIconsTog");
         bt && (bt.onclick = () => { buzz(6); o.showBarIcons = !iconsOn; l(); });
         document.getElementById("dAdd").onclick = () => {
@@ -5622,6 +5622,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     const photoSlots = activeTpl && typeof activeTpl.slots === "number" ? activeTpl.slots : 0;
 
     if (openedTpl || done > 0) {
+      inputEl.value = "";
       const fTotal = Math.max(1, total + (openedTpl ? 1 : 0));
       const fDone = done + (openedTpl ? 1 : 0);
       setProgress(fDone, fTotal);
