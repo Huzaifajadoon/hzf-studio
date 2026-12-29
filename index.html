@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -133,6 +134,21 @@ button:active:not(:disabled),[data-open-tpl]:active,[data-niche]:active,[data-pi
   color:#D9C598;font-size:9.5px;font-weight:800;letter-spacing:0.03em;cursor:pointer;
 }
 .gear-reset:active{transform:scale(0.94);}
+/* === Universal Gear Slider (ONLY movable by indicator knob or -/+ buttons) === */
+.gsl-wrap{display:flex;align-items:center;gap:6px;width:100%;user-select:none;touch-action:none;}
+.gsl-track{position:relative;flex:1;height:18px;border-radius:9px;background:linear-gradient(180deg,#0A0809,#181213);border:1px solid rgba(212,175,90,0.34);overflow:visible;pointer-events:none;}
+.gsl-fill{position:absolute;left:0;top:0;bottom:0;border-radius:8px;background:linear-gradient(90deg,#7A0D18 0%,#C82333 38%,#D4AF5A 100%);pointer-events:none;}
+.gsl-wrap.gsl-tint .gsl-fill{background:linear-gradient(90deg,rgba(122,13,24,0.25) 0%,#9A101E 50%,#E12D3F 100%);}
+.gsl-ticks{position:absolute;inset:2px 4px;border-radius:6px;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(243,218,138,0.28) 0 1.5px,transparent 1.5px 8px);}
+.gsl-knob{position:absolute;top:50%;left:0%;width:18px;height:24px;transform:translate(-50%,-50%);border-radius:6px;background:linear-gradient(180deg,#FFF0C2 0%,#D4AF5A 48%,#8C651C 100%);border:1.5px solid #2A1905;box-shadow:0 2px 8px rgba(0,0,0,0.72),inset 0 1px 0 rgba(255,255,255,0.65);cursor:ew-resize;pointer-events:auto;touch-action:none;z-index:2;}
+.gsl-knob::before{content:"";position:absolute;inset:4px 5px;background:repeating-linear-gradient(90deg,rgba(58,5,11,0.72) 0 1.5px,transparent 1.5px 3px);border-radius:1px;}
+.gsl-knob:active{transform:translate(-50%,-50%) scale(1.06);}
+.gsl-btn{width:24px;height:24px;border-radius:7px;background:rgba(58,5,11,0.78);border:1px solid rgba(212,175,90,0.38);color:#F3DA8A;font-size:13px;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:0 0 auto;}
+.gsl-btn:active{transform:scale(0.92);}
+/* Lock main gear text track so ONLY the knob/buttons/dial can control it */
+.gear-track{pointer-events:none !important;cursor:default !important;}
+.gear-knob{pointer-events:auto !important;cursor:ew-resize !important;touch-action:none !important;}
+.gear-bar.is-idle .gear-knob{pointer-events:none !important;cursor:default !important;}
 </style>
 <style>
 
@@ -1562,6 +1578,9 @@ const DEF_CARDS = {
     news_masthead: {
       meta: "VERIFIED • HZF EDITORIAL"
     },
+    chart_vbars: {
+      meta: "SOURCE: VERIFIED DATA"
+    },
     biz_cover: {
       meta: "CASE STUDY  •  REVENUE BREAKDOWN  •  SWIPE →"
     },
@@ -1727,6 +1746,7 @@ const DEF_CARDS = {
       badge: "TOP PICK",
       counterCur: 1,
       counterTot: 8,
+      counterBtn: { a: "", img: null },
       headline: "MOVIE RED FLAGS",
       headlineSize: 82,
       headlineScale: 100,
@@ -2185,12 +2205,26 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     scale: 1,
     mini: l
   }, r, "badge");
-  const T = l ? "03 / 08" : `${String(a.counterCur).padStart(2,"0")} / ${String(a.counterTot).padStart(2,"0")}`;
-  const cFs = 22;
-  const progOff = 0;
   const progH = 6;
   const barY = 118;
-  e.save(), e.font = `600 ${cFs}px Inter,sans-serif`, e.fillStyle = COL.muted, e.textAlign = "right", e.textBaseline = "middle", e.fillText(T, SAFE_R, 79), e.restore(), r && addHit("counter", SAFE_R - 190, 42, 190, 62);
+  const cbRaw = (!l && a.counterBtn && typeof a.counterBtn === "object") ? a.counterBtn : { a: "", img: null };
+  const cbTxt = (cbRaw.a !== undefined && String(cbRaw.a).trim() !== "") ? String(cbRaw.a).trim() : String(l ? 3 : (a.counterCur || 1));
+  const cbObj = { a: cbTxt, img: cbRaw.img || null };
+  const cbCx = SAFE_R - 26, cbCy = 79, cbR = 24;
+  e.save();
+  e.beginPath();
+  e.arc(cbCx, cbCy, cbR, 0, Math.PI * 2);
+  const cbg = e.createLinearGradient(cbCx - cbR, cbCy - cbR, cbCx + cbR, cbCy + cbR);
+  cbg.addColorStop(0, "rgba(122,13,24,0.92)");
+  cbg.addColorStop(1, "rgba(42,6,11,0.96)");
+  e.fillStyle = cbg;
+  e.fill();
+  e.strokeStyle = COL.goldHi;
+  e.lineWidth = 2;
+  e.stroke();
+  e.restore();
+  drawBadgeContent(e, cbObj, cbCx, cbCy, cbR - 3, COL.goldHi, "Oswald,sans-serif");
+  r && addHit("counter", cbCx - cbR - 8, cbCy - cbR - 8, (cbR + 8) * 2, (cbR + 8) * 2);
   const C = l ? 38 : progPct();
   if (rr(e, SAFE_L, barY, SAFE_W, progH, progH / 2), e.fillStyle = "rgba(255,255,255,0.09)", e.fill(), C > 0) {
     const pw = Math.max(progH + 2, SAFE_W * C / 100),
@@ -2217,15 +2251,15 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       d.forEach(((a, r) => e.fillText(a, F(n, t, s), l + r * o * 1.4))), e.restore(), r && addHit("sub", t, l - 4, s, Math.max(54, d.length * o * 1.4 + 8));
       return l + Math.max(1, d.length) * o * 1.4
     };
-  if ("news_cover" === i) { const t = y(SAFE_L, 170, Math.min(78, b + 8), SAFE_W); const subEnd = v(SAFE_L, t + 14, 30, SAFE_W); const imgY = Math.min(620, Math.max(330, (Number.isFinite(subEnd) ? subEnd : t + 64) + 22)); const imgH = Math.max(420, 1085 - imgY); drawSlot(e, a.slots[0], SAFE_L, imgY, SAFE_W, imgH, { slotIndex: 0, radius: 12, record: r }); const lineY = imgY + imgH + 22; e.fillStyle = COL.gold; e.fillRect(SAFE_L, lineY, 160, 4); e.save(); e.font = `600 ${Math.round(20*mSc)}px Inter,sans-serif`; e.fillStyle = COL.champ; e.textAlign = "left"; e.textBaseline = "middle"; e.fillText(m, SAFE_L, lineY + 32, SAFE_W - 80); e.restore(); r && addHit("meta", SAFE_L, lineY + 10, SAFE_W - 80, 44)
+  if ("news_cover" === i) { const t = y(SAFE_L, 170, b + 8, SAFE_W); const subEnd = v(SAFE_L, t + 14, Math.round(_ * 30 / 32), SAFE_W); const imgY = Math.min(620, Math.max(330, (Number.isFinite(subEnd) ? subEnd : t + 64) + 22)); const imgH = Math.max(420, 1085 - imgY); drawSlot(e, a.slots[0], SAFE_L, imgY, SAFE_W, imgH, { slotIndex: 0, radius: 12, record: r }); const lineY = imgY + imgH + 22; e.fillStyle = COL.gold; e.fillRect(SAFE_L, lineY, 160, 4); e.save(); e.font = `600 ${Math.round(20*mSc)}px Inter,sans-serif`; e.fillStyle = COL.champ; e.textAlign = "left"; e.textBaseline = "middle"; e.fillText(m, SAFE_L, lineY + 32, SAFE_W - 80); e.restore(); r && addHit("meta", SAFE_L, lineY + 10, SAFE_W - 80, 44)
   } else if ("news_masthead" === i) {
     drawCard(e, SAFE_L, 180, SAFE_W, 880, 16, {
       shadow: !l
     });
     const t = e.createLinearGradient(SAFE_L, 0, SAFE_R, 0);
     t.addColorStop(0, "#7A0D18"), t.addColorStop(.5, "#A61C28"), t.addColorStop(1, "#4A060E"), rr(e, SAFE_L + 2, 182, SAFE_W - 4, 12, 6), e.fillStyle = t, e.fill();
-    const nmHeadEnd = y(SAFE_L + 52, 260, Math.min(88, b + 18), SAFE_W - 104);
-    const nmSubEnd = v(SAFE_L + 52, nmHeadEnd + 26, 34, SAFE_W - 104);
+    const nmHeadEnd = y(SAFE_L + 52, 260, b + 18, SAFE_W - 104);
+    const nmSubEnd = v(SAFE_L + 52, nmHeadEnd + 26, Math.round(_ * 34 / 32), SAFE_W - 104);
     if (!l && state.d.showMastheadImg) {
       const nmImgY = Math.min(660, Math.max(400, (Number.isFinite(nmSubEnd) ? nmSubEnd : nmHeadEnd + 96) + 24));
       const nmImgH = Math.max(120, 796 - nmImgY);
@@ -2233,14 +2267,14 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     }
     e.fillStyle = COL.gold, e.fillRect(SAFE_L + 52, 820, 120, 5), e.save(), e.font = `600 ${Math.round(24*mSc)}px Inter,sans-serif`, e.fillStyle = COL.champ, e.textAlign = "left", e.textBaseline = "middle", e.fillText(m, SAFE_L + 52, 865, SAFE_W - 104), e.restore(), r && addHit("meta", SAFE_L + 44, 838, SAFE_W - 88, 54)
   } else if ("meme_caption" === i) {
-    const t = y(SAFE_L, 168, Math.min(74, b + 4), SAFE_W, !0);
+    const t = y(SAFE_L, 168, b + 4, SAFE_W, !0);
     drawSlot(e, a.slots[0], SAFE_L, Math.max(330, t + 30), SAFE_W, 660, {
       slotIndex: 0,
       radius: 14,
       borderWidth: 3,
       borderColor: COL.gold,
       record: r
-    }), v(SAFE_L, 1045, 32, SAFE_W, !0)
+    }), v(SAFE_L, 1045, Math.round(_ * 32 / 32), SAFE_W, !0)
   } else if ("meme_tier" === i) {
     const t = y(SAFE_L, 168, b, SAFE_W),
       o = getCards(i, a, l).slice(0, 6),
@@ -2310,8 +2344,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         o = "square" === t || "circle" === t ? 452 : 640,
         r = 175 + Math.max(0, (640 - o) / 2);
       drawSlot(e, a.slots[0], SAFE_L, r, l, o, s);
-      const i = y(SAFE_L + l + 38, 220, Math.min(60, b), SAFE_W - l - 38);
-      v(SAFE_L + l + 38, i + 18, Math.min(30, _), SAFE_W - l - 38)
+      const i = y(SAFE_L + l + 38, 220, b, SAFE_W - l - 38);
+      v(SAFE_L + l + 38, i + 18, _, SAFE_W - l - 38)
     } else if ("top" === o) {
       const l = y(SAFE_L, 170, b, SAFE_W, "circle" === t) + 26,
         o = {
@@ -2332,7 +2366,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         } [t] || SAFE_W,
         i = Math.min(o[t] || 460, 1080 - l - 90),
         n = SAFE_L + (SAFE_W - r) / 2;
-      drawSlot(e, a.slots[0], n, l, r, i, s), v(SAFE_L, Math.min(1090, l + i + 26), Math.min(32, _), SAFE_W, "circle" === t)
+      drawSlot(e, a.slots[0], n, l, r, i, s), v(SAFE_L, Math.min(1090, l + i + 26), _, SAFE_W, "circle" === t)
     } else {
       const l = {
           wide: SAFE_W,
@@ -2352,8 +2386,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         } [t] || 536,
         r = SAFE_L + (SAFE_W - l) / 2;
       drawSlot(e, a.slots[0], r, 162, l, o, s);
-      const i = y(SAFE_L, 162 + o + 34, "tall" === t ? Math.min(60, b) : b, SAFE_W, "circle" === t);
-      v(SAFE_L, i + 16, "tall" === t ? Math.min(28, _) : _, SAFE_W, "circle" === t)
+      const i = y(SAFE_L, 162 + o + 34, "tall" === t ? b : b, SAFE_W, "circle" === t);
+      v(SAFE_L, i + 16, "tall" === t ? _ : _, SAFE_W, "circle" === t)
     }
     m && (e.font = "600 21px Inter,sans-serif", e.fillStyle = COL.champ, e.textAlign = "left", e.fillText(m.toUpperCase(), SAFE_L, 1128, SAFE_W - 60), r && addHit("meta", SAFE_L, 1112, SAFE_W - 60, 44))
   } else if ("photo_top_head" === i) y(SAFE_L, 170, b, SAFE_W), drawSlot(e, a.slots[0], SAFE_L, 318, SAFE_W, 540, {
@@ -2367,8 +2401,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       radius: 10,
       record: r
     });
-    const t = y(SAFE_L, 938, Math.min(62, b), SAFE_W);
-    v(SAFE_L, t + 14, 29, SAFE_W)
+    const t = y(SAFE_L, 938, b, SAFE_W);
+    v(SAFE_L, t + 14, Math.round(_ * 29 / 32), SAFE_W)
   } else if ("photo_wide" === i) {
     drawSlot(e, a.slots[0], SAFE_L, 220, SAFE_W, 420, {
       slotIndex: 0,
@@ -2401,8 +2435,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       radius: 10,
       record: r
     });
-    const t = y(SAFE_L, 690, Math.min(58, b), SAFE_W);
-    v(SAFE_L, t + 12, 28, SAFE_W), drawCard(e, SAFE_L, 960, SAFE_W, 180, 12, {
+    const t = y(SAFE_L, 690, b, SAFE_W);
+    v(SAFE_L, t + 12, Math.round(_ * 28 / 32), SAFE_W), drawCard(e, SAFE_L, 960, SAFE_W, 180, 12, {
       shadow: !l
     }), e.fillStyle = COL.ruby, e.fillRect(SAFE_L, 960, 6, 180);
     const o = x(a.quoteAlign, "left");
@@ -2413,8 +2447,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       radius: 10,
       record: r
     });
-    const psnHeadEnd = y(548, 195, Math.min(58, b), 464);
-    const psnSubEnd = v(548, psnHeadEnd + 18, 28, 464);
+    const psnHeadEnd = y(548, 195, b, 464);
+    const psnSubEnd = v(548, psnHeadEnd + 18, Math.round(_ * 28 / 32), 464);
     const psnList = l ? [{a:"CUE 01",b:"Visual contrast guides the eye."},{a:"CUE 02",b:"Framing builds silent tension."}] : (Array.isArray(a.psnCards) ? a.psnCards : [{a:"CUE 01",b:"Visual contrast guides the eye."},{a:"CUE 02",b:"Framing builds silent tension."}]);
     if (psnList.length > 0) {
       const startY = Math.min(720, Math.max(380, (Number.isFinite(psnSubEnd) ? psnSubEnd : psnHeadEnd + 90) + 26));
@@ -2464,7 +2498,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     scale: l2Sc,
     mini: l,
     bg: COL.crimson
-  }, r, "lbl2"), drawDividerV(e, 540, 190, 910), e.save(), e.font = `700 ${Math.round(42*t1Sc)}px Oswald,sans-serif`, e.fillStyle = COL.white, e.textAlign = "center", e.textBaseline = "top", e.fillText((l ? t.t1 || "OPTION A" : a.t1).toUpperCase(), SAFE_L + 228, 818, 430), e.font = `700 ${Math.round(42*t2Sc)}px Oswald,sans-serif`, e.fillText((l ? t.t2 || "OPTION B" : a.t2).toUpperCase(), 788, 818, 430), e.restore(), r && (addHit("t1", SAFE_L, 810, 456, Math.max(62, Math.round(52*t1Sc))), addHit("t2", 560, 810, 456, Math.max(62, Math.round(52*t2Sc)))), v(120, 928, 32, 840, !0);
+  }, r, "lbl2"), drawDividerV(e, 540, 190, 910), e.save(), e.font = `700 ${Math.round(42*t1Sc)}px Oswald,sans-serif`, e.fillStyle = COL.white, e.textAlign = "center", e.textBaseline = "top", e.fillText((l ? t.t1 || "OPTION A" : a.t1).toUpperCase(), SAFE_L + 228, 818, 430), e.font = `700 ${Math.round(42*t2Sc)}px Oswald,sans-serif`, e.fillText((l ? t.t2 || "OPTION B" : a.t2).toUpperCase(), 788, 818, 430), e.restore(), r && (addHit("t1", SAFE_L, 810, 456, Math.max(62, Math.round(52*t1Sc))), addHit("t2", 560, 810, 456, Math.max(62, Math.round(52*t2Sc)))), v(120, 928, Math.round(_ * 32 / 32), 840, !0);
   else if ("stack_2" === i) {
     drawSlot(e, a.slots[0], SAFE_L, 165, SAFE_W, 325, {
       slotIndex: 0,
@@ -2475,8 +2509,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       radius: 10,
       record: r
     });
-    const t = y(SAFE_L, 882, Math.min(60, b), SAFE_W);
-    v(SAFE_L, t + 16, 30, SAFE_W)
+    const t = y(SAFE_L, 882, b, SAFE_W);
+    v(SAFE_L, t + 16, Math.round(_ * 30 / 32), SAFE_W)
   } else if ("grid_3" === i) {
     !l && a.gridFlip ? (drawSlot(e, a.slots[0], SAFE_L, 160, 466, 285, {
       slotIndex: 0,
@@ -2503,8 +2537,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       radius: 10,
       record: r
     }));
-    const t = y(SAFE_L, 910, Math.min(60, b), SAFE_W);
-    v(SAFE_L, t + 16, 30, SAFE_W)
+    const t = y(SAFE_L, 910, b, SAFE_W);
+    v(SAFE_L, t + 16, Math.round(_ * 30 / 32), SAFE_W)
   } else if ("grid_3_inv" === i) {
     drawSlot(e, a.slots[0], SAFE_L, 160, 466, 285, {
       slotIndex: 0,
@@ -2519,16 +2553,16 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       radius: 10,
       record: r
     });
-    const t = y(SAFE_L, 910, Math.min(60, b), SAFE_W);
-    v(SAFE_L, t + 16, 30, SAFE_W)
+    const t = y(SAFE_L, 910, b, SAFE_W);
+    v(SAFE_L, t + 16, Math.round(_ * 30 / 32), SAFE_W)
   } else if ("strip_3" === i) {
     for (let t = 0; t < 3; t++) drawSlot(e, a.slots[t], SAFE_L, 160 + 240 * t, SAFE_W, 224, {
       slotIndex: t,
       radius: 8,
       record: r
     });
-    const t = y(SAFE_L, 912, Math.min(60, b), SAFE_W);
-    v(SAFE_L, t + 16, 30, SAFE_W)
+    const t = y(SAFE_L, 912, b, SAFE_W);
+    v(SAFE_L, t + 16, Math.round(_ * 30 / 32), SAFE_W)
   } else if ("portrait_3" === i) {
     for (let t = 0; t < 3; t++) drawSlot(e, a.slots[t], SAFE_L + 324 * t, 195, 304, 540, {
       slotIndex: t,
@@ -2544,8 +2578,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         radius: 10,
         record: r
       });
-    const t = y(SAFE_L, 872, Math.min(62, b), SAFE_W);
-    v(SAFE_L, t + 16, 30, SAFE_W)
+    const t = y(SAFE_L, 872, b, SAFE_W);
+    v(SAFE_L, t + 16, Math.round(_ * 30 / 32), SAFE_W)
   } else if ("grid_6" === i) {
     for (let t = 0; t < 3; t++)
       for (let l = 0; l < 2; l++) drawSlot(e, a.slots[2 * t + l], SAFE_L + 485 * l, 168 + 238 * t, 467, 220, {
@@ -2553,8 +2587,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         radius: 10,
         record: r
       });
-    const t = y(SAFE_L, 912, Math.min(60, b), SAFE_W);
-    v(SAFE_L, t + 16, 30, SAFE_W)
+    const t = y(SAFE_L, 912, b, SAFE_W);
+    v(SAFE_L, t + 16, Math.round(_ * 30 / 32), SAFE_W)
   } else if ("quote_editorial" === i || "quote_hero" === i) {
     const t = y(SAFE_L, 205, b, SAFE_W, "quote_hero" === i);
     v(SAFE_L, t + 22, _, SAFE_W, "quote_hero" === i), drawCard(e, SAFE_L, 610, SAFE_W, 320, 14, {
@@ -2584,11 +2618,11 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     }), e.save(), l || (e.shadowColor = "rgba(243,218,138,0.18)", e.shadowBlur = 8);
     const t = e.createLinearGradient(SAFE_L, 195, SAFE_L, 440);
     t.addColorStop(0, "#FFF0C2"), t.addColorStop(.5, "#D4AF5A"), t.addColorStop(1, "#8C661F"), e.font = `700 ${Math.round(220*mSc)}px Oswald,sans-serif`, e.fillStyle = t, e.textAlign = "left", e.textBaseline = "top", e.fillText(m.toUpperCase(), SAFE_L + 48, 225, SAFE_W - 96), e.restore(), r && addHit("meta", SAFE_L + 40, 218, SAFE_W - 80, Math.max(120, Math.round(220*mSc*1.07)));
-    const a = y(SAFE_L + 48, 505, Math.min(72, b), SAFE_W - 96);
+    const a = y(SAFE_L + 48, 505, b, SAFE_W - 96);
     v(SAFE_L + 48, a + 24, _, SAFE_W - 96)
   } else if ("two_col" === i) {
     const t = y(SAFE_L, 180, b, SAFE_W);
-    v(SAFE_L, t + 14, 28, SAFE_W);
+    v(SAFE_L, t + 14, Math.round(_ * 28 / 32), SAFE_W);
     const o = 458,
       s = 388,
       i = 680;
@@ -2614,7 +2648,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     })), r && (addHit("two_col_0", SAFE_L, s + 64, o, i - 64), addHit("two_col_1", SAFE_L + o + 36, s + 64, o, i - 64))
   } else if ("timeline_v" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
-    v(SAFE_L, t + 14, 28, SAFE_W);
+    v(SAFE_L, t + 14, Math.round(_ * 28 / 32), SAFE_W);
     const o = a.listItems.slice(0, 5),
       s = Math.max(355, t + 82),
       n = Math.min(156, Math.floor((1150 - s) / Math.max(1, o.length))),
@@ -2644,7 +2678,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     })), r && addHit("data", SAFE_L, s, SAFE_W, o.length * n)
   } else if (["chart_bars", "chart_vbars", "chart_trend", "chart_donut", "table_matrix", "kpi_deck"].includes(i)) {
     const t = y(SAFE_L, 176, b, SAFE_W);
-    v(SAFE_L, t + 10, 23, SAFE_W), drawCard(e, SAFE_L, 352, SAFE_W, 720, 16, {
+    v(SAFE_L, t + 10, Math.round(_ * 23 / 32), SAFE_W), drawCard(e, SAFE_L, 352, SAFE_W, 720, 16, {
       shadow: !l
     }), r && addHit("data", SAFE_L, 352, SAFE_W, 720);
     const o = a.bars.slice(0, 7),
@@ -2710,7 +2744,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         // Value + % cleanly at right of bar
         withGraphShadow(e, l, () => {
           const valX = barX + r + 14;
-          const pctTxt = `${t.value} (${Math.round((Math.max(0, Number(t.value) || 0) / s) * 100)}%)`;
+          const pctTxt = `${t.value}`;
           e.font = `700 ${Math.round(19 * Math.max(0.75, Math.min(1.18, gs)))}px Inter,sans-serif`;
           const room = SAFE_R - valX - 6;
           if (room >= 85) {
@@ -2737,17 +2771,29 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
           d = t - 36;
         rr(e, s, 440, d, 450, 10), e.fillStyle = "rgba(255,255,255,0.035)", e.fill(), e.strokeStyle = "rgba(243,218,138,0.10)", e.lineWidth = 1, e.stroke();
         const c = e.createLinearGradient(0, i, 0, 890);
-        o % 2 ? (c.addColorStop(0, "#E12D3F"), c.addColorStop(1, "rgba(78,8,16,0.72)")) : (c.addColorStop(0, "#FFE7A0"), c.addColorStop(1, "rgba(140,102,32,0.72)")), e.save(), l || (e.shadowColor = o % 2 ? "rgba(225,45,63,0.22)" : "rgba(243,218,138,0.20)", e.shadowBlur = 6), rr(e, s, i, d, r, 10), e.fillStyle = c, e.fill(), e.restore(), e.save(), rr(e, s + 3, i + 3, Math.max(4, .36 * d), Math.max(8, r - 6), 6), e.fillStyle = "rgba(255,250,240,0.16)", e.fill(), e.restore(), withGraphShadow(e, l, () => { e.font = `700 ${Math.round(22*gs)}px Oswald,sans-serif`; e.fillStyle = COL.goldHi; e.textAlign = "center"; e.textBaseline = "bottom"; e.fillText(String(a.value), s + d / 2, i - 10); e.font = `600 ${Math.round(16*gs)}px Inter,sans-serif`; e.fillStyle = COL.body; e.textBaseline = "top"; e.fillText(a.label.slice(0, 11), s + d / 2, 908, t - 10); })
-      }))
+        o % 2 ? (c.addColorStop(0, "#E12D3F"), c.addColorStop(1, "rgba(78,8,16,0.72)")) : (c.addColorStop(0, "#FFE7A0"), c.addColorStop(1, "rgba(140,102,32,0.72)")), e.save(), l || (e.shadowColor = o % 2 ? "rgba(225,45,63,0.22)" : "rgba(243,218,138,0.20)", e.shadowBlur = 6), rr(e, s, i, d, r, 10), e.fillStyle = c, e.fill(), e.restore(), e.save(), rr(e, s + 3, i + 3, Math.max(4, .36 * d), Math.max(8, r - 6), 6), e.fillStyle = "rgba(255,250,240,0.16)", e.fill(), e.restore(), withGraphShadow(e, l, () => { e.font = `700 ${Math.round(22*gs)}px Oswald,sans-serif`; e.fillStyle = COL.goldHi; e.textAlign = "center"; e.textBaseline = "bottom"; e.fillText(String(a.value), s + d / 2, i - 10); e.font = `600 ${Math.round(16*gs)}px Inter,sans-serif`; e.fillStyle = COL.body; e.textBaseline = "top"; e.fillText(String(a.label || ""), s + d / 2, 908, t - 10); })
+      }));
+      const vbNote = (l ? "SOURCE: VERIFIED DATA" : (a.meta || "")).trim();
+      if (vbNote) {
+        e.save();
+        const vbFs = Math.round(22 * mSc);
+        e.font = `600 ${vbFs}px Inter,sans-serif`;
+        e.fillStyle = COL.champ;
+        e.textAlign = "center";
+        e.textBaseline = "top";
+        e.fillText(vbNote, 540, 1094, SAFE_W - 24);
+        e.restore();
+      }
+      r && addHit("meta", SAFE_L, 1082, SAFE_W, Math.max(54, Math.round(32 * mSc) + 20));
     } else if ("chart_donut" === i) {
-      const t = [COL.gold, COL.ruby, COL.goldHi, COL.crimson, COL.rule, COL.muted];
+      const t = ["#D4AF5A", "#C82333", "#2E9E8F", "#4A7EC7", "#D97A34", "#8B5CF6", "#E06D94"];
       let a = -Math.PI / 2;
       e.save(), l || (e.shadowColor = "rgba(0,0,0,0.32)", e.shadowBlur = 8), o.forEach(((l, o) => {
         const r = l.value / s * Math.PI * 2;
         e.beginPath(), e.moveTo(350, 710), e.arc(350, 710, 205, a, a + r), e.closePath(), e.fillStyle = t[o % t.length], e.fill(), a += r
       })), e.restore(), e.save(), l || (e.shadowColor = "rgba(243,218,138,0.14)", e.shadowBlur = 6), e.beginPath(), e.arc(350, 710, 208, 0, 2 * Math.PI), e.strokeStyle = "rgba(243,218,138,0.26)", e.lineWidth = 2, e.stroke(), e.restore(), e.beginPath(), e.arc(350, 710, 116, 0, 2 * Math.PI), e.fillStyle = "#100B0D", e.fill(), e.strokeStyle = "rgba(243,218,138,0.48)", e.lineWidth = 2.5, e.stroke(), e.font = "700 50px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "middle", e.fillText("100%", 350, 710), o.forEach(((a, l) => {
         const o = 475 + 76 * l;
-        rr(e, 610, o, 22, 22, 5), e.fillStyle = t[l % t.length], e.fill(), withGraphShadow(e, l, () => { e.font = `600 ${Math.round(21*gs)}px Inter,sans-serif`; e.fillStyle = COL.white; e.textAlign = "left"; e.textBaseline = "middle"; e.fillText(`${a.label} ${Math.round(a.value/s*100)}%`, 646, o + 11, SAFE_R - 668); })
+        rr(e, 610, o, 22, 22, 5), e.fillStyle = t[l % t.length], e.fill(), withGraphShadow(e, l, () => { const dFs = Math.round(21*gs); const pctStr = ` ${Math.round(a.value/s*100)}%`; e.font = `600 ${dFs}px Inter,sans-serif`; e.textAlign = "left"; e.textBaseline = "middle"; const maxLw = SAFE_R - 668; const pctW = e.measureText(pctStr).width; const lblStr = String(a.label || ""); const lblMax = Math.max(40, maxLw - pctW - 4); e.fillStyle = COL.white; e.fillText(lblStr, 646, o + 11, lblMax); const drawnLblW = Math.min(e.measureText(lblStr).width, lblMax); e.fillStyle = COL.muted; e.fillText(pctStr, 646 + drawnLblW, o + 11); })
       }))
     } else if ("kpi_deck" === i) a.kpis.slice(0, 3).forEach(((t, a) => {
       const o = 405 + 210 * a;
@@ -2814,14 +2860,14 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     }), e.save(), e.beginPath(), e.moveTo(0, 650), e.lineTo(W, 520), e.lineTo(W, H), e.lineTo(0, H), e.closePath();
     const t = e.createLinearGradient(0, 520, 0, H);
     t.addColorStop(0, "rgba(26,11,14,0.96)"), t.addColorStop(.55, "rgba(12,8,10,0.98)"), t.addColorStop(1, "#070608"), e.fillStyle = t, e.fill(), e.beginPath(), e.moveTo(0, 650), e.lineTo(W, 520), e.strokeStyle = COL.goldHi, e.lineWidth = 4.5, l || (e.shadowColor = "rgba(212,175,90,0.6)", e.shadowBlur = 6), e.stroke(), e.restore();
-    const o = y(SAFE_L, 730, Math.min(84, b + 14), SAFE_W);
-    v(SAFE_L, o + 14, 30, SAFE_W), drawCard(e, SAFE_L, 1045, SAFE_W, 96, 16, {
+    const o = y(SAFE_L, 730, b + 14, SAFE_W);
+    v(SAFE_L, o + 14, Math.round(_ * 30 / 32), SAFE_W), drawCard(e, SAFE_L, 1045, SAFE_W, 96, 16, {
       shadow: !l,
       top: "rgba(122,13,24,0.52)"
     }), e.save(), e.font = "700 26px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "middle", e.fillText(m, 540, 1093, SAFE_W - 40), e.restore(), r && addHit("meta", SAFE_L, 1045, SAFE_W, 96)
   } else if ("trend_pulse_cover" === i) {
-    const t = y(SAFE_L, 176, Math.min(76, b + 6), SAFE_W);
-    v(SAFE_L, t + 10, 26, SAFE_W), drawSlot(e, a.slots[0], SAFE_L, 415, SAFE_W, 560, {
+    const t = y(SAFE_L, 176, b + 6, SAFE_W);
+    v(SAFE_L, t + 10, Math.round(_ * 26 / 32), SAFE_W), drawSlot(e, a.slots[0], SAFE_L, 415, SAFE_W, 560, {
       slotIndex: 0,
       radius: 18,
       borderWidth: 3.8,
@@ -2833,8 +2879,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       top: "rgba(166,28,40,0.34)"
     }), e.save(), e.beginPath(), e.arc(SAFE_L + 48, 1074, 12, 0, 2 * Math.PI), e.fillStyle = "#FF4D5E", e.fill(), e.font = "700 24px Inter,sans-serif", e.fillStyle = COL.white, e.textAlign = "left", e.textBaseline = "middle", e.fillText(f, SAFE_L + 76, 1074, 620), e.font = "700 28px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "right", e.fillText(m, SAFE_R - 36, 1074, 220), e.restore(), r && (addHit("lbl1", SAFE_L, 1015, 680, 118), addHit("meta", SAFE_R - 260, 1015, 260, 118))
   } else if ("sci_cover" === i) {
-    const t = y(SAFE_L, 172, Math.min(78, b + 8), SAFE_W, !0);
-    v(SAFE_L, t + 10, 26, SAFE_W, !0), e.save(), e.strokeStyle = "rgba(212,175,90,0.32)", e.lineWidth = 2, e.setLineDash([8, 8]), e.beginPath(), e.arc(540, 725, 315, 0, 2 * Math.PI), e.stroke(), e.setLineDash([]), e.strokeStyle = "rgba(166,28,40,0.45)", e.lineWidth = 2, e.beginPath(), e.ellipse(540, 725, 375, 130, -.25, 0, 2 * Math.PI), e.stroke(), e.restore(), drawSlot(e, a.slots[0], 275, 460, 530, 530, {
+    const t = y(SAFE_L, 172, b + 8, SAFE_W, !0);
+    v(SAFE_L, t + 10, Math.round(_ * 26 / 32), SAFE_W, !0), e.save(), e.strokeStyle = "rgba(212,175,90,0.32)", e.lineWidth = 2, e.setLineDash([8, 8]), e.beginPath(), e.arc(540, 725, 315, 0, 2 * Math.PI), e.stroke(), e.setLineDash([]), e.strokeStyle = "rgba(166,28,40,0.45)", e.lineWidth = 2, e.beginPath(), e.ellipse(540, 725, 375, 130, -.25, 0, 2 * Math.PI), e.stroke(), e.restore(), drawSlot(e, a.slots[0], 275, 460, 530, 530, {
       slotIndex: 0,
       circle: !0,
       borderWidth: 4.2,
@@ -2849,8 +2895,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     }), e.save(), ["#A61C28", "#D4AF5A", "#6B655D"].forEach(((t, a) => {
       e.beginPath(), e.arc(SAFE_L + 38 + 28 * a, 220, 8, 0, 2 * Math.PI), e.fillStyle = t, e.fill()
     })), e.font = "600 18px Inter,sans-serif", e.fillStyle = COL.muted, e.textAlign = "right", e.textBaseline = "middle", e.fillText(f, SAFE_R - 34, 220, 620), e.fillStyle = "rgba(212,175,90,0.2)", e.fillRect(SAFE_L + 24, 252, SAFE_W - 48, 1.5), e.restore(), r && addHit("lbl1", SAFE_L + 180, 194, SAFE_W - 200, 52);
-    const t = y(SAFE_L + 40, 286, Math.min(78, b + 8), SAFE_W - 80);
-    v(SAFE_L + 40, t + 10, 26, SAFE_W - 80), drawSlot(e, a.slots[0], SAFE_L + 40, 540, SAFE_W - 80, 470, {
+    const t = y(SAFE_L + 40, 286, b + 8, SAFE_W - 80);
+    v(SAFE_L + 40, t + 10, Math.round(_ * 26 / 32), SAFE_W - 80), drawSlot(e, a.slots[0], SAFE_L + 40, 540, SAFE_W - 80, 470, {
       slotIndex: 0,
       radius: 16,
       borderWidth: 3.8,
@@ -2863,8 +2909,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       shadow: !l,
       top: "rgba(122,13,24,0.36)"
     });
-    const t = y(SAFE_L + 38, 210, Math.min(76, b + 6), SAFE_W - 76);
-    v(SAFE_L + 38, t + 8, 24, SAFE_W - 76), drawSlot(e, a.slots[0], SAFE_L, 466, SAFE_W, 520, {
+    const t = y(SAFE_L + 38, 210, b + 6, SAFE_W - 76);
+    v(SAFE_L + 38, t + 8, Math.round(_ * 24 / 32), SAFE_W - 76), drawSlot(e, a.slots[0], SAFE_L, 466, SAFE_W, 520, {
       slotIndex: 0,
       radius: 18,
       borderWidth: 3.8,
@@ -2890,8 +2936,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       height: 46,
       bg: "rgba(122,13,24,0.88)"
     }, r, "meta");
-    const t = y(SAFE_L, 858, Math.min(80, b + 10), SAFE_W);
-    v(SAFE_L, t + 12, 28, SAFE_W)
+    const t = y(SAFE_L, 858, b + 10, SAFE_W);
+    v(SAFE_L, t + 12, Math.round(_ * 28 / 32), SAFE_W)
   } else if ("hist_cover" === i) {
     drawCard(e, SAFE_L, 178, SAFE_W, 956, 16, {
       shadow: !l
@@ -2909,8 +2955,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       mini: l,
       placeholder: "ARCHIVAL PHOTO"
     });
-    const t = y(SAFE_L + 44, 818, Math.min(76, b + 6), SAFE_W - 88, !0);
-    v(SAFE_L + 44, t + 10, 26, SAFE_W - 88, !0)
+    const t = y(SAFE_L + 44, 818, b + 6, SAFE_W - 88, !0);
+    v(SAFE_L + 44, t + 10, Math.round(_ * 26 / 32), SAFE_W - 88, !0)
   } else if ("trv_cover" === i) {
     drawCard(e, SAFE_L, 180, SAFE_W, 950, 26, {
       shadow: !l
@@ -2922,8 +2968,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       mini: l,
       placeholder: "DESTINATION PHOTO"
     });
-    const t = y(SAFE_L + 38, 852, Math.min(74, b + 4), SAFE_W - 76);
-    v(SAFE_L + 38, t + 10, 25, SAFE_W - 76)
+    const t = y(SAFE_L + 38, 852, b + 4, SAFE_W - 76);
+    v(SAFE_L + 38, t + 10, Math.round(_ * 25 / 32), SAFE_W - 76)
   } else if ("mind_cover" === i) {
     drawCard(e, SAFE_L + 20, 220, SAFE_W - 40, 860, 32, {
       shadow: !l,
@@ -2938,11 +2984,11 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       e.fillStyle = "#F3DA8A", e.fillText(mcG, 540, mcG.length > 2 ? 311 : 326), e.restore();
     }
     r && addHit("quoteIcon", 420, 256, 240, 108);
-    const t = y(SAFE_L + 70, 440, Math.min(88, b + 18), SAFE_W - 140, !0);
-    v(SAFE_L + 70, t + 28, 32, SAFE_W - 140, !0), e.save(), e.fillStyle = COL.gold, e.fillRect(480, 920, 120, 4), e.font = "600 20px Inter,sans-serif", e.fillStyle = COL.champ, e.textAlign = "center", e.fillText(m, 540, 968, SAFE_W - 120), e.restore(), r && addHit("meta", SAFE_L + 60, 940, SAFE_W - 120, 56)
+    const t = y(SAFE_L + 70, 440, b + 18, SAFE_W - 140, !0);
+    v(SAFE_L + 70, t + 28, Math.round(_ * 32 / 32), SAFE_W - 140, !0), e.save(), e.fillStyle = COL.gold, e.fillRect(480, 920, 120, 4), e.font = "600 20px Inter,sans-serif", e.fillStyle = COL.champ, e.textAlign = "center", e.fillText(m, 540, 968, SAFE_W - 120), e.restore(), r && addHit("meta", SAFE_L + 60, 940, SAFE_W - 120, 56)
   } else if ("sci_formula" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W, !0);
-    v(SAFE_L, t + 10, 25, SAFE_W, !0), drawCard(e, SAFE_L, t + 92, SAFE_W, 250, 24, {
+    v(SAFE_L, t + 10, Math.round(_ * 25 / 32), SAFE_W, !0), drawCard(e, SAFE_L, t + 92, SAFE_W, 250, 24, {
       shadow: !l,
       top: "rgba(122,13,24,0.38)"
     }), e.save(), l || (e.shadowColor = "rgba(212,175,90,0.22)", e.shadowBlur = 8), e.font = "700 104px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "middle", e.fillText(m, 540, t + 217, SAFE_W - 60), e.restore(), r && addHit("meta", SAFE_L, t + 92, SAFE_W, 250), getCards(i, a, l).slice(0, 3).forEach(((a, o) => {
@@ -2954,20 +3000,29 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     })), r && addHit("data", SAFE_L, t + 382, SAFE_W, 270)
   } else if ("sci_experiment" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
-    v(SAFE_L, t + 10, 24, SAFE_W);
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W);
     const o = ["#A61C28", "#D4AF5A", "#E6C36B"],
-      s = getCards(i, a, l).slice(0, 5),
-      n = Math.min(212, Math.floor(660 / Math.max(1, s.length)));
-    s.forEach(((a, r) => {
-      const s = t + 88 + r * n,
-        i = n - 30;
-      drawCard(e, SAFE_L, s, SAFE_W, i, 20, {
+      s = getCards(i, a, l).slice(0, 6),
+      cnt = Math.max(1, s.length),
+      gap = cnt >= 6 ? 14 : cnt >= 5 ? 18 : 26,
+      n = Math.min(212, Math.floor((cnt >= 6 ? 708 : 672) / cnt));
+    s.forEach(((a, rIdx) => {
+      const cy = t + 82 + rIdx * n,
+        ch = Math.max(82, n - gap),
+        barPad = Math.max(14, Math.min(24, Math.round(ch * 0.18))),
+        hdrFs = cnt >= 6 ? 16 : cnt >= 5 ? 18 : 20,
+        bodyFs = cnt >= 6 ? 20 : cnt >= 5 ? 23 : 27,
+        lineH = Math.round(bodyFs * 1.3),
+        hdrY = cy + Math.max(14, Math.round(ch * 0.16)),
+        bodyY = hdrY + hdrFs + (cnt >= 6 ? 10 : 14),
+        maxLines = Math.max(1, Math.min(2, Math.floor((cy + ch - bodyY - 10) / lineH)));
+      drawCard(e, SAFE_L, cy, SAFE_W, ch, cnt >= 6 ? 16 : 20, {
         shadow: !l
-      }), e.save(), e.fillStyle = o[r % 3], rr(e, SAFE_L + 20, s + 24, 10, i - 48, 5), e.fill(), e.font = "700 20px Inter,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "left", e.textBaseline = "top", e.fillText(`${a.a?`STEP ${a.a}  •  `:""}${String(a.b||"").toUpperCase()}`, SAFE_L + 52, s + 26, SAFE_W - 84), e.font = "500 27px Inter,sans-serif", e.fillStyle = COL.white, wrap(e, a.c, SAFE_W - 96).slice(0, 2).forEach(((t, a) => e.fillText(t, SAFE_L + 52, s + 68 + 36 * a))), e.restore()
-    })), r && addHit("data", SAFE_L, t + 88, SAFE_W, s.length * n)
+      }), e.save(), e.fillStyle = o[rIdx % 3], rr(e, SAFE_L + 20, cy + barPad, 10, Math.max(24, ch - barPad * 2), 5), e.fill(), e.font = `700 ${hdrFs}px Inter,sans-serif`, e.fillStyle = COL.goldHi, e.textAlign = "left", e.textBaseline = "top", e.fillText(`${a.a?`STEP ${a.a}  •  `:""}${String(a.b||"").toUpperCase()}`, SAFE_L + 50, hdrY, SAFE_W - 84), e.font = `500 ${bodyFs}px Inter,sans-serif`, e.fillStyle = COL.white, wrap(e, a.c || "", SAFE_W - 92).slice(0, maxLines).forEach(((ln, li) => e.fillText(ln, SAFE_L + 50, bodyY + lineH * li, SAFE_W - 84))), e.restore()
+    })), r && addHit("data", SAFE_L, t + 82, SAFE_W, s.length * n)
   } else if ("tech_stack" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
-    v(SAFE_L, t + 10, 24, SAFE_W);
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W);
     const o = ["#A61C28", "#B5892E", "#7A0D18", "#6E5626"],
       s = getCards(i, a, l).slice(0, 5),
       n = Math.min(168, Math.floor(680 / Math.max(1, s.length)));
@@ -2983,7 +3038,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     })), r && addHit("data", SAFE_L, t + 84, SAFE_W, s.length * n)
   } else if ("tech_workflow" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W, !0);
-    v(SAFE_L, t + 10, 24, SAFE_W, !0);
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W, !0);
     const o = getCards(i, a, l).slice(0, 4),
       s = Math.min(220, Math.floor(690 / Math.max(1, o.length)));
     o.forEach(((a, r) => {
@@ -2996,7 +3051,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     })), r && addHit("data", SAFE_L, t + 96, SAFE_W, o.length * s)
   } else if ("fin_budget" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
-    v(SAFE_L, t + 10, 24, SAFE_W);
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W);
     const o = getCards(i, a, l).slice(0, 4),
       s = ["#D4AF5A", "#A61C28", "#E6C36B", "#7A0D18"],
       n = o.map((e => Math.max(1, parseFloat(e.b) || 0))),
@@ -3013,17 +3068,26 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         r = Math.max(36, Math.round(h * (n[a] / d)) - (a < o.length - 1 ? 6 : 0));
       e.save(), e.fillStyle = s[a % 4], rr(e, p, c + 12, r, S - 24, 12), e.fill(), e.font = "700 30px Oswald,sans-serif", e.fillStyle = a % 2 == 1 ? "#FFF" : "#140D0E", e.textAlign = "center", e.textBaseline = "middle", e.fillText(`${l}%`, p + r / 2, c + S / 2), e.restore(), p += r + 6
     }));
-    const u = Math.min(150, Math.floor(490 / Math.max(1, o.length)));
-    o.forEach(((t, a) => {
-      const o = c + 136 + a * u,
-        r = Math.round(n[a] / d * 100);
-      drawCard(e, SAFE_L, o, SAFE_W, u - 22, 18, {
+    const fbCnt = Math.max(1, o.length),
+      fbGap = fbCnt >= 4 ? 14 : 20,
+      u = Math.min(150, Math.floor(520 / fbCnt));
+    o.forEach(((t, idx) => {
+      const cy = c + 128 + idx * u,
+        ch = Math.max(88, u - fbGap),
+        pct = Math.round(n[idx] / d * 100),
+        pctFs = fbCnt >= 4 ? 46 : 56,
+        titleFs = fbCnt >= 4 ? 28 : 34,
+        descFs = fbCnt >= 4 ? 20 : 23,
+        innerGap = fbCnt >= 4 ? 6 : 8,
+        totalTextH = titleFs + innerGap + descFs,
+        textTop = cy + Math.max(12, Math.round((ch - totalTextH) / 2));
+      drawCard(e, SAFE_L, cy, SAFE_W, ch, 18, {
         shadow: !l
-      }), e.save(), e.font = "700 56px Oswald,sans-serif", e.fillStyle = s[a % 4], e.textAlign = "left", e.textBaseline = "middle", e.fillText(`${r}%`, SAFE_L + 36, o + (u - 22) / 2), e.font = "700 34px Oswald,sans-serif", e.fillStyle = COL.white, e.fillText(t.a, SAFE_L + 180, o + 42, SAFE_W - 216), e.font = "400 23px Inter,sans-serif", e.fillStyle = COL.body, e.fillText(t.c, SAFE_L + 180, o + 84, SAFE_W - 216), e.restore()
-    })), r && addHit("data", SAFE_L, c, SAFE_W, 136 + o.length * u)
+      }), e.save(), e.font = `700 ${pctFs}px Oswald,sans-serif`, e.fillStyle = s[idx % 4], e.textAlign = "left", e.textBaseline = "middle", e.fillText(`${pct}%`, SAFE_L + 36, cy + ch / 2), e.textBaseline = "top", e.font = `700 ${titleFs}px Oswald,sans-serif`, e.fillStyle = COL.white, e.fillText(t.a || "", SAFE_L + 180, textTop, SAFE_W - 216), e.font = `400 ${descFs}px Inter,sans-serif`, e.fillStyle = COL.body, e.fillText(t.c || "", SAFE_L + 180, textTop + titleFs + innerGap, SAFE_W - 216), e.restore()
+    })), r && addHit("data", SAFE_L, c, SAFE_W, 128 + o.length * u)
   } else if ("fin_compound" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
-    v(SAFE_L, t + 10, 24, SAFE_W), drawCard(e, SAFE_L, t + 80, SAFE_W, 640, 22, {
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W), drawCard(e, SAFE_L, t + 80, SAFE_W, 640, 22, {
       shadow: !l
     });
     const numOnly = v => { const cl = String(v || "").replace(/[^0-9.]/g, ""); return parseFloat(cl) || 0; };
@@ -3041,7 +3105,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     })), r && addHit("data", SAFE_L, t + 80, SAFE_W, 640)
   } else if ("fit_workout" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
-    v(SAFE_L, t + 10, 24, SAFE_W);
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W);
     const o = getCards(i, a, l).slice(0, 6),
       s = Math.min(126, Math.floor(660 / Math.max(1, o.length)));
     o.forEach(((a, o) => {
@@ -3056,7 +3120,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     })), r && addHit("data", SAFE_L, t + 82, SAFE_W, o.length * s)
   } else if ("fit_macros" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
-    v(SAFE_L, t + 10, 24, SAFE_W);
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W);
     const o = ["#D4AF5A", "#A61C28", "#E6C36B", "#7A0D18"],
       s = getCards(i, a, l).slice(0, 4),
       n = Math.min(198, Math.floor(690 / Math.max(1, s.length)));
@@ -3073,7 +3137,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     })), r && addHit("data", SAFE_L, t + 88, SAFE_W, s.length * n)
   } else if ("plan_abc" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W, !0);
-    v(SAFE_L, t + 10, 24, SAFE_W, !0);
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W, !0);
     const o = ["#9A9284", "#D4AF5A", "#A61C28"];
     getCards(i, a, l).slice(0, 3).forEach(((a, r) => {
       const s = 1 === r,
@@ -3083,11 +3147,11 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         shadow: !l,
         top: s ? "rgba(122,13,24,0.48)" : void 0,
         solidStroke: s ? COL.goldHi : void 0
-      }), e.save(), s && (rr(e, i + 150 - 78, n - 18, 156, 36, 18), e.fillStyle = "#D4AF5A", e.fill(), e.font = "700 16px Inter,sans-serif", e.fillStyle = "#140D0E", e.textAlign = "center", e.textBaseline = "middle", e.fillText("RECOMMENDED", i + 150, n)), e.font = "700 22px Inter,sans-serif", e.fillStyle = o[r % 3], e.textAlign = "center", e.textBaseline = "top", e.fillText(a.a, i + 150, n + 52, 272), e.font = "700 42px Oswald,sans-serif", e.fillStyle = COL.white, e.fillText(a.b, i + 150, n + 98, 272), e.fillStyle = "rgba(212,175,90,0.28)", e.fillRect(i + 36, n + 168, 228, 1.5), e.font = "400 23px Inter,sans-serif", e.fillStyle = COL.body, wrap(e, a.c, 252).slice(0, 4).forEach(((t, a) => e.fillText(t, i + 150, n + 206 + 34 * a))), e.restore()
-    })), r && [0,1,2].forEach(ci => addHit("scard_" + ci, SAFE_L + 326 * ci, t + (1 === ci ? 104 : 140), 300, 1 === ci ? 540 : 470))
+      }), e.save(), s && (() => { const recTxt = (l ? "RECOMMENDED" : (a.meta && String(a.meta).trim() ? String(a.meta).trim() : "RECOMMENDED")).toUpperCase(); e.font = "700 16px Inter,sans-serif"; const pillW = Math.max(156, Math.min(276, Math.round(e.measureText(recTxt).width + 38))); rr(e, i + 150 - pillW / 2, n - 18, pillW, 36, 18); e.fillStyle = "#D4AF5A"; e.fill(); e.fillStyle = "#140D0E"; e.textAlign = "center"; e.textBaseline = "middle"; e.fillText(recTxt, i + 150, n, pillW - 20); })(), e.font = "700 22px Inter,sans-serif", e.fillStyle = o[r % 3], e.textAlign = "center", e.textBaseline = "top", e.fillText(a.a, i + 150, n + 52, 272), e.font = "700 42px Oswald,sans-serif", e.fillStyle = COL.white, e.fillText(a.b, i + 150, n + 98, 272), e.fillStyle = "rgba(212,175,90,0.28)", e.fillRect(i + 36, n + 168, 228, 1.5), e.font = "400 23px Inter,sans-serif", e.fillStyle = COL.body, wrap(e, a.c, 252).slice(0, 4).forEach(((t, a) => e.fillText(t, i + 150, n + 206 + 34 * a))), e.restore()
+    })), r && ([0,1,2].forEach(ci => addHit("scard_" + ci, SAFE_L + 326 * ci, t + (1 === ci ? 104 : 140), 300, 1 === ci ? 540 : 470)), addHit("meta", SAFE_L + 326 + 150 - 95, t + 104 - 24, 190, 48))
   } else if ("biz_funnel" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W, !0);
-    v(SAFE_L, t + 10, 24, SAFE_W, !0);
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W, !0);
     const o = ["#FF5E6C", "#FF4D5E", "#F3DA8A", "#D4AF5A"],
       s = getCards(i, a, l).slice(0, 5),
       n = Math.min(154, Math.floor(680 / Math.max(1, s.length)));
@@ -3103,7 +3167,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     })), r && addHit("data", SAFE_L, t + 88, SAFE_W, s.length * n)
   } else if ("hist_era" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
-    v(SAFE_L, t + 10, 24, SAFE_W);
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W);
     const o = getCards(i, a, l).slice(0, 5),
       s = Math.min(152, Math.floor(700 / Math.max(1, o.length))),
       ch = s - 22;
@@ -3126,10 +3190,10 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       placeholder: "ARTIFACT PHOTO"
     }), drawCard(e, SAFE_L, t + 612, SAFE_W, 198, 18, {
       shadow: !l
-    }), e.save(), e.font = "700 18px Inter,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "left", e.textBaseline = "top", e.fillText(m, SAFE_L + 36, t + 640, SAFE_W - 72), e.restore(), r && addHit("meta", SAFE_L + 24, t + 628, SAFE_W - 48, 44), v(SAFE_L + 36, t + 678, 26, SAFE_W - 72)
+    }), e.save(), e.font = "700 18px Inter,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "left", e.textBaseline = "top", e.fillText(m, SAFE_L + 36, t + 640, SAFE_W - 72), e.restore(), r && addHit("meta", SAFE_L + 24, t + 628, SAFE_W - 48, 44), v(SAFE_L + 36, t + 678, Math.round(_ * 26 / 32), SAFE_W - 72)
   } else if ("travel_route" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
-    v(SAFE_L, t + 10, 24, SAFE_W);
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W);
     const o = getCards(i, a, l).slice(0, 5),
       s = Math.min(152, Math.floor(700 / Math.max(1, o.length))),
       ch = s - 22;
@@ -3142,7 +3206,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     })), r && addHit("data", SAFE_L, t + 88, SAFE_W, o.length * s)
   } else if ("trv_tips" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
-    v(SAFE_L, t + 10, 24, SAFE_W), getCards(i, a, l).slice(0, 4).forEach(((a, o) => {
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W), getCards(i, a, l).slice(0, 4).forEach(((a, o) => {
       const r = SAFE_L + o % 2 * 490,
         s = t + 92 + 282 * Math.floor(o / 2);
       drawCard(e, r, s, 462, 250, 22, {
@@ -3151,18 +3215,26 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     })), r && addHit("data", SAFE_L, t + 92, SAFE_W, 536)
   } else if ("trend_radar" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W, !0);
-    v(SAFE_L, t + 10, 24, SAFE_W, !0), getCards(i, a, l).slice(0, 4).forEach(((a, o) => {
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W, !0), getCards(i, a, l).slice(0, 4).forEach(((a, o) => {
       const r = SAFE_L + o % 2 * 490,
         s = t + 92 + 284 * Math.floor(o / 2);
       drawCard(e, r, s, 462, 256, 20, {
         shadow: !l,
         top: 1 === o ? "rgba(122,13,24,0.46)" : void 0,
         solidStroke: 1 === o ? COL.goldHi : void 0
-      }), e.save(), e.font = "700 36px Oswald,sans-serif", e.fillStyle = 1 === o ? COL.goldHi : COL.white, e.textAlign = "center", e.textBaseline = "middle", e.fillText(a.a, r + 231, s + 106, 430), e.font = "500 23px Inter,sans-serif", e.fillStyle = COL.champ, e.fillText(a.b, r + 231, s + 156, 430), e.restore(), (!l && addHit("scard_" + o, r, s, 462, 256))
+      }), e.save(), e.textAlign = "center", e.textBaseline = "middle";
+      const hasC = !!(a.c && String(a.c).trim());
+      e.font = "700 36px Oswald,sans-serif", e.fillStyle = 1 === o ? COL.goldHi : COL.white, e.fillText(a.a || "", r + 231, s + (hasC ? 82 : 106), 426);
+      e.font = "500 23px Inter,sans-serif", e.fillStyle = COL.champ, e.fillText(a.b || "", r + 231, s + (hasC ? 128 : 156), 426);
+      if (hasC) {
+        e.font = "400 19px Inter,sans-serif", e.fillStyle = COL.body, e.textBaseline = "top";
+        wrap(e, String(a.c), 410).slice(0, 2).forEach((ln, li) => e.fillText(ln, r + 231, s + 156 + li * 26, 416));
+      }
+      e.restore(), (!l && addHit("scard_" + o, r, s, 462, 256))
     }))
   } else if ("trend_velocity" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
-    v(SAFE_L, t + 10, 24, SAFE_W), drawCard(e, SAFE_L, t + 86, SAFE_W, 590, 22, {
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W), drawCard(e, SAFE_L, t + 86, SAFE_W, 590, 22, {
       shadow: !l
     });
     const o = getCards(i, a, l).slice(0, 6),
@@ -3172,7 +3244,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     })), r && addHit("data", SAFE_L, t + 86, SAFE_W, 590)
   } else if ("mind_swap" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W, !0);
-    v(SAFE_L, t + 10, 24, SAFE_W, !0);
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W, !0);
     const o = getCards(i, a, l).slice(0, 4),
       s = Math.min(192, Math.floor(610 / Math.max(1, o.length)));
     o.forEach(((a, o) => {
@@ -3192,14 +3264,14 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     drawCard(e, SAFE_L, 218, SAFE_W, 830, 28, {
       shadow: !l
     }), e.save(), e.font = "600 20px Inter,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "left", e.textBaseline = "top", e.fillText(f, SAFE_L + 54, 276, SAFE_W - 108), e.restore(), r && addHit("lbl1", SAFE_L + 40, 260, SAFE_W - 80, 48);
-    const t = y(SAFE_L + 54, 326, Math.min(88, b + 18), SAFE_W - 108);
-    e.save(), e.font = "italic 28px Georgia,serif", e.fillStyle = COL.champ, e.textAlign = "left", e.textBaseline = "top", e.fillText(m, SAFE_L + 54, t + 14, SAFE_W - 108), e.fillStyle = "rgba(212,175,90,0.34)", e.fillRect(SAFE_L + 54, t + 72, SAFE_W - 108, 2), e.font = "600 19px Inter,sans-serif", e.fillStyle = COL.ruby, e.fillText(g || "DEFINITION", SAFE_L + 54, t + 106), r && addHit("lbl2", SAFE_L + 40, t + 94, 320, 44), e.restore(), r && addHit("meta", SAFE_L + 40, t + 6, SAFE_W - 80, 52), v(SAFE_L + 54, t + 146, 34, SAFE_W - 108), drawCard(e, SAFE_L + 48, 822, SAFE_W - 96, 162, 18, {
+    const t = y(SAFE_L + 54, 326, b + 18, SAFE_W - 108);
+    e.save(), e.font = "italic 28px Georgia,serif", e.fillStyle = COL.champ, e.textAlign = "left", e.textBaseline = "top", e.fillText(m, SAFE_L + 54, t + 14, SAFE_W - 108), e.fillStyle = "rgba(212,175,90,0.34)", e.fillRect(SAFE_L + 54, t + 72, SAFE_W - 108, 2), e.font = "600 19px Inter,sans-serif", e.fillStyle = COL.ruby, e.fillText(g || "DEFINITION", SAFE_L + 54, t + 106), r && addHit("lbl2", SAFE_L + 40, t + 94, 320, 44), e.restore(), r && addHit("meta", SAFE_L + 40, t + 6, SAFE_W - 80, 52), v(SAFE_L + 54, t + 146, Math.round(_ * 34 / 32), SAFE_W - 108), drawCard(e, SAFE_L + 48, 822, SAFE_W - 96, 162, 18, {
       shadow: !l,
       top: "rgba(122,13,24,0.38)"
     }), e.save(), e.font = "600 18px Inter,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "left", e.fillText("IN PRACTICE", SAFE_L + 80, 856), e.font = "400 25px Inter,sans-serif", e.fillStyle = COL.champ, wrap(e, u, SAFE_W - 160).slice(0, 2).forEach(((t, a) => e.fillText(t, SAFE_L + 80, 898 + 32 * a))), e.restore(), r && addHit("quote", SAFE_L + 48, 822, SAFE_W - 96, 162)
   } else if ("edu_faq" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
-    v(SAFE_L, t + 10, 24, SAFE_W);
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W);
     const o = getCards(i, a, l).slice(0, 4),
       s = Math.min(210, Math.floor(710 / Math.max(1, o.length))),
       ch = s - 18,
@@ -3216,11 +3288,11 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
   } else if ("chapter_div" === i) {
     const t = e.createRadialGradient(540, 620, 20, 540, 620, 420);
     t.addColorStop(0, "rgba(212,175,90,0.22)"), t.addColorStop(.45, "rgba(166,28,40,0.28)"), t.addColorStop(1, "rgba(0,0,0,0)"), e.fillStyle = t, e.fillRect(0, 0, W, H), e.save(), e.strokeStyle = "rgba(243,218,138,0.42)", e.lineWidth = 2, e.beginPath(), e.moveTo(220, 430), e.lineTo(860, 430), e.moveTo(220, 890), e.lineTo(860, 890), e.stroke(), e.font = `700 ${Math.round(28*mSc)}px Inter,sans-serif`, e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "middle", e.fillText(m, 540, 495, 760), e.restore(), r && addHit("meta", 220, 468, 640, 54);
-    const a = y(SAFE_L + 40, 550, Math.min(108, b + 30), SAFE_W - 80, !0);
-    v(SAFE_L + 80, a + 28, 32, SAFE_W - 160, !0)
+    const a = y(SAFE_L + 40, 550, b + 30, SAFE_W - 80, !0);
+    v(SAFE_L + 80, a + 28, Math.round(_ * 32 / 32), SAFE_W - 160, !0)
   } else if ("critic_clash" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
-    v(SAFE_L, t + 10, 24, SAFE_W);
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W);
     const list = getCards(i, a, l);
     const c1 = list[0] || { a: "🍅", b: "CRITICS SCORE", c: "44" };
     const c2 = list[1] || { a: "🍿", b: "AUDIENCE SCORE", c: "84" };
@@ -3345,7 +3417,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     r && addHit("data", SAFE_L, cardY, SAFE_W, totalH);
   } else if ("scorecard" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
-    v(SAFE_L, t + 10, 24, SAFE_W);
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W);
     const o = getCards(i, a, l).slice(0, 5),
       s = Math.min(116, Math.floor(580 / Math.max(1, o.length)));
     o.forEach(((a, o) => {
@@ -3367,7 +3439,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     }), e.save(), e.font = "600 22px Inter,sans-serif", e.fillStyle = COL.champ, e.textAlign = "left", e.textBaseline = "middle", e.fillText("OVERALL SCORE", SAFE_L + 36, 1066), e.font = `700 ${Math.round(62*mSc)}px Oswald,sans-serif`, e.fillStyle = COL.goldHi, e.textAlign = "right", e.fillText(m, SAFE_R - 36, 1068), e.restore(), r && addHit("meta", SAFE_R - 320, 1010, 320, 112)
   } else if ("myth_fact" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W, !0);
-    v(SAFE_L, t + 10, 24, SAFE_W, !0);
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W, !0);
     const o = getCards(i, a, l).slice(0, 4),
       s = Math.min(198, Math.floor(620 / Math.max(1, o.length)));
     o.forEach(((a, o) => {
@@ -3385,7 +3457,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     })), r && o.forEach((_, ri) => { const ry = t + 96 + ri * s; addHit("scard_L_" + ri, SAFE_L, ry, 462, s - 28); addHit("scard_R_" + ri, SAFE_R - 462, ry, 462, s - 28); })
   } else if ("before_after" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
-    v(SAFE_L, t + 10, 24, SAFE_W), getCards(i, a, l).slice(0, 2).forEach(((a, o) => {
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W), getCards(i, a, l).slice(0, 2).forEach(((a, o) => {
       const r = t + 96 + 300 * o,
         s = 1 === o;
       drawCard(e, SAFE_L, r, SAFE_W, 230, 24, {
@@ -3401,7 +3473,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     }, r, "meta")
   } else if ("recap_toc" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
-    v(SAFE_L, t + 10, 24, SAFE_W);
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W);
     const o = getCards(i, a, l).slice(0, 6),
       s = Math.min(138, Math.floor(720 / Math.max(1, o.length))),
       ch = s - 16,
@@ -3445,15 +3517,15 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         e.font = "700 36px Inter,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "middle", e.fillText(cleanTxt, 540, 304, SAFE_W - 80);
       }
     })(), e.restore(), r && addHit("meta", SAFE_L + 40, 268, SAFE_W - 80, 68);
-    const t = y(SAFE_L + 54, 376, Math.min(72, b), SAFE_W - 108, !0);
-    v(SAFE_L + 68, t + 28, 36, SAFE_W - 136, !0), drawBadge(e, f, 540, 822, {
+    const t = y(SAFE_L + 54, 376, b, SAFE_W - 108, !0);
+    v(SAFE_L + 68, t + 28, Math.round(_ * 36 / 32), SAFE_W - 136, !0), drawBadge(e, f, 540, 822, {
       center: !0,
       fontSize: 18,
       height: 42
     }, r, "lbl1"), e.save(), e.font = "700 26px Oswald,sans-serif", e.fillStyle = COL.white, e.textAlign = "center", e.textBaseline = "top", e.fillText(E, 540, 886, SAFE_W - 96), e.restore(), r && addHit("t1", SAFE_L + 60, 876, SAFE_W - 120, 52)
   } else if ("decision_tree" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W, !0);
-    v(SAFE_L, t + 10, 24, SAFE_W, !0), drawCard(e, SAFE_L + 90, t + 96, SAFE_W - 180, 148, 22, {
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W, !0), drawCard(e, SAFE_L + 90, t + 96, SAFE_W - 180, 148, 22, {
       shadow: !l,
       top: "rgba(122,13,24,0.48)",
       solidStroke: COL.goldHi
@@ -3467,7 +3539,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     })), r && addHit("data", SAFE_L, t + 352, SAFE_W, 286)
   } else if ("red_flags" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
-    v(SAFE_L, t + 10, 24, SAFE_W);
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W);
     const o = getCards(i, a, l).slice(0, 5),
       s = Math.min(156, Math.floor(710 / Math.max(1, o.length))),
       ch = s - 18;
@@ -3484,8 +3556,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     for (let t = SAFE_L; t <= SAFE_R; t += 95) e.beginPath(), e.moveTo(t, 160), e.lineTo(t, 1120), e.stroke();
     for (let t = 160; t <= 1120; t += 95) e.beginPath(), e.moveTo(SAFE_L, t), e.lineTo(SAFE_R, t), e.stroke();
     e.restore();
-    const t = y(SAFE_L, 176, Math.min(82, b + 12), SAFE_W);
-    v(SAFE_L, t + 10, 26, SAFE_W), drawSlot(e, a.slots[0], SAFE_L, 424, SAFE_W, 560, {
+    const t = y(SAFE_L, 176, b + 12, SAFE_W);
+    v(SAFE_L, t + 10, Math.round(_ * 26 / 32), SAFE_W), drawSlot(e, a.slots[0], SAFE_L, 424, SAFE_W, 560, {
       slotIndex: 0,
       radius: 18,
       borderWidth: 3.8,
@@ -3500,7 +3572,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     }, r, "meta")
   } else if ("design_palette" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
-    v(SAFE_L, t + 10, 24, SAFE_W);
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W);
     const o = getCards(i, a, l).slice(0, 4),
       s = (SAFE_W - 54) / 4;
     o.forEach(((a, o) => {
@@ -3522,7 +3594,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     }))
   } else if ("design_type" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
-    v(SAFE_L, t + 10, 24, SAFE_W), [
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W), [
       [f, E, "Oswald,sans-serif", 78, "lbl1", "t1"],
       [g, A, "Inter,sans-serif", 36, "lbl2", "t2"]
     ].forEach((([a, o, s, i, n, d], c) => {
@@ -3544,11 +3616,11 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       height: 44,
       bg: "rgba(122,13,24,0.88)"
     }, r, "meta"), e.save(), e.fillStyle = COL.goldHi, e.fillRect(SAFE_L, 806, 120, 6), e.restore();
-    const t = y(SAFE_L, 834, Math.min(82, b + 12), SAFE_W);
-    v(SAFE_L, t + 12, 28, SAFE_W)
+    const t = y(SAFE_L, 834, b + 12, SAFE_W);
+    v(SAFE_L, t + 12, Math.round(_ * 28 / 32), SAFE_W)
   } else if ("career_matrix" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W, !0);
-    v(SAFE_L, t + 10, 24, SAFE_W, !0), getCards(i, a, l).slice(0, 4).forEach(((a, o) => {
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W, !0), getCards(i, a, l).slice(0, 4).forEach(((a, o) => {
       const r = SAFE_L + o % 2 * 490,
         s = t + 96 + 280 * Math.floor(o / 2);
       drawCard(e, r, s, 462, 248, 22, {
@@ -3559,7 +3631,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     })), r && addHit("data", SAFE_L, t + 96, SAFE_W, 528)
   } else if ("career_habitchain" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
-    v(SAFE_L, t + 10, 24, SAFE_W);
+    v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W);
     const totalDays = [28, 29, 30, 31].includes(+a.habitDays) ? +a.habitDays : 30;
     const rows = Math.ceil(totalDays / 7);
     const cardH = 128 + rows * 92;
@@ -3577,13 +3649,10 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     const hmap = (a.habitMap && typeof a.habitMap === "object") ? a.habitMap : {};
     const hVal = d => { const v = hmap[d]; return v === 2 ? 2 : (v === 1 || v === true) ? 1 : 0; };
     // Dynamic legend balls explaining active colors (2 balls if 2 colors, 3 balls if 3 colors)
-    const usedSet = new Set();
-    for (let d = 1; d <= totalDays; d++) usedSet.add(hVal(d));
-    const lgItems = [];
-    if (usedSet.has(0) || usedSet.size < 2) lgItems.push({ c: "rgba(255,255,255,0.12)", s: "rgba(181,148,78,0.5)", lbl: a.habitLbl0 || "EMPTY" });
-    if (usedSet.has(1)) lgItems.push({ c: "#D4AF5A", s: "#F3DA8A", lbl: a.habitLbl1 || "DONE" });
-    if (usedSet.has(2)) lgItems.push({ c: "#E12D3F", s: "#FF7B87", lbl: a.habitLbl2 || "MISSED" });
-    if (lgItems.length === 1) lgItems.push({ c: "#D4AF5A", s: "#F3DA8A", lbl: a.habitLbl1 || "DONE" });
+    const lgItems = [
+      { c: "#D4AF5A", s: "#F3DA8A", lbl: a.habitLbl1 || "DONE" },
+      { c: "#E12D3F", s: "#FF7B87", lbl: a.habitLbl2 || "MISSED" }
+    ];
     if (lgItems.length >= 2) {
       e.save();
       let lx = SAFE_R - 42;
@@ -3627,8 +3696,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       shadow: !l,
       top: "rgba(122,13,24,0.42)"
     }), e.save(), e.font = "700 21px Inter,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "top", e.fillText(m, 540, 290, SAFE_W - 80), e.restore(), r && addHit("meta", SAFE_L + 40, 274, SAFE_W - 80, 52);
-    const t = y(SAFE_L + 54, 344, Math.min(86, b + 16), SAFE_W - 108, !0);
-    if (v(SAFE_L + 64, t + 24, 30, SAFE_W - 128, !0), "outro_poll" === i)[[f, E, "lbl1", "t1"], [g, A, "lbl2", "t2"]].forEach((([t, a, o, s], i) => {
+    const t = y(SAFE_L + 54, 344, b + 16, SAFE_W - 108, !0);
+    if (v(SAFE_L + 64, t + 24, Math.round(_ * 30 / 32), SAFE_W - 128, !0), "outro_poll" === i)[[f, E, "lbl1", "t1"], [g, A, "lbl2", "t2"]].forEach((([t, a, o, s], i) => {
       const n = SAFE_L + 54 + 436 * i;
       drawCard(e, n, 710, 408, 134, 22, {
         shadow: !l,
@@ -4214,16 +4283,19 @@ function renderContextDock() {
       state.activeSlot = l.idx || 0;
       const a = o.slots[state.activeSlot];
       const isMhSlot = "news_masthead" === getTpl().layout;
-      e.textContent = `Image Frame #${state.activeSlot+1}`, t.innerHTML = `${isMhSlot?'<button type="button" id="btnMhRmSlot" class="w-full py-2 mb-2 rounded-lg text-[11px] font-bold uppercase" style="background:rgba(58,5,11,0.75);border:1px solid #A61C28;color:#FF8E99;">Remove Image Frame</button>':""}${CURTAIN_FRAME_INFO[getTpl().layout] ? `<div class="text-[10px] px-2.5 py-1.5 rounded-lg mb-2" style="background:rgba(122,13,24,0.28);border:1px solid rgba(212,175,90,0.3);color:#F3DA8A;">${CURTAIN_FRAME_INFO[getTpl().layout]}</div>` : `<div class="text-[10px] mb-1.5" style="color:#9A9284;">Default locked frame (no frame size switching)</div>`}\n      <div class="flex gap-2">\n        <button id="ctxUpload" class="flex-1 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider" style="background:#3A050B;border:1px solid #D4AF5A;color:#F3DA8A;">${a.img?"Replace Photo":"Add Photo"}</button>\n        ${a.img?'<button id="ctxFit" class="px-3 py-2 rounded-lg text-xs font-bold uppercase" style="background:#1A1516;border:1px solid #B5944E;color:#F3DA8A;">Fit / Reset</button>':""}\n      </div>\n      \n      ${a.img?`\n      <div class="space-y-2.5">\n        <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Zoom</span><span id="vZ" class="tabular font-bold" style="color:#F3DA8A;">${Math.round(100*a.zoom)}%</span></div><input id="slZ" type="range" min="0.5" max="4" step="0.01" value="${a.zoom}" class="hzf-range"></div>\n        <div class="grid grid-cols-2 gap-3">\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Crop Left</span><span id="vCL" class="tabular font-bold" style="color:#F3DA8A;">${a.cropL}%</span></div><input id="slCL" type="range" min="0" max="45" value="${a.cropL}" class="hzf-range"></div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Crop Right</span><span id="vCR" class="tabular font-bold" style="color:#F3DA8A;">${a.cropR}%</span></div><input id="slCR" type="range" min="0" max="45" value="${a.cropR}" class="hzf-range"></div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Crop Top</span><span id="vCT" class="tabular font-bold" style="color:#F3DA8A;">${a.cropT}%</span></div><input id="slCT" type="range" min="0" max="45" value="${a.cropT}" class="hzf-range"></div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Crop Bottom</span><span id="vCB" class="tabular font-bold" style="color:#F3DA8A;">${a.cropB}%</span></div><input id="slCB" type="range" min="0" max="45" value="${a.cropB}" class="hzf-range"></div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Move X</span><span id="vX" class="tabular">${Math.round(a.x)}</span></div><input id="slX" type="range" min="-450" max="450" value="${a.x}" class="hzf-range"></div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Move Y</span><span id="vY" class="tabular">${Math.round(a.y)}</span></div><input id="slY" type="range" min="-450" max="450" value="${a.y}" class="hzf-range"></div>\n        </div>\n        <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Reddish Tint Opacity</span><span id="vT" class="tabular font-bold" style="color:#F3DA8A;">${a.redTint}%</span></div><input id="slT" type="range" min="0" max="100" value="${a.redTint}" class="hzf-range tint-range"></div>\n      </div>`:'<p class="text-[11px]" style="color:#9A9284;">After adding a photo, use 1 finger to drag, 2 fingers to pinch-zoom, or Crop Left / Right / Top / Bottom sliders.</p>'}`, document.getElementById("ctxUpload").onclick = () => document.getElementById("hiddenFile").click();
+      e.textContent = `Image Frame #${state.activeSlot+1}`, t.innerHTML = `${isMhSlot?'<button type="button" id="btnMhRmSlot" class="w-full py-2 mb-2 rounded-lg text-[11px] font-bold uppercase" style="background:rgba(58,5,11,0.75);border:1px solid #A61C28;color:#FF8E99;">Remove Image Frame</button>':""}${CURTAIN_FRAME_INFO[getTpl().layout] ? `<div class="text-[10px] px-2.5 py-1.5 rounded-lg mb-2" style="background:rgba(122,13,24,0.28);border:1px solid rgba(212,175,90,0.3);color:#F3DA8A;">${CURTAIN_FRAME_INFO[getTpl().layout]}</div>` : `<div class="text-[10px] mb-1.5" style="color:#9A9284;">Default locked frame (no frame size switching)</div>`}\n      <div class="flex gap-2">\n        <button id="ctxUpload" class="flex-1 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider" style="background:#3A050B;border:1px solid #D4AF5A;color:#F3DA8A;">${a.img?"Replace Photo":"Add Photo"}</button>\n        ${a.img?'<button id="ctxFit" class="px-3 py-2 rounded-lg text-xs font-bold uppercase" style="background:#1A1516;border:1px solid #B5944E;color:#F3DA8A;">Fit / Reset</button>':""}\n      </div>\n      \n      ${a.img?`\n      <div class="space-y-2.5">\n        <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Zoom</span><span id="vZ" class="tabular font-bold" style="color:#F3DA8A;">${Math.round(100*a.zoom)}%</span></div>${window.hzfGearSliderHTML("slZ",0.5,4,0.01,a.zoom)}</div>\n        <div class="grid grid-cols-2 gap-3">\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Crop Left</span><span id="vCL" class="tabular font-bold" style="color:#F3DA8A;">${a.cropL}%</span></div>${window.hzfGearSliderHTML("slCL",0,45,1,a.cropL)}</div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Crop Right</span><span id="vCR" class="tabular font-bold" style="color:#F3DA8A;">${a.cropR}%</span></div>${window.hzfGearSliderHTML("slCR",0,45,1,a.cropR)}</div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Crop Top</span><span id="vCT" class="tabular font-bold" style="color:#F3DA8A;">${a.cropT}%</span></div>${window.hzfGearSliderHTML("slCT",0,45,1,a.cropT)}</div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Crop Bottom</span><span id="vCB" class="tabular font-bold" style="color:#F3DA8A;">${a.cropB}%</span></div>${window.hzfGearSliderHTML("slCB",0,45,1,a.cropB)}</div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Move X</span><span id="vX" class="tabular">${Math.round(a.x)}</span></div>${window.hzfGearSliderHTML("slX",-450,450,1,a.x)}</div>\n          <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Move Y</span><span id="vY" class="tabular">${Math.round(a.y)}</span></div>${window.hzfGearSliderHTML("slY",-450,450,1,a.y)}</div>\n        </div>\n        <div><div class="flex justify-between text-[11px] mb-1"><span style="color:#D9C598;">Reddish Tint Opacity</span><span id="vT" class="tabular font-bold" style="color:#F3DA8A;">${a.redTint}%</span></div>${window.hzfGearSliderHTML("slT",0,100,1,a.redTint,"gsl-tint")}</div>\n      </div>`:'<p class="text-[11px]" style="color:#9A9284;">After adding a photo, use 1 finger to drag, 2 fingers to pinch-zoom, or Crop Left / Right / Top / Bottom sliders.</p>'}`, document.getElementById("ctxUpload").onclick = () => document.getElementById("hiddenFile").click();
       const r = document.getElementById("ctxFit");
       r && (r.onclick = () => {
         a.zoom = 1, a.x = 0, a.y = 0, a.cropL = 0, a.cropR = 0, a.cropT = 0, a.cropB = 0, renderContextDock(), redraw(), saveState(!0)
       });
       const s = (e, t, l, o = "") => {
-        const r = document.getElementById(e);
-        r && (r.oninput = () => {
-          a[t] = +r.value, document.getElementById(l).textContent = `${"zoom"===t?Math.round(100*a[t]):Math.round(a[t])}${o}`, redraw(), saveState()
-        })
+        window.hzfBindGearSlider(e, (val, commit) => {
+          a[t] = +val;
+          const lblEl = document.getElementById(l);
+          lblEl && (lblEl.textContent = `${"zoom"===t?Math.round(100*a[t]):Math.round(a[t])}${o}`);
+          redraw();
+          saveState(!!commit);
+        });
       };
       const mhRm = document.getElementById("btnMhRmSlot"); mhRm && (mhRm.onclick = () => { o.showMastheadImg = !1; state.selected = null; renderContextDock(); redraw(); saveState(!0); });
       s("slZ", "zoom", "vZ", "%"), s("slCL", "cropL", "vCL", "%"), s("slCR", "cropR", "vCR", "%"), s("slCT", "cropT", "vCT", "%"), s("slCB", "cropB", "vCB", "%"), s("slX", "x", "vX"), s("slY", "y", "vY"), s("slT", "redTint", "vT", "%");
@@ -4243,17 +4315,17 @@ function renderContextDock() {
           const yw = document.createElement("div");
           yw.className = "space-y-1 pt-2";
           const curY = typeof o.badgeY === "number" ? o.badgeY : 916;
-          yw.innerHTML = `<div class="flex justify-between text-[11px]"><span style="color:#9A9284;">Move Up / Down</span><span class="font-bold tabular" id="vBdY" style="color:#F3DA8A;">${curY}px</span></div><input type="range" id="slBdY" min="260" max="1020" value="${curY}" class="w-full accent-[#D4AF5A]">`;
+          yw.innerHTML = `<div class="flex justify-between text-[11px]"><span style="color:#9A9284;">Move Up / Down</span><span class="font-bold tabular" id="vBdY" style="color:#F3DA8A;">${curY}px</span></div>${window.hzfGearSliderHTML("slBdY",260,1020,2,curY)}`;
           t.appendChild(yw);
-          document.getElementById("slBdY").oninput = ev => { o.badgeY = +ev.target.value; document.getElementById("vBdY").textContent = o.badgeY + "px"; redraw(); saveState(); };
+          window.hzfBindGearSlider("slBdY", (val, commit) => { o.badgeY = +val; document.getElementById("vBdY").textContent = Math.round(o.badgeY) + "px"; redraw(); saveState(!!commit); });
         })(),
         "badge" === l.type && "curtain_rank" === getTpl().layout && (() => {
           const ow = document.createElement("div");
           ow.className = "space-y-1 pt-2";
           const curOp = typeof o.badgeOpacity === "number" ? o.badgeOpacity : 100;
-          ow.innerHTML = `<div class="flex justify-between text-[11px]"><span style="color:#9A9284;">Opacity</span><span class="font-bold tabular" id="vBdOp" style="color:#F3DA8A;">${curOp}%</span></div><input type="range" id="slBdOp" min="0" max="100" value="${curOp}" class="w-full accent-[#D4AF5A]">`;
+          ow.innerHTML = `<div class="flex justify-between text-[11px]"><span style="color:#9A9284;">Opacity</span><span class="font-bold tabular" id="vBdOp" style="color:#F3DA8A;">${curOp}%</span></div>${window.hzfGearSliderHTML("slBdOp",0,100,1,curOp)}`;
           t.appendChild(ow);
-          document.getElementById("slBdOp").oninput = ev => { o.badgeOpacity = +ev.target.value; document.getElementById("vBdOp").textContent = o.badgeOpacity + "%"; redraw(); saveState(); };
+          window.hzfBindGearSlider("slBdOp", (val, commit) => { o.badgeOpacity = +val; document.getElementById("vBdOp").textContent = Math.round(o.badgeOpacity) + "%"; redraw(); saveState(!!commit); });
         })(),
         "quote" === l.type && "curtain_quote" === getTpl().layout && (() => {
           const qw = document.createElement("div");
@@ -4262,17 +4334,17 @@ function renderContextDock() {
           const curG = o.quoteGlyph !== undefined ? o.quoteGlyph : "“";
           const curS = typeof o.quoteIconScale === "number" ? o.quoteIconScale : 100;
           const curY = typeof o.quoteIconY === "number" ? o.quoteIconY : 948;
-          qw.innerHTML = `<div class="text-[11px] font-bold uppercase" style="color:#D9C598;">Quote Icon Variation</div><div class="grid grid-cols-5 gap-1">${glyphs.map(([g,lbl])=>`<button type="button" data-qglyph="${g}" class="py-1.5 rounded-lg text-sm font-bold" style="background:${curG===g?"rgba(122,13,24,0.85)":"rgba(255,255,255,0.04)"};border:1px solid ${curG===g?"#F3DA8A":"rgba(181,148,78,0.22)"};color:#F3DA8A;">${lbl}</button>`).join("")}</div><div class="space-y-1"><div class="flex justify-between text-[11px]"><span style="color:#9A9284;">Icon Scale</span><span class="font-bold tabular" id="vQIS" style="color:#F3DA8A;">${curS}%</span></div><input type="range" id="slQIS" min="40" max="200" value="${curS}" class="w-full accent-[#D4AF5A]"></div><div class="space-y-1"><div class="flex justify-between text-[11px]"><span style="color:#9A9284;">Icon Up / Down</span><span class="font-bold tabular" id="vQIY" style="color:#F3DA8A;">${curY}px</span></div><input type="range" id="slQIY" min="250" max="1060" value="${curY}" class="w-full accent-[#D4AF5A]"></div>`;
+          qw.innerHTML = `<div class="text-[11px] font-bold uppercase" style="color:#D9C598;">Quote Icon Variation</div><div class="grid grid-cols-5 gap-1">${glyphs.map(([g,lbl])=>`<button type="button" data-qglyph="${g}" class="py-1.5 rounded-lg text-sm font-bold" style="background:${curG===g?"rgba(122,13,24,0.85)":"rgba(255,255,255,0.04)"};border:1px solid ${curG===g?"#F3DA8A":"rgba(181,148,78,0.22)"};color:#F3DA8A;">${lbl}</button>`).join("")}</div><div class="space-y-1"><div class="flex justify-between text-[11px]"><span style="color:#9A9284;">Icon Scale</span><span class="font-bold tabular" id="vQIS" style="color:#F3DA8A;">${curS}%</span></div>${window.hzfGearSliderHTML("slQIS",40,200,2,curS)}</div><div class="space-y-1"><div class="flex justify-between text-[11px]"><span style="color:#9A9284;">Icon Up / Down</span><span class="font-bold tabular" id="vQIY" style="color:#F3DA8A;">${curY}px</span></div>${window.hzfGearSliderHTML("slQIY",250,1060,2,curY)}</div>`;
           t.appendChild(qw);
           qw.querySelectorAll("[data-qglyph]").forEach(btn => btn.onclick = () => { o.quoteGlyph = btn.dataset.qglyph; renderContextDock(); redraw(); saveState(true); });
-          document.getElementById("slQIS").oninput = ev => { o.quoteIconScale = +ev.target.value; document.getElementById("vQIS").textContent = o.quoteIconScale + "%"; redraw(); saveState(); };
-          document.getElementById("slQIY").oninput = ev => { o.quoteIconY = +ev.target.value; document.getElementById("vQIY").textContent = o.quoteIconY + "px"; redraw(); saveState(); };
+          window.hzfBindGearSlider("slQIS", (val, commit) => { o.quoteIconScale = +val; document.getElementById("vQIS").textContent = Math.round(o.quoteIconScale) + "%"; redraw(); saveState(!!commit); });
+          window.hzfBindGearSlider("slQIY", (val, commit) => { o.quoteIconY = +val; document.getElementById("vQIY").textContent = Math.round(o.quoteIconY) + "px"; redraw(); saveState(!!commit); });
         })(),
         "lbl1" === l.type && "career_habitchain" === getTpl().layout && (() => {
           const dw = document.createElement("div");
           dw.className = "space-y-1.5 pt-2";
           const curD = [28,29,30,31].includes(+o.habitDays) ? +o.habitDays : 30;
-          dw.innerHTML = `<div class="text-[11px] font-bold uppercase" style="color:#D9C598;">Days in Month</div><div class="grid grid-cols-4 gap-1.5">${[28,29,30,31].map(d=>`<button type="button" data-hdays="${d}" class="py-1.5 rounded-lg text-xs font-bold" style="background:${curD===d?"rgba(122,13,24,0.85)":"rgba(255,255,255,0.04)"};border:1px solid ${curD===d?"#F3DA8A":"rgba(181,148,78,0.22)"};color:#F3DA8A;">${d}</button>`).join("")}</div><div class="text-[11px] font-bold uppercase pt-2" style="color:#D9C598;">Legend Ball Labels (Tap days: Empty → Yellow → Red)</div><div class="grid grid-cols-3 gap-1.5"><input id="hl0" value="${esc(o.habitLbl0||"EMPTY")}" placeholder="Empty" class="rounded px-2 py-1 text-[10px] font-bold uppercase outline-none" style="background:#171314;border:1px solid rgba(181,148,78,0.3);color:#D9C598;"><input id="hl1" value="${esc(o.habitLbl1||"DONE")}" placeholder="Yellow" class="rounded px-2 py-1 text-[10px] font-bold uppercase outline-none" style="background:#171314;border:1px solid #D4AF5A;color:#F3DA8A;"><input id="hl2" value="${esc(o.habitLbl2||"MISSED")}" placeholder="Red" class="rounded px-2 py-1 text-[10px] font-bold uppercase outline-none" style="background:#171314;border:1px solid #E12D3F;color:#FF8E99;"></div>`;
+          dw.innerHTML = `<div class="text-[11px] font-bold uppercase" style="color:#D9C598;">Days in Month</div><div class="grid grid-cols-4 gap-1.5">${[28,29,30,31].map(d=>`<button type="button" data-hdays="${d}" class="py-1.5 rounded-lg text-xs font-bold" style="background:${curD===d?"rgba(122,13,24,0.85)":"rgba(255,255,255,0.04)"};border:1px solid ${curD===d?"#F3DA8A":"rgba(181,148,78,0.22)"};color:#F3DA8A;">${d}</button>`).join("")}</div><div class="text-[11px] font-bold uppercase pt-2" style="color:#D9C598;">Legend Ball Labels (Yellow &amp; Red)</div><div class="grid grid-cols-2 gap-1.5"><input id="hl1" value="${esc(o.habitLbl1||"DONE")}" placeholder="Yellow" class="rounded px-2 py-1 text-[10px] font-bold uppercase outline-none" style="background:#171314;border:1px solid #D4AF5A;color:#F3DA8A;"><input id="hl2" value="${esc(o.habitLbl2||"MISSED")}" placeholder="Red" class="rounded px-2 py-1 text-[10px] font-bold uppercase outline-none" style="background:#171314;border:1px solid #E12D3F;color:#FF8E99;"></div>`;
           t.appendChild(dw);
           dw.querySelectorAll("[data-hdays]").forEach(btn => btn.onclick = () => { o.habitDays = +btn.dataset.hdays; renderContextDock(); redraw(); saveState(true); });
           ["0","1","2"].forEach(k => { const el = document.getElementById("hl"+k); el && (el.oninput = () => { o["habitLbl"+k] = el.value; redraw(); saveState(); }); });
@@ -4318,11 +4390,44 @@ function renderContextDock() {
         }
       }
     } else if ("counter" === l.type) {
-      e.textContent = `Counter (${o.counterCur} / ${o.counterTot})`, t.innerHTML = `<div class="flex items-center gap-2"><input id="cCur" type="number" min="0" max="999" inputmode="numeric" value="${o.counterCur}" aria-label="Current slide" class="flex-1 rounded-lg p-2.5 text-center text-sm font-bold tabular outline-none" style="background:#171314;border:1px solid #D4AF5A;color:#F3DA8A;"><span class="font-bold text-base" style="color:#9A9284;">/</span><input id="cTot" type="number" min="1" max="999" inputmode="numeric" value="${o.counterTot}" aria-label="Total slides" class="flex-1 rounded-lg p-2.5 text-center text-sm font-bold tabular outline-none" style="background:#171314;border:1px solid #B5944E;color:#F2EFE9;"></div>`;
-      const syncC = () => {
-        o.counterCur = Math.max(0, parseInt(document.getElementById("cCur").value, 10) || 0), o.counterTot = Math.max(1, parseInt(document.getElementById("cTot").value, 10) || 1), e.textContent = `Counter (${o.counterCur} / ${o.counterTot})`, redraw(), saveState()
+      if (!o.counterBtn || typeof o.counterBtn !== "object") o.counterBtn = { a: "", img: null };
+      const cCur = Math.max(0, parseInt(o.counterCur, 10) || 0);
+      const cTot = Math.max(1, parseInt(o.counterTot, 10) || 1);
+      const emU = !o.counterBtn.img && typeof hzfEmojiUrl === "function" ? hzfEmojiUrl(o.counterBtn.a) : "";
+      const previewHTML = o.counterBtn.img ? `<img src="${o.counterBtn.img}" class="w-full h-full object-cover rounded-full">` : (emU ? `<img src="${emU}" class="w-7 h-7 object-contain">` : esc((o.counterBtn.a && String(o.counterBtn.a).trim()) ? o.counterBtn.a : String(cCur)));
+      e.textContent = `Slider & Button (${cCur} / ${cTot})`;
+      t.innerHTML = `<div class="space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-[11px] font-bold uppercase" style="color:#D9C598;">Progress Slider</div>
+          <span id="vProgPos" class="text-[11px] font-bold tabular" style="color:#F3DA8A;">${cCur} / ${cTot}</span>
+        </div>
+        ${window.hzfGearSliderHTML("slProgBar", 0, cTot, 1, Math.min(cCur, cTot))}
+        <div class="flex items-center gap-2">
+          <span class="text-[10px] font-bold uppercase shrink-0" style="color:#9A9284;">Total Slides</span>
+          <input id="cTot" type="number" min="1" max="999" inputmode="numeric" value="${cTot}" class="w-20 rounded-lg px-2 py-1.5 text-center text-xs font-bold tabular outline-none" style="background:#171314;border:1px solid #B5944E;color:#F2EFE9;">
+          <button type="button" id="btnPickCounterBtn" class="flex-1 flex items-center justify-center gap-2 py-1.5 px-2.5 rounded-lg text-[11px] font-bold uppercase" style="background:#3A050B;border:1px solid #D4AF5A;color:#F3DA8A;">
+            <span class="w-6 h-6 rounded-full inline-flex items-center justify-center overflow-hidden" style="background:#140D0E;border:1px solid #F3DA8A;">${previewHTML}</span>
+            <span>Button Icon / Text</span>
+          </button>
+        </div>
+      </div>`;
+      window.hzfBindGearSlider("slProgBar", (val, commit) => {
+        o.counterCur = Math.max(0, Math.round(val));
+        const totNow = Math.max(1, parseInt(o.counterTot, 10) || 1);
+        document.getElementById("vProgPos").textContent = `${o.counterCur} / ${totNow}`;
+        e.textContent = `Slider & Button (${o.counterCur} / ${totNow})`;
+        redraw();
+        saveState(!!commit);
+      });
+      document.getElementById("cTot").oninput = () => {
+        o.counterTot = Math.max(1, parseInt(document.getElementById("cTot").value, 10) || 1);
+        if (o.counterCur > o.counterTot) o.counterCur = o.counterTot;
+        renderContextDock(); redraw(); saveState();
       };
-      document.getElementById("cCur").oninput = syncC, document.getElementById("cTot").oninput = syncC
+      document.getElementById("btnPickCounterBtn").onclick = () => {
+        buzz(6);
+        window.openUniversalBadgePicker(t, [o.counterBtn], 0, "Slider Button", () => { renderContextDock(); redraw(); saveState(true); });
+      };
     } else if ("icon" === l.type) e.textContent = "Hero Gold Icon", t.innerHTML = `<div class="grid grid-cols-5 gap-1.5">${OUTRO_ICONS.map((e=>`<button data-pick-icon="${e.id}" class="p-2 rounded-xl flex flex-col items-center gap-1" style="background:${state.outroIcon===e.id?"#3A050B":"#171314"};border:1.5px solid ${state.outroIcon===e.id?"#D4AF5A":"rgba(181,148,78,0.22)"};"><img src="${svgIconUrl(e.id)}" class="w-8 h-8 object-contain"><span class="text-[9px] font-bold uppercase">${e.label}</span></button>`)).join("")}</div>`, t.querySelectorAll("[data-pick-icon]").forEach((e => e.onclick = () => {
       state.outroIcon = e.dataset.pickIcon;
       const t = OUTRO_ICONS.find((e => e.id === state.outroIcon));
@@ -4524,7 +4629,7 @@ function renderContextDock() {
               lbl: ["Symbol", "Name", "Meaning"]
             },
             sci_experiment: {
-              max: 5,
+              max: 6,
               lbl: ["Num", "Label", "Description"]
             },
             tech_stack: {
@@ -4576,7 +4681,7 @@ function renderContextDock() {
             trend_radar: {
               max: 4,
               fixed: 1,
-              lbl: ["Quadrant", "Subtitle"]
+              lbl: ["Quadrant", "Subtitle", "Description"]
             },
             trend_velocity: {
               max: 6,
@@ -5384,10 +5489,24 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   }
 </style>
 
+<style>
+#jadoonAiGuideBtn{height:24px;padding:0 8px;border-radius:7px;background:rgba(212,175,90,0.14);border:1px solid rgba(212,175,90,0.45);color:#F3DA8A;font-size:10px;font-weight:800;letter-spacing:0.04em;cursor:pointer;}
+#jadoonAiGuideBtn.active{background:#7A0D18;border-color:#F3DA8A;}
+#jadoonAiGuide{display:none;margin-top:8px;max-height:240px;overflow-y:auto;border-radius:10px;padding:8px;background:rgba(8,6,7,0.92);border:1px solid rgba(212,175,90,0.28);}
+#jadoonAiGuide.open{display:block;}
+.jai-g-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:6px;}
+.jai-g-cat{font-size:9.5px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#D4AF5A;margin:7px 0 4px;}
+.jai-g-row{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;padding:5px 6px;border-radius:7px;background:rgba(255,255,255,0.035);border:1px solid rgba(181,148,78,0.16);margin-bottom:4px;}
+.jai-g-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;color:#F3DA8A;white-space:pre-wrap;word-break:break-word;flex:1;}
+.jai-g-desc{font-size:9.5px;color:#B9B0A0;margin-top:2px;font-family:Inter,sans-serif;}
+.jai-copy-btn{flex:0 0 auto;padding:3px 7px;border-radius:6px;background:rgba(58,5,11,0.85);border:1px solid rgba(212,175,90,0.42);color:#F3DA8A;font-size:9.5px;font-weight:800;cursor:pointer;}
+.jai-copy-btn.ok{background:#1F5F4B;border-color:#5CE0B8;color:#E7FFF7;}
+</style>
 <div id="jadoonAiPanel" role="dialog" aria-label="Jadoon AI">
   <div class="jai-hdr">
     <div class="jai-title"><span>JADOON AI</span></div>
     <div class="jai-controls">
+      <button type="button" id="jadoonAiGuideBtn" title="View & copy all commands">Commands</button>
       <button type="button" id="jadoonAiPower" class="jai-power">ON</button>
       <button type="button" id="jadoonAiClose" class="jai-close" aria-label="Close">✕</button>
     </div>
@@ -5401,6 +5520,13 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     <div id="jadoonAiStatus">Ready</div>
     <div class="jai-prog-track"><div id="jadoonAiProgFill"></div></div>
     <div id="jadoonAiProgPct">0%</div>
+  </div>
+  <div id="jadoonAiGuide" aria-label="JADOON AI Complete Command Guide">
+    <div class="jai-g-top">
+      <span style="font-size:10px;font-weight:800;color:#F3DA8A;text-transform:uppercase;">All App Commands (1-Click Copy)</span>
+      <button type="button" id="jaiCopyAllBtn" class="jai-copy-btn">Copy All</button>
+    </div>
+    <div id="jadoonAiGuideBody"></div>
   </div>
 </div>
 
@@ -5417,6 +5543,107 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   const statusEl = document.getElementById("jadoonAiStatus");
   const progFill = document.getElementById("jadoonAiProgFill");
   const progPct = document.getElementById("jadoonAiProgPct");
+  const guideBtn = document.getElementById("jadoonAiGuideBtn");
+  const guideBox = document.getElementById("jadoonAiGuide");
+  const guideBody = document.getElementById("jadoonAiGuideBody");
+  const copyAllBtn = document.getElementById("jaiCopyAllBtn");
+
+  const JAI_COMMANDS = [
+    ["Template & Slider Button", [
+      ["Template: #27", "Opens slide design #01 to #80 automatically from any screen."],
+      ["Page: 2/6", "Moves the top gold progress bar slider to slide 2 of 6."],
+      ["Page Button: 2", "Sets custom number, letter, or emoji inside the top-right slider button (no scale)."]
+    ]],
+    ["Text & Layout Controls", [
+      ["Headline Text: YOUR TITLE (64px, Center)", "Changes main headline text, size (32-130px), and alignment (Left/Center/Right/Auto)."],
+      ["Small Text: Short note here (28px, Left)", "Changes small sub-text, size (16-64px), and alignment (uncapped scaling)."],
+      ["Badge: CINEMA", "Changes top-left badge text (fixed scale everywhere) or hero drop badge on #07/#08."],
+      ["Badge Y: 916", "Moves the hero drop badge up/down on #07."],
+      ["Badge Opacity: 80", "Sets hero rank number opacity (0-100%) on #08."],
+      ["Meta: SOURCE: DATA", "Changes meta note line (also edits text under #28 vertical bar graph & #55 Recommended pill)."],
+      ["Recommended: BEST PICK", "Changes the gold pill text on #55 Plan A/B/C middle card."],
+      ["Quote: Your line here", "Changes quote text."],
+      ["Quote Style: bar", "Switches #21 Editorial Quote between bar and hero style."],
+      ["Label 1: SIDE A", "Changes Label 1 / Left Pill / Month name on #79."],
+      ["Label 2: SIDE B", "Changes Label 2 / Right Pill."],
+      ["Title 1: OPTION A", "Changes Title 1 / Option A."],
+      ["Title 2: OPTION B", "Changes Title 2 / Option B."]
+    ]],
+    ["Text Scale Controls (Gear Dial 50%–200%)", [
+      ["Headline Scale: 120%", "Scales ONLY Headline text (50-200%, no max cap in layouts)."],
+      ["Small Text Scale: 110%", "Scales ONLY Small Text (50-200%, no max cap in layouts)."],
+      ["Label 1 Scale: 100%", "Scales ONLY Label 1 text."],
+      ["Label 2 Scale: 100%", "Scales ONLY Label 2 text."],
+      ["Title 1 Scale: 100%", "Scales ONLY Title 1 text."],
+      ["Title 2 Scale: 100%", "Scales ONLY Title 2 text."],
+      ["Meta Scale: 100%", "Scales ONLY Meta / #28 under-graph text."],
+      ["Quote Scale: 100%", "Scales ONLY Quote text."],
+      ["Graph Text Scale: 100%", "Scales ONLY graph, bar, donut, and card text."],
+      ["Text Scale: 125%", "Scales ONLY whichever scalable text is currently selected on the slide."]
+    ]],
+    ["Cards, Graphs, Tables & KPIs", [
+      ["Card 1: 01 | TITLE | Description", "Sets Card 1..6 fields (Field 1 | Field 2 | Field 3). #40 shows Field 3, #44 supports up to 6 cards."],
+      ["Box 1: LABEL | 42K | +18%", "Sets KPI Box 1..3 on #32 (Label | Value | Change)."],
+      ["Bar Icons: ON", "Turns left badge icons ON or OFF on #27 Horizontal Bars."],
+      ["Bar 1: A | LABEL | 65", "Sets Bar 1..7 on #27/#28/#30 (Icon | Label | Value). #27 shows value only (no %)."],
+      ["Cols: COL A | COL B | COL C", "Sets column headers on #31 Data Matrix."],
+      ["Row 1: Val 1 | Val 2 | Val 3", "Sets table Row 1..6 on #31 Data Matrix."],
+      ["Graph Shadow: ON", "Turns subtle graph text shadow ON or OFF."]
+    ]],
+    ["App Sliders & Manual Controls", [
+      ["Gear Knob Drag / − / +", "All sliders (Text Scale, Zoom, Crop, Move X/Y, Red Tint, Badge Y/Opacity, Quote Icon, Progress Bar) move ONLY via the indicator knob or −/+ buttons."],
+      ["#79 Habit Streak Days", "Tap any day tile to cycle Empty → Yellow → Red. Legend shows Yellow & Red only."]
+    ]],
+    ["JSON Mode Example", [
+      ['{"template":30,"page":"3/6","headline":"BUDGET","bars":[{"label":"NEED","value":50},{"label":"WANT","value":30},{"label":"SAVE","value":20}]}', "Supports full JSON keys: template, page, counterBtn, headline, subheadline, headlineSize, subSize, headAlign, subAlign, badge, badgeY, badgeOpacity, meta, quote, quoteStyle, lbl1, lbl2, t1, t2, kpis, bars, showBarIcons, tableCols, tableRows, listItems, cards, trendName1, trendName2, trendLabels, trendSeries1, trendSeries2, habitMap, graphShadow, and per-element scale keys."]
+    ]]
+  ];
+
+  function copyText(txt, btn) {
+    const done = () => {
+      if (!btn) return;
+      const old = btn.textContent;
+      btn.textContent = "Copied!";
+      btn.classList.add("ok");
+      setTimeout(() => { btn.textContent = old; btn.classList.remove("ok"); }, 1200);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done).catch(() => {
+        const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); } catch (_) {}
+        document.body.removeChild(ta); done();
+      });
+    } else {
+      const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      document.body.removeChild(ta); done();
+    }
+  }
+
+  function renderGuide() {
+    if (!guideBody) return;
+    guideBody.innerHTML = JAI_COMMANDS.map(([cat, rows]) =>
+      `<div class="jai-g-cat">${cat}</div>` + rows.map(([cmd, desc]) =>
+        `<div class="jai-g-row"><div style="min-width:0;flex:1;"><div class="jai-g-code">${cmd.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</div><div class="jai-g-desc">${desc}</div></div><button type="button" class="jai-copy-btn" data-copy-cmd="${cmd.replace(/"/g,"&quot;")}">Copy</button></div>`
+      ).join("")
+    ).join("");
+    guideBody.querySelectorAll("[data-copy-cmd]").forEach(btn => {
+      btn.onclick = () => copyText(btn.dataset.copyCmd, btn);
+    });
+  }
+  if (guideBtn && guideBox) {
+    guideBtn.onclick = () => {
+      const open = guideBox.classList.toggle("open");
+      guideBtn.classList.toggle("active", open);
+      if (open && !guideBody.hasChildNodes()) renderGuide();
+    };
+  }
+  if (copyAllBtn) {
+    copyAllBtn.onclick = () => {
+      const all = JAI_COMMANDS.map(([cat, rows]) => `=== ${cat} ===\n` + rows.map(([c, d]) => `${c}  # ${d}`).join("\n")).join("\n\n");
+      copyText(all, copyAllBtn);
+    };
+  }
 
   let enabled = localStorage.getItem("jadoonAiEnabled") !== "false";
   let nagTimer = null;
@@ -5602,12 +5829,14 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
         if (typeof obj.subAlign === "string") { total++; d.subAlign = obj.subAlign.toLowerCase(); done++; }
         if (typeof obj.badgeY === "number") { total++; d.badgeY = obj.badgeY; done++; }
         if (typeof obj.badgeOpacity === "number") { total++; d.badgeOpacity = Math.max(0, Math.min(100, obj.badgeOpacity)); done++; }
-        ["headlineScale", "subScale", "badgeScale", "lbl1Scale", "lbl2Scale", "t1Scale", "t2Scale", "metaScale", "quoteScale", "counterScale", "graphTextScale"].forEach(k => {
+        ["headlineScale", "subScale", "badgeScale", "lbl1Scale", "lbl2Scale", "t1Scale", "t2Scale", "metaScale", "quoteScale", "graphTextScale"].forEach(k => {
           if (typeof obj[k] === "number") { total++; d[k] = Math.max(50, Math.min(200, Math.round(obj[k]))); done++; }
         });
         if (typeof obj.graphShadow === "boolean") { total++; d.graphShadow = obj.graphShadow; done++; }
         if (typeof obj.showBarIcons === "boolean") { total++; d.showBarIcons = obj.showBarIcons; done++; }
         if (obj.habitMap && typeof obj.habitMap === "object") { total++; d.habitMap = obj.habitMap; done++; }
+        if (obj.counterBtn && typeof obj.counterBtn === "object") { total++; d.counterBtn = { a: String(obj.counterBtn.a || ""), img: obj.counterBtn.img || null }; done++; }
+        else if (typeof obj.counterBtn === "string" || typeof obj.counterBtn === "number") { total++; d.counterBtn = { a: String(obj.counterBtn), img: null }; done++; }
         if (typeof obj.page === "string") { const pm = obj.page.match(/(\d+)\s*\/\s*(\d+)/); if (pm) { total++; d.counterCur = pm[1].padStart(2, "0"); d.counterTot = pm[2].padStart(2, "0"); done++; } }
         return { done, total };
       } catch (err) {
@@ -5658,6 +5887,10 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
         total++; d.badge = stripMdAndNotes(m[1]); done++;
       } else if ((m = cleanLine.match(/^(?:page|counter)\s*:\s*(\d+)\s*(?:\/|of)\s*(\d+)/i))) {
         total++; d.counterCur = String(m[1]).padStart(2, "0"); d.counterTot = String(m[2]).padStart(2, "0"); done++;
+      } else if ((m = cleanLine.match(/^(?:page\s*button|counter\s*button|slider\s*button)\s*:\s*(.+)$/i))) {
+        total++; if (!d.counterBtn || typeof d.counterBtn !== "object") d.counterBtn = { a: "", img: null }; d.counterBtn.img = null; d.counterBtn.a = stripMdAndNotes(m[1]); done++;
+      } else if ((m = cleanLine.match(/^(?:recommended|plan\s*badge)\s*:\s*(.+)$/i))) {
+        total++; d.meta = stripMdAndNotes(m[1]); done++;
       } else if ((m = cleanLine.match(/^meta\s*:\s*(.+)$/i))) {
         total++; d.meta = stripMdAndNotes(m[1]); done++;
       } else if ((m = cleanLine.match(/^quote\s*style\s*:\s*(bar|hero)/i))) {
@@ -5723,7 +5956,6 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
         [/^(?:title|t)\s*(?:2|b)\s*scale\s*:\s*(\d+)/i, "t2Scale"],
         [/^meta\s*(?:text\s*)?scale\s*:\s*(\d+)/i, "metaScale"],
         [/^quote\s*(?:text\s*)?scale\s*:\s*(\d+)/i, "quoteScale"],
-        [/^counter\s*(?:text\s*)?scale\s*:\s*(\d+)/i, "counterScale"],
         [/^graph\s*(?:text\s*)?scale\s*:\s*(\d+)/i, "graphTextScale"]
       ];
       for (const [rx, key] of perScaleMap) {
@@ -5815,20 +6047,128 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     return Math.max(MIN_SC, Math.min(MAX_SC, n));
   }
 
+  // === Universal Gear Slider Engine (ONLY movable via knob or -/+ buttons) ===
+  window.hzfGearSliderHTML = function(id, min, max, step, val, extraClass) {
+    const mn = Number(min), mx = Number(max), st = Number(step) || 1;
+    const v = Math.max(mn, Math.min(mx, Number(val)));
+    const pct = mx > mn ? ((v - mn) / (mx - mn)) * 100 : 0;
+    return `<div class="gsl-wrap ${extraClass || ""}" id="${id}" data-min="${mn}" data-max="${mx}" data-step="${st}" data-val="${v}"><button type="button" class="gsl-btn gsl-minus" aria-label="Decrease">−</button><div class="gsl-track"><div class="gsl-fill" style="width:${pct.toFixed(2)}%;"></div><div class="gsl-ticks"></div><div class="gsl-knob" style="left:${pct.toFixed(2)}%;"></div></div><button type="button" class="gsl-btn gsl-plus" aria-label="Increase">+</button></div>`;
+  };
+  window.hzfBindGearSlider = function(id, onChange) {
+    const wrap = document.getElementById(id);
+    if (!wrap) return;
+    const mn = parseFloat(wrap.dataset.min), mx = parseFloat(wrap.dataset.max), st = parseFloat(wrap.dataset.step) || 1;
+    let cur = Math.max(mn, Math.min(mx, parseFloat(wrap.dataset.val) || 0));
+    const track = wrap.querySelector(".gsl-track");
+    const fill = wrap.querySelector(".gsl-fill");
+    const knob = wrap.querySelector(".gsl-knob");
+    const btnM = wrap.querySelector(".gsl-minus");
+    const btnP = wrap.querySelector(".gsl-plus");
+    const snap = (v) => {
+      const clamped = Math.max(mn, Math.min(mx, v));
+      const stepped = mn + Math.round((clamped - mn) / st) * st;
+      return Math.max(mn, Math.min(mx, Number(stepped.toFixed(4))));
+    };
+    const render = (v) => {
+      cur = snap(v);
+      wrap.dataset.val = String(cur);
+      const pct = mx > mn ? ((cur - mn) / (mx - mn)) * 100 : 0;
+      if (fill) fill.style.width = `${pct.toFixed(2)}%`;
+      if (knob) knob.style.left = `${pct.toFixed(2)}%`;
+    };
+    const emit = (v, commit) => { render(v); if (typeof onChange === "function") onChange(cur, !!commit); };
+    // ONLY knob drag controls the slider (track itself has pointer-events: none)
+    if (knob && track) {
+      let dragging = false;
+      const fromX = (clientX) => {
+        const rect = track.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+        return mn + ratio * (mx - mn);
+      };
+      knob.addEventListener("pointerdown", (ev) => {
+        ev.preventDefault(); ev.stopPropagation();
+        dragging = true;
+        knob.setPointerCapture(ev.pointerId);
+      });
+      knob.addEventListener("pointermove", (ev) => {
+        if (!dragging) return;
+        emit(fromX(ev.clientX), false);
+      });
+      const done = (ev) => {
+        if (!dragging) return;
+        dragging = false;
+        try { knob.releasePointerCapture(ev.pointerId); } catch (_) {}
+        emit(cur, true);
+      };
+      knob.addEventListener("pointerup", done);
+      knob.addEventListener("pointercancel", done);
+    }
+    if (btnM) btnM.addEventListener("click", () => emit(cur - st, true));
+    if (btnP) btnP.addEventListener("click", () => emit(cur + st, true));
+    render(cur);
+  };
+
+  // === Universal Badge Picker (A-Z, 1-9, Custom Emoji, Image) ===
+  window.openUniversalBadgePicker = function(container, arr, idx, titleLabel, onDone) {
+    const o = arr[idx];
+    let mode = o.img ? "img" : (typeof resolveCustomEmoji === "function" && resolveCustomEmoji(o.a) ? "em" : "az");
+    const draw = () => {
+      const isImg = mode === "img";
+      const gridHTML = isImg
+        ? `<div class="rounded-xl p-3 flex flex-col items-center gap-2.5" style="background:#0F0C0D;border:1px dashed rgba(212,175,90,0.42);">
+            ${o.img ? `<img src="${o.img}" class="w-16 h-16 rounded-full object-cover" style="border:2px solid #F3DA8A;">` : `<div class="w-16 h-16 rounded-full flex items-center justify-center text-[10px] font-bold uppercase" style="background:#1A1315;border:1px solid rgba(181,148,78,0.35);color:#9A9284;">No Image</div>`}
+            <div class="flex gap-2 w-full">
+              <button type="button" id="ubpImg" class="flex-1 py-2 rounded-lg text-[11px] font-bold uppercase" style="background:#3A050B;border:1px solid #D4AF5A;color:#F3DA8A;">${o.img ? "Replace Image" : "Upload Image"}</button>
+              ${o.img ? `<button type="button" id="ubpClrImg" class="px-3 py-2 rounded-lg text-[11px] font-bold uppercase" style="background:#1E1617;border:1px solid #A61C28;color:#FF8E99;">Remove</button>` : ""}
+            </div>
+          </div>`
+        : mode === "em"
+          ? `<div class="grid grid-cols-6 gap-1.5 max-h-44 overflow-y-auto slim-scroll">${(window.HZF_CUSTOM_EMOJIS||[]).map(em => `<button type="button" data-ubpv="${esc(em.code)}" title="${esc(em.label)}" class="emoji-tile"><img src="${hzfEmojiUrl(em.id)}" alt="${esc(em.label)}"></button>`).join("")}</div>`
+          : `<div class="grid grid-cols-6 gap-1 max-h-40 overflow-y-auto slim-scroll">${(mode === "az" ? AZ : NUMS).map(v => `<button type="button" data-ubpv="${esc(v)}" class="picker-cell">${v}</button>`).join("")}</div>`;
+      const topInput = isImg ? "" : `<div class="flex gap-1"><input id="ubpCustom" value="${esc(o.a??"")}" placeholder="${mode==="em"?"Type :hzf_fire: code...":"Type emoji, letter, or number"}" class="flex-1 rounded-lg px-2.5 py-1.5 text-xs font-bold outline-none" style="background:#0F0C0D;border:1px solid #D4AF5A;color:#F3DA8A;"><button type="button" id="ubpClr" class="px-2.5 py-1.5 rounded-lg text-[10px] font-bold uppercase" style="background:#1E1617;border:1px solid #A61C28;color:#FF8E99;">Clear</button></div>`;
+      container.innerHTML = `<div class="space-y-2 dock-pop">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase" style="color:#F3DA8A;">${esc(titleLabel || "Badge")}</span>
+          <button type="button" id="ubpBack" class="px-2.5 py-1 rounded text-[10px] font-bold uppercase" style="background:#2A2422;color:#F3DA8A;">← Back</button>
+        </div>
+        <div class="flex gap-1">
+          ${[["az","A–Z"],["num","1–9"],["em","Emoji"],["img","Image"]].map(([k,lbl]) => `<button type="button" data-ubpm="${k}" class="picker-tab flex-1" style="background:${mode===k?"#7A0D18":"rgba(255,255,255,0.05)"};border:1px solid ${mode===k?"#F3DA8A":"rgba(181,148,78,0.22)"};color:${mode===k?"#F3DA8A":"#9A9284"};">${lbl}</button>`).join("")}
+        </div>
+        ${topInput}
+        ${gridHTML}
+      </div>`;
+      document.getElementById("ubpBack").onclick = () => { buzz(); onDone && onDone(); };
+      const cus = document.getElementById("ubpCustom");
+      cus && (cus.oninput = ev => { o.img = null; o.a = ev.target.value; redraw(); saveState(); });
+      const clr = document.getElementById("ubpClr");
+      clr && (clr.onclick = () => { buzz(); o.a = ""; o.img = null; redraw(); saveState(true); draw(); });
+      const imgBtn = document.getElementById("ubpImg");
+      imgBtn && (imgBtn.onclick = () => { buzz(); window._badgeTarget = { arr, i: idx, done: () => { onDone && onDone(); } }; document.getElementById("hiddenBadgeFile").click(); });
+      const clrImg = document.getElementById("ubpClrImg");
+      clrImg && (clrImg.onclick = () => { buzz(); o.img = null; redraw(); saveState(true); draw(); });
+      container.querySelectorAll("[data-ubpm]").forEach(btn => btn.onclick = () => { buzz(5); mode = btn.dataset.ubpm; draw(); });
+      container.querySelectorAll("[data-ubpv]").forEach(btn => btn.onclick = () => { buzz(6); o.img = null; o.a = btn.dataset.ubpv; redraw(); saveState(true); onDone && onDone(); });
+    };
+    draw();
+  };
+
   function getSelectedTextScaleTarget() {
     if (typeof state === "undefined" || !state || !state.d || !state.selected) return null;
     const t = String(state.selected.type || "");
+    const lay = (typeof getTpl === "function" && getTpl()) ? getTpl().layout : "";
+    // Top-left badge & top-right page/slider button NEVER have text scale properties
+    if (t === "counter") return null;
+    if (t === "badge" && !["curtain_badge", "curtain_rank"].includes(lay)) return null;
     const map = {
       headline: { key: "headlineScale", label: "HEADLINE" },
       sub: { key: "subScale", label: "SMALL TEXT" },
-      badge: { key: "badgeScale", label: "BADGE" },
+      badge: { key: "badgeScale", label: "HERO BADGE" },
       lbl1: { key: "lbl1Scale", label: "LABEL 1" },
       lbl2: { key: "lbl2Scale", label: "LABEL 2" },
       t1: { key: "t1Scale", label: "TITLE 1" },
       t2: { key: "t2Scale", label: "TITLE 2" },
       meta: { key: "metaScale", label: "META TEXT" },
       quote: { key: "quoteScale", label: "QUOTE" },
-      counter: { key: "counterScale", label: "COUNTER" },
       data: { key: "graphTextScale", label: "GRAPH TEXT" },
       psn_cards: { key: "graphTextScale", label: "CARDS TEXT" }
     };
@@ -5891,8 +6231,8 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     if (typeof saveState === "function") saveState(!!commit);
   }
 
-  // Track pointer scrub (works with touch & mouse)
-  if (track) {
+  // ONLY the slide indicator knob (#gearKnob) can drag the gear text scale slider (track click disabled!)
+  if (knob && track) {
     let dragging = false;
     const fromEvent = (ev) => {
       const rect = track.getBoundingClientRect();
@@ -5900,27 +6240,27 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       const raw = MIN_SC + ratio * (MAX_SC - MIN_SC);
       return Math.round(raw / STEP) * STEP;
     };
-    track.addEventListener("pointerdown", (ev) => {
+    knob.addEventListener("pointerdown", (ev) => {
+      ev.preventDefault(); ev.stopPropagation();
       if (!getSelectedTextScaleTarget()) {
-        if (typeof showToast === "function") showToast("Tap any text on the slide first");
+        if (typeof showToast === "function") showToast("Tap any scalable text on the slide first");
         return;
       }
       dragging = true;
-      track.setPointerCapture(ev.pointerId);
-      applyScale(fromEvent(ev), false);
+      knob.setPointerCapture(ev.pointerId);
     });
-    track.addEventListener("pointermove", (ev) => {
+    knob.addEventListener("pointermove", (ev) => {
       if (!dragging) return;
       applyScale(fromEvent(ev), false);
     });
     const endDrag = (ev) => {
       if (!dragging) return;
       dragging = false;
-      try { track.releasePointerCapture(ev.pointerId); } catch (_) {}
+      try { knob.releasePointerCapture(ev.pointerId); } catch (_) {}
       applyScale(fromEvent(ev), true);
     };
-    track.addEventListener("pointerup", endDrag);
-    track.addEventListener("pointercancel", endDrag);
+    knob.addEventListener("pointerup", endDrag);
+    knob.addEventListener("pointercancel", endDrag);
   }
 
   // Rotary gear dial drag (spin left/right or up/down)
@@ -6002,3 +6342,4 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 </script>
 </body>
 </html>
+```
