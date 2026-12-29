@@ -887,8 +887,8 @@ function withGraphShadow(ctx, mini, fn) {
   const on = !mini && state.d.graphShadow !== false;
   ctx.save();
   if (on) {
-    ctx.shadowColor = "rgba(0,0,0,0.92)";
-    ctx.shadowBlur = 10;
+    ctx.shadowColor = "rgba(0,0,0,0.55)";
+    ctx.shadowBlur = 3;
     ctx.shadowOffsetX = 0;
     ctx.shadowOffsetY = 2;
   } else {
@@ -1816,7 +1816,7 @@ function drawSlot(e, t, a, l, o, r, s = {}) {
 }
 
 function drawCard(e, t, a, l, o, r = 12, s = {}) {
-  e.save(), !1 !== s.shadow && (e.shadowColor = "rgba(0,0,0,0.62)", e.shadowBlur = 28, e.shadowOffsetY = 10), rr(e, t, a, l, o, r);
+  e.save(), !1 !== s.shadow && (e.shadowColor = "rgba(0,0,0,0.62)", e.shadowBlur = 10, e.shadowOffsetY = 10), rr(e, t, a, l, o, r);
   const i = e.createLinearGradient(t, a, t + .5 * l, a + o);
   i.addColorStop(0, s.top || "rgba(58,34,38,0.44)"), i.addColorStop(.48, "rgba(24,14,17,0.54)"), i.addColorStop(1, s.bot || "rgba(12,8,10,0.64)"), e.fillStyle = i, e.fill(), e.shadowBlur = 0, e.shadowOffsetY = 0, e.save(), rr(e, t + 1, a + 1, l - 2, o - 2, Math.max(1, r - 1)), e.clip();
   const n = e.createLinearGradient(t, a, t + .62 * l, a + .62 * o);
@@ -1838,7 +1838,7 @@ function drawBadge(e, t, a, l, o = {}, r = !0, s = "badge") {
   const n = Math.round((o.height || 42) * sc),
     d = Math.max(Math.round(84 * sc), e.measureText(i).width + 2 * Math.round((o.padX || 22) * sc)),
     c = o.center ? a - d / 2 : a;
-  o.mini || (e.shadowColor = "rgba(122,13,24,0.45)", e.shadowBlur = 14), rr(e, c, l, d, n, n / 2);
+  o.mini || (e.shadowColor = "rgba(122,13,24,0.45)", e.shadowBlur = 5), rr(e, c, l, d, n, n / 2);
   const S = e.createLinearGradient(c, l, c, l + n);
   S.addColorStop(0, "rgba(128,16,28,0.88)"), S.addColorStop(1, "rgba(46,4,10,0.92)"), e.fillStyle = o.bg || S, e.fill(), e.shadowBlur = 0, e.save(), rr(e, c + 2, l + 2, d - 4, .46 * n, n / 4), e.fillStyle = "rgba(255,248,235,0.13)", e.fill(), e.restore(), rr(e, c, l, d, n, n / 2), e.strokeStyle = o.border || "rgba(232,202,122,0.82)", e.lineWidth = 1.6, e.stroke(), e.fillStyle = o.color || "#F3DFA8", e.textAlign = "center", e.textBaseline = "middle", e.fillText(i, c + d / 2, l + n / 2 + 1), e.restore(), r && addHit(s, c, l, d, n)
 }
@@ -1879,7 +1879,7 @@ function drawSolidCurtains(e) {
   curtainBacking && e.drawImage(curtainBacking, 0, 0, W, H);
   if (hasImg(ASSETS.curtains)) {
     e.shadowColor = "rgba(0,0,0,0.58)";
-    e.shadowBlur = 34;
+    e.shadowBlur = 12;
     e.shadowOffsetX = 0;
     e.shadowOffsetY = 8;
     e.drawImage(ASSETS.curtains, 0, 0, W, H);
@@ -1962,7 +1962,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       i = ASSETS[s];
     if (hasImg(i)) {
       const t = Math.min(285 / i.width, 285 / i.height);
-      e.save(), e.shadowColor = "rgba(243,218,138,0.35)", e.shadowBlur = 40, e.drawImage(i, 540 - i.width * t / 2, 470 - i.height * t / 2, i.width * t, i.height * t), e.restore(), r && addHit("icon", 380, 310, 320, 320)
+      e.save(), e.shadowColor = "rgba(243,218,138,0.16)", e.shadowBlur = 10, e.drawImage(i, 540 - i.width * t / 2, 470 - i.height * t / 2, i.width * t, i.height * t), e.restore(), r && addHit("icon", 380, 310, 320, 320)
     }
     const n = x(a.headAlign, "center"),
       S = x(a.subAlign, "center");
@@ -2066,7 +2066,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       s = x(a.subAlign, "center");
     e.save();
     const n = l ? 84 : b;
-    e.font = `700 ${n}px Oswald,sans-serif`, e.fillStyle = COL.white, e.textAlign = o, e.textBaseline = "top", e.shadowColor = "rgba(0,0,0,0.72)", e.shadowBlur = 18;
+    e.font = `700 ${n}px Oswald,sans-serif`, e.fillStyle = COL.white, e.textAlign = o, e.textBaseline = "top", e.shadowColor = "rgba(0,0,0,0.72)", e.shadowBlur = 6;
     const p = wrap(e, (d || "").toUpperCase(), 880).slice(0, 2),
       h = 1.04 * n,
       u = 1 === p.length ? 1030 : 978;
@@ -2155,7 +2155,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         shadow: !l
       });
       const n = e.createLinearGradient(SAFE_L, r, SAFE_L + 116, r + i);
-      n.addColorStop(0, 0 === o ? "#F8E6AC" : 1 === o ? "#EAD29A" : 2 === o ? "#C82333" : 3 === o ? "#7A0D18" : "#3A3230"), n.addColorStop(1, 0 === o ? "#B5892E" : 1 === o ? "#A68A52" : 2 === o ? "#6E0C16" : 3 === o ? "#340409" : "#1E1918"), e.save(), !l && o < 3 && (e.shadowColor = o < 2 ? "rgba(212,175,90,0.48)" : "rgba(196,32,48,0.48)", e.shadowBlur = 18), rr(e, SAFE_L, r, 116, i, 12), e.fillStyle = n, e.fill(), e.restore(), e.save(), rr(e, SAFE_L + 2, r + 2, 112, .44 * i, 8), e.fillStyle = "rgba(255,250,240,0.16)", e.fill(), e.restore(), drawBadgeContent(e, a, SAFE_L + 58, r + i / 2, 52, o < 2 ? COL.void : COL.white), e.font = "600 28px Inter,sans-serif", e.fillStyle = COL.body, e.textAlign = "left", e.textBaseline = "middle", e.fillText(String(a.b || ""), SAFE_L + 148, r + i / 2, SAFE_W - 176)
+      n.addColorStop(0, 0 === o ? "#F8E6AC" : 1 === o ? "#EAD29A" : 2 === o ? "#C82333" : 3 === o ? "#7A0D18" : "#3A3230"), n.addColorStop(1, 0 === o ? "#B5892E" : 1 === o ? "#A68A52" : 2 === o ? "#6E0C16" : 3 === o ? "#340409" : "#1E1918"), e.save(), !l && o < 3 && (e.shadowColor = o < 2 ? "rgba(212,175,90,0.48)" : "rgba(196,32,48,0.48)", e.shadowBlur = 6), rr(e, SAFE_L, r, 116, i, 12), e.fillStyle = n, e.fill(), e.restore(), e.save(), rr(e, SAFE_L + 2, r + 2, 112, .44 * i, 8), e.fillStyle = "rgba(255,250,240,0.16)", e.fill(), e.restore(), drawBadgeContent(e, a, SAFE_L + 58, r + i / 2, 52, o < 2 ? COL.void : COL.white), e.font = "600 28px Inter,sans-serif", e.fillStyle = COL.body, e.textAlign = "left", e.textBaseline = "middle", e.fillText(String(a.b || ""), SAFE_L + 148, r + i / 2, SAFE_W - 176)
     })), r && addHit("data", SAFE_L, t + 38, SAFE_W, Math.max(180, o.length * s))
   } else if ("meme_bingo" === i) {
     const t = y(SAFE_L, 168, b, SAFE_W, !0),
@@ -2484,7 +2484,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       shadow: !l,
       top: "rgba(68,26,32,0.48)",
       bot: "rgba(12,8,10,0.72)"
-    }), e.save(), l || (e.shadowColor = "rgba(243,218,138,0.42)", e.shadowBlur = 32);
+    }), e.save(), l || (e.shadowColor = "rgba(243,218,138,0.18)", e.shadowBlur = 8);
     const t = e.createLinearGradient(SAFE_L, 195, SAFE_L, 440);
     t.addColorStop(0, "#FFF0C2"), t.addColorStop(.5, "#D4AF5A"), t.addColorStop(1, "#8C661F"), e.font = `700 ${Math.round(220*mSc)}px Oswald,sans-serif`, e.fillStyle = t, e.textAlign = "left", e.textBaseline = "top", e.fillText(m.toUpperCase(), SAFE_L + 48, 225, SAFE_W - 96), e.restore(), r && addHit("meta", SAFE_L + 40, 218, SAFE_W - 80, Math.max(120, Math.round(220*mSc*1.07)));
     const a = y(SAFE_L + 48, 505, Math.min(72, b), SAFE_W - 96);
@@ -2541,7 +2541,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         const t = e.createLinearGradient(0, o, 0, o + r);
         t.addColorStop(0, "#C82333"), t.addColorStop(1, "#7A0D18"), e.fillStyle = t, e.fill(), e.restore()
       }
-      e.save(), !l && p ? (e.shadowColor = "rgba(196,32,48,0.85)", e.shadowBlur = 22) : l || (e.shadowColor = "rgba(0,0,0,0.6)", e.shadowBlur = 12);
+      e.save(), !l && p ? (e.shadowColor = "rgba(196,32,48,0.85)", e.shadowBlur = 8) : l || (e.shadowColor = "rgba(0,0,0,0.6)", e.shadowBlur = 12);
       const h = e.createRadialGradient(d - 8, S - 10, 4, d, S, 30);
       h.addColorStop(0, "#F8E6AA"), h.addColorStop(.55, "#D4AF5A"), h.addColorStop(1, "#8B6722"), e.beginPath(), e.arc(d, S, 28, 0, 2 * Math.PI), e.fillStyle = h, e.fill(), e.shadowBlur = 0, e.strokeStyle = p ? "#F3DA8A" : "rgba(243,218,138,0.55)", e.lineWidth = 1.8, e.stroke(), e.font = "700 24px Oswald,sans-serif", e.fillStyle = "#0D0A0B", e.textAlign = "center", e.textBaseline = "middle", e.fillText(String(a + 1).padStart(2, "0"), d, S + 1), e.restore(), e.font = "700 27px Oswald,sans-serif", e.fillStyle = COL.white, e.textAlign = "left", e.textBaseline = "top", e.fillText((t.title || "").toUpperCase(), SAFE_L + 116, o + Math.max(18, .2 * r), SAFE_W - 148), e.font = "400 23px Inter,sans-serif", e.fillStyle = COL.body, e.fillText(t.desc || "", SAFE_L + 116, o + Math.max(58, .52 * r), SAFE_W - 148)
     })), r && addHit("data", SAFE_L, s, SAFE_W, o.length * n)
@@ -2608,7 +2608,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         rr(e, barX, y0, barW, bH, bRad), e.fillStyle = "rgba(255,255,255,0.05)", e.fill(), e.strokeStyle = "rgba(243,218,138,0.14)", e.lineWidth = 1, e.stroke();
         const ig = e.createLinearGradient(barX, 0, barX + r, 0);
         idx % 2 ? (ig.addColorStop(0, "rgba(122,13,24,0.88)"), ig.addColorStop(1, "#E12D3F")) : (ig.addColorStop(0, "rgba(158,118,40,0.88)"), ig.addColorStop(1, "#FFE7A0"));
-        e.save(), l || (e.shadowColor = idx % 2 ? "rgba(225,45,63,0.52)" : "rgba(243,218,138,0.48)", e.shadowBlur = 18), rr(e, barX, y0, r, bH, bRad), e.fillStyle = ig, e.fill(), e.restore();
+        e.save(), l || (e.shadowColor = idx % 2 ? "rgba(225,45,63,0.22)" : "rgba(243,218,138,0.20)", e.shadowBlur = 6), rr(e, barX, y0, r, bH, bRad), e.fillStyle = ig, e.fill(), e.restore();
         e.save(), rr(e, barX + 2, y0 + 2, Math.max(4, r - 4), Math.round(bH * 0.36), Math.max(4, bRad - 2)), e.fillStyle = "rgba(255,250,240,0.20)", e.fill(), e.restore();
         // Value + % cleanly at right of bar
         withGraphShadow(e, l, () => {
@@ -2640,15 +2640,15 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
           d = t - 36;
         rr(e, s, 440, d, 450, 10), e.fillStyle = "rgba(255,255,255,0.035)", e.fill(), e.strokeStyle = "rgba(243,218,138,0.10)", e.lineWidth = 1, e.stroke();
         const c = e.createLinearGradient(0, i, 0, 890);
-        o % 2 ? (c.addColorStop(0, "#E12D3F"), c.addColorStop(1, "rgba(78,8,16,0.72)")) : (c.addColorStop(0, "#FFE7A0"), c.addColorStop(1, "rgba(140,102,32,0.72)")), e.save(), l || (e.shadowColor = o % 2 ? "rgba(225,45,63,0.5)" : "rgba(243,218,138,0.45)", e.shadowBlur = 18), rr(e, s, i, d, r, 10), e.fillStyle = c, e.fill(), e.restore(), e.save(), rr(e, s + 3, i + 3, Math.max(4, .36 * d), Math.max(8, r - 6), 6), e.fillStyle = "rgba(255,250,240,0.16)", e.fill(), e.restore(), withGraphShadow(e, l, () => { e.font = `700 ${Math.round(22*gs)}px Oswald,sans-serif`; e.fillStyle = COL.goldHi; e.textAlign = "center"; e.textBaseline = "bottom"; e.fillText(String(a.value), s + d / 2, i - 10); e.font = `600 ${Math.round(16*gs)}px Inter,sans-serif`; e.fillStyle = COL.body; e.textBaseline = "top"; e.fillText(a.label.slice(0, 11), s + d / 2, 908, t - 10); })
+        o % 2 ? (c.addColorStop(0, "#E12D3F"), c.addColorStop(1, "rgba(78,8,16,0.72)")) : (c.addColorStop(0, "#FFE7A0"), c.addColorStop(1, "rgba(140,102,32,0.72)")), e.save(), l || (e.shadowColor = o % 2 ? "rgba(225,45,63,0.22)" : "rgba(243,218,138,0.20)", e.shadowBlur = 6), rr(e, s, i, d, r, 10), e.fillStyle = c, e.fill(), e.restore(), e.save(), rr(e, s + 3, i + 3, Math.max(4, .36 * d), Math.max(8, r - 6), 6), e.fillStyle = "rgba(255,250,240,0.16)", e.fill(), e.restore(), withGraphShadow(e, l, () => { e.font = `700 ${Math.round(22*gs)}px Oswald,sans-serif`; e.fillStyle = COL.goldHi; e.textAlign = "center"; e.textBaseline = "bottom"; e.fillText(String(a.value), s + d / 2, i - 10); e.font = `600 ${Math.round(16*gs)}px Inter,sans-serif`; e.fillStyle = COL.body; e.textBaseline = "top"; e.fillText(a.label.slice(0, 11), s + d / 2, 908, t - 10); })
       }))
     } else if ("chart_donut" === i) {
       const t = [COL.gold, COL.ruby, COL.goldHi, COL.crimson, COL.rule, COL.muted];
       let a = -Math.PI / 2;
-      e.save(), l || (e.shadowColor = "rgba(0,0,0,0.6)", e.shadowBlur = 22), o.forEach(((l, o) => {
+      e.save(), l || (e.shadowColor = "rgba(0,0,0,0.32)", e.shadowBlur = 8), o.forEach(((l, o) => {
         const r = l.value / s * Math.PI * 2;
         e.beginPath(), e.moveTo(350, 710), e.arc(350, 710, 205, a, a + r), e.closePath(), e.fillStyle = t[o % t.length], e.fill(), a += r
-      })), e.restore(), e.save(), l || (e.shadowColor = "rgba(243,218,138,0.28)", e.shadowBlur = 20), e.beginPath(), e.arc(350, 710, 208, 0, 2 * Math.PI), e.strokeStyle = "rgba(243,218,138,0.26)", e.lineWidth = 2, e.stroke(), e.restore(), e.beginPath(), e.arc(350, 710, 116, 0, 2 * Math.PI), e.fillStyle = "#100B0D", e.fill(), e.strokeStyle = "rgba(243,218,138,0.48)", e.lineWidth = 2.5, e.stroke(), e.font = "700 50px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "middle", e.fillText("100%", 350, 710), o.forEach(((a, l) => {
+      })), e.restore(), e.save(), l || (e.shadowColor = "rgba(243,218,138,0.14)", e.shadowBlur = 6), e.beginPath(), e.arc(350, 710, 208, 0, 2 * Math.PI), e.strokeStyle = "rgba(243,218,138,0.26)", e.lineWidth = 2, e.stroke(), e.restore(), e.beginPath(), e.arc(350, 710, 116, 0, 2 * Math.PI), e.fillStyle = "#100B0D", e.fill(), e.strokeStyle = "rgba(243,218,138,0.48)", e.lineWidth = 2.5, e.stroke(), e.font = "700 50px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "middle", e.fillText("100%", 350, 710), o.forEach(((a, l) => {
         const o = 475 + 76 * l;
         rr(e, 610, o, 22, 22, 5), e.fillStyle = t[l % t.length], e.fill(), withGraphShadow(e, l, () => { e.font = `600 ${Math.round(21*gs)}px Inter,sans-serif`; e.fillStyle = COL.white; e.textAlign = "left"; e.textBaseline = "middle"; e.fillText(`${a.label} ${Math.round(a.value/s*100)}%`, 646, o + 11, SAFE_R - 668); })
       }))
@@ -2658,7 +2658,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         shadow: !l,
         top: "#181112",
         bot: "#0A0708"
-      }), e.font = "600 20px Inter,sans-serif", e.fillStyle = COL.muted, e.textAlign = "left", e.textBaseline = "middle", e.fillText(t.label, SAFE_L + 64, o + 48, SAFE_W - 240), e.save(), l || (e.shadowColor = "rgba(212,175,90,0.28)", e.shadowBlur = 14), e.font = "700 72px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.fillText(t.value, SAFE_L + 64, o + 116, SAFE_W - 240), e.restore(), t.delta && (e.font = "700 26px Inter,sans-serif", e.fillStyle = COL.gold, e.textAlign = "right", e.fillText(t.delta, SAFE_R - 64, o + 116))
+      }), e.font = "600 20px Inter,sans-serif", e.fillStyle = COL.muted, e.textAlign = "left", e.textBaseline = "middle", e.fillText(t.label, SAFE_L + 64, o + 48, SAFE_W - 240), e.save(), l || (e.shadowColor = "rgba(212,175,90,0.28)", e.shadowBlur = 5), e.font = "700 72px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.fillText(t.value, SAFE_L + 64, o + 116, SAFE_W - 240), e.restore(), t.delta && (e.font = "700 26px Inter,sans-serif", e.fillStyle = COL.gold, e.textAlign = "right", e.fillText(t.delta, SAFE_R - 64, o + 116))
     }));
     else if ("table_matrix" === i) {
       const t = a.tableCols.slice(0, 5),
@@ -2699,8 +2699,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         if (!t.length) return;
         const s = t.map(((e, a) => [c(a, t.length), S(e), e])),
           i = e.createLinearGradient(0, n - d, 0, n);
-        i.addColorStop(0, o), i.addColorStop(1, "rgba(0,0,0,0)"), e.beginPath(), s.forEach((([t, a], l) => l ? e.lineTo(t, a) : e.moveTo(t, a))), e.lineTo(s[s.length - 1][0], n), e.lineTo(s[0][0], n), e.closePath(), e.fillStyle = i, e.fill(), e.save(), l || (e.shadowColor = a, e.shadowBlur = 14), e.beginPath(), s.forEach((([t, a], l) => l ? e.lineTo(t, a) : e.moveTo(t, a))), e.strokeStyle = a, e.lineWidth = 6, e.lineJoin = "round", e.stroke(), e.restore(), s.forEach((([t, o, s]) => {
-          e.save(), l || (e.shadowColor = a, e.shadowBlur = 22), e.beginPath(), e.arc(t, o, 11, 0, 2 * Math.PI), e.fillStyle = a, e.fill(), e.shadowBlur = 0, e.beginPath(), e.arc(t, o, 4.5, 0, 2 * Math.PI), e.fillStyle = "#FFF8EA", e.fill(), e.restore(), withGraphShadow(e, l, () => { e.font = `700 ${Math.round(22*gs)}px Inter,sans-serif`; e.fillStyle = a; e.textAlign = "center"; e.textBaseline = r < 0 ? "bottom" : "top"; e.fillText(String(s), t, o + r); })
+        i.addColorStop(0, o), i.addColorStop(1, "rgba(0,0,0,0)"), e.beginPath(), s.forEach((([t, a], l) => l ? e.lineTo(t, a) : e.moveTo(t, a))), e.lineTo(s[s.length - 1][0], n), e.lineTo(s[0][0], n), e.closePath(), e.fillStyle = i, e.fill(), e.save(), l || (e.shadowColor = a, e.shadowBlur = 5), e.beginPath(), s.forEach((([t, a], l) => l ? e.lineTo(t, a) : e.moveTo(t, a))), e.strokeStyle = a, e.lineWidth = 6, e.lineJoin = "round", e.stroke(), e.restore(), s.forEach((([t, o, s]) => {
+          e.save(), l || (e.shadowColor = a, e.shadowBlur = 8), e.beginPath(), e.arc(t, o, 11, 0, 2 * Math.PI), e.fillStyle = a, e.fill(), e.shadowBlur = 0, e.beginPath(), e.arc(t, o, 4.5, 0, 2 * Math.PI), e.fillStyle = "#FFF8EA", e.fill(), e.restore(), withGraphShadow(e, l, () => { e.font = `700 ${Math.round(22*gs)}px Inter,sans-serif`; e.fillStyle = a; e.textAlign = "center"; e.textBaseline = r < 0 ? "bottom" : "top"; e.fillText(String(s), t, o + r); })
         }))
       };
       p(o, COL.ruby, "rgba(166,28,40,0.34)", 18), p(t, COL.goldHi, "rgba(212,175,90,0.30)", -18), a.trendLabels.forEach(((t, l) => {
@@ -2716,7 +2716,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       placeholder: "CASE STUDY PHOTO"
     }), e.save(), e.beginPath(), e.moveTo(0, 650), e.lineTo(W, 520), e.lineTo(W, H), e.lineTo(0, H), e.closePath();
     const t = e.createLinearGradient(0, 520, 0, H);
-    t.addColorStop(0, "rgba(26,11,14,0.96)"), t.addColorStop(.55, "rgba(12,8,10,0.98)"), t.addColorStop(1, "#070608"), e.fillStyle = t, e.fill(), e.beginPath(), e.moveTo(0, 650), e.lineTo(W, 520), e.strokeStyle = COL.goldHi, e.lineWidth = 4.5, l || (e.shadowColor = "rgba(212,175,90,0.6)", e.shadowBlur = 18), e.stroke(), e.restore();
+    t.addColorStop(0, "rgba(26,11,14,0.96)"), t.addColorStop(.55, "rgba(12,8,10,0.98)"), t.addColorStop(1, "#070608"), e.fillStyle = t, e.fill(), e.beginPath(), e.moveTo(0, 650), e.lineTo(W, 520), e.strokeStyle = COL.goldHi, e.lineWidth = 4.5, l || (e.shadowColor = "rgba(212,175,90,0.6)", e.shadowBlur = 6), e.stroke(), e.restore();
     const o = y(SAFE_L, 730, Math.min(84, b + 14), SAFE_W);
     v(SAFE_L, o + 14, 30, SAFE_W), drawCard(e, SAFE_L, 1045, SAFE_W, 96, 16, {
       shadow: !l,
@@ -2848,7 +2848,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     v(SAFE_L, t + 10, 25, SAFE_W, !0), drawCard(e, SAFE_L, t + 92, SAFE_W, 250, 24, {
       shadow: !l,
       top: "rgba(122,13,24,0.38)"
-    }), e.save(), l || (e.shadowColor = "rgba(212,175,90,0.48)", e.shadowBlur = 24), e.font = "700 104px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "middle", e.fillText(m, 540, t + 217, SAFE_W - 60), e.restore(), r && addHit("meta", SAFE_L, t + 92, SAFE_W, 250), getCards(i, a, l).slice(0, 3).forEach(((a, o) => {
+    }), e.save(), l || (e.shadowColor = "rgba(212,175,90,0.22)", e.shadowBlur = 8), e.font = "700 104px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "middle", e.fillText(m, 540, t + 217, SAFE_W - 60), e.restore(), r && addHit("meta", SAFE_L, t + 92, SAFE_W, 250), getCards(i, a, l).slice(0, 3).forEach(((a, o) => {
       const r = SAFE_L + 326 * o,
         s = t + 382;
       drawCard(e, r, s, 300, 270, 20, {
@@ -2940,7 +2940,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         S = Math.round(420 * i),
         p = t + 610 - S,
         h = e.createLinearGradient(0, p, 0, t + 610);
-      h.addColorStop(0, r === o.length - 1 ? "#F7E29B" : "#C82333"), h.addColorStop(1, r === o.length - 1 ? "#B5892E" : "#5C0811"), e.save(), l || r !== o.length - 1 || (e.shadowColor = "rgba(212,175,90,0.55)", e.shadowBlur = 22), rr(e, c, p, d, S, 12), e.fillStyle = h, e.fill(), e.restore(), e.save(), e.font = "700 24px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.fillText(a.b, c + d / 2, p - 16, n - 6), e.font = "600 20px Inter,sans-serif", e.fillStyle = COL.body, e.fillText(a.a, c + d / 2, t + 648, n - 6), e.restore()
+      h.addColorStop(0, r === o.length - 1 ? "#F7E29B" : "#C82333"), h.addColorStop(1, r === o.length - 1 ? "#B5892E" : "#5C0811"), e.save(), l || r !== o.length - 1 || (e.shadowColor = "rgba(212,175,90,0.55)", e.shadowBlur = 8), rr(e, c, p, d, S, 12), e.fillStyle = h, e.fill(), e.restore(), e.save(), e.font = "700 24px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.fillText(a.b, c + d / 2, p - 16, n - 6), e.font = "600 20px Inter,sans-serif", e.fillStyle = COL.body, e.fillText(a.a, c + d / 2, t + 648, n - 6), e.restore()
     })), r && addHit("data", SAFE_L, t + 80, SAFE_W, 640)
   } else if ("fit_workout" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
@@ -3070,7 +3070,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     });
     const o = getCards(i, a, l).slice(0, 6),
       s = o.map(((e, a) => [150 + 760 * a / Math.max(1, o.length - 1), t + 580 - Math.max(0, Math.min(100, parseFloat(e.b) || 0)) / 100 * 360, e.a]));
-    e.save(), e.beginPath(), s.forEach((([t, a], l) => l ? e.lineTo(t, a) : e.moveTo(t, a))), e.strokeStyle = COL.goldHi, e.lineWidth = 6, e.lineJoin = "round", l || (e.shadowColor = "rgba(212,175,90,0.6)", e.shadowBlur = 18), e.stroke(), e.restore(), s.forEach((([t, a, l], o) => {
+    e.save(), e.beginPath(), s.forEach((([t, a], l) => l ? e.lineTo(t, a) : e.moveTo(t, a))), e.strokeStyle = COL.goldHi, e.lineWidth = 6, e.lineJoin = "round", l || (e.shadowColor = "rgba(212,175,90,0.6)", e.shadowBlur = 6), e.stroke(), e.restore(), s.forEach((([t, a, l], o) => {
       e.save(), e.beginPath(), e.arc(t, a, 14, 0, 2 * Math.PI), e.fillStyle = 2 === o ? "#A61C28" : COL.goldHi, e.fill(), e.strokeStyle = "#FFF", e.lineWidth = 2.5, e.stroke(), withGraphShadow(e, false, () => { e.font = `700 ${Math.round(20*gs)}px Inter,sans-serif`; e.fillStyle = COL.white; e.textAlign = "center"; e.fillText(l, t, a - 30, 180); }), e.restore()
     })), r && addHit("data", SAFE_L, t + 86, SAFE_W, 590)
   } else if ("mind_swap" === i) {
@@ -3138,8 +3138,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     const cardY = t + 100;
     const cardH = extras.length > 0 ? 390 : 450;
     [
-      { item: c1, val: v1, x: SAFE_L, col: "#A61C28", hi: "#FF8E99", glow: "rgba(166,28,40,0.45)" },
-      { item: c2, val: v2, x: SAFE_L + cardW + 28, col: "#D4AF5A", hi: COL.goldHi, glow: "rgba(212,175,90,0.4)" }
+      { item: c1, val: v1, x: SAFE_L, col: "#A61C28", hi: "#FF8E99", glow: "rgba(166,28,40,0.20)" },
+      { item: c2, val: v2, x: SAFE_L + cardW + 28, col: "#D4AF5A", hi: COL.goldHi, glow: "rgba(212,175,90,0.18)" }
     ].forEach(p => {
       drawCard(e, p.x, cardY, cardW, cardH, 24, { shadow: !l, solidStroke: p.hi });
       const cx = p.x + cardW / 2;
@@ -3153,7 +3153,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       // Active colored arc
       e.strokeStyle = p.col;
       e.lineCap = "round";
-      if (!l) { e.shadowColor = p.glow; e.shadowBlur = 14; }
+      if (!l) { e.shadowColor = p.glow; e.shadowBlur = 5; }
       e.beginPath(); e.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + (p.val / 100) * Math.PI * 2); e.stroke();
       e.shadowBlur = 0;
       e.restore();
@@ -3232,7 +3232,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       rr(e, n, d, 480, 22, 11), e.fillStyle = "rgba(255,255,255,0.08)", e.fill();
       const c = Math.max(16, Math.round(i / 100 * 480)),
         S = e.createLinearGradient(n, 0, n + c, 0);
-      S.addColorStop(0, "#A61C28"), S.addColorStop(1, "#F3DA8A"), l || (e.shadowColor = "rgba(243,218,138,0.45)", e.shadowBlur = 14), rr(e, n, d, c, 22, 11), e.fillStyle = S, e.fill(), e.shadowBlur = 0, e.font = "700 28px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "right", e.fillText(`${Math.round(i)}`, SAFE_R - 26, r + (s - 16) / 2), e.restore()
+      S.addColorStop(0, "#A61C28"), S.addColorStop(1, "#F3DA8A"), l || (e.shadowColor = "rgba(243,218,138,0.20)", e.shadowBlur = 5), rr(e, n, d, c, 22, 11), e.fillStyle = S, e.fill(), e.shadowBlur = 0, e.font = "700 28px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "right", e.fillText(`${Math.round(i)}`, SAFE_R - 26, r + (s - 16) / 2), e.restore()
     })), r && addHit("data", SAFE_L, t + 84, SAFE_W, o.length * s), drawCard(e, SAFE_L, 1010, SAFE_W, 112, 20, {
       shadow: !l,
       top: "rgba(122,13,24,0.48)",
@@ -5255,7 +5255,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     width: 0%;
     border-radius: 999px;
     background: linear-gradient(90deg, #A61C28, #D4AF5A, #F3DA8A);
-    box-shadow: 0 0 8px rgba(243, 218, 138, 0.45);
+    box-shadow: 0 0 3px rgba(243, 218, 138, 0.22);
     transition: width 0.25s ease;
   }
   #jadoonAiProgPct {
