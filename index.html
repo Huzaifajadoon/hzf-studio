@@ -1767,41 +1767,6 @@ const DEF_CARDS = {
       progH: 6,
       graphTextScale: 100,
       graphShadow: !0,
-      chartCfg: {
-        scaleMode: "auto",
-        min: 0,
-        max: 100,
-        prefix: "",
-        suffix: "",
-        decimals: 0,
-        showValue: true,
-        showPercent: true,
-        centerMode: "percent",
-        centerText: "",
-        overallLabel: "OVERALL SCORE",
-        gapLabel: "POINT GAP",
-        starMax: 5,
-        showGrid: true,
-        colors: []
-      },
-      motion: {
-        enabled: false,
-        preset: "cinema_rise",
-        duration: 4.0,
-        fps: 30,
-        loop: true,
-        introDur: 0.9,
-        holdDur: 2.4,
-        outroDur: 0.7,
-        easing: "easeOutCubic",
-        stagger: 0.12,
-        textAnim: "rise_fade",
-        dataAnim: "grow_count",
-        cardAnim: "slide_up",
-        imageAnim: "ken_burns_in",
-        imageIntensity: 8,
-        bgAnim: "subtle_pulse"
-      },
       trendName1: "SERIES A",
       trendName2: "SERIES B",
       meta: "01:14 • STUDY",
@@ -2051,6 +2016,47 @@ function drawBottomScrim(e) {
   e.restore();
 }
 
+function getChartCfg(a) {
+  const raw = (a && typeof a.chartCfg === "object" && a.chartCfg) ? a.chartCfg : {};
+  return {
+    scaleMode: (raw.scaleMode || "auto").toLowerCase(),
+    min: Number.isFinite(Number(raw.min)) ? Number(raw.min) : 0,
+    max: (Number.isFinite(Number(raw.max)) && Number(raw.max) > 0) ? Number(raw.max) : 100,
+    prefix: typeof raw.prefix === "string" ? raw.prefix : "",
+    suffix: typeof raw.suffix === "string" ? raw.suffix : "",
+    decimals: Math.max(0, Math.min(3, Number.isFinite(Number(raw.decimals)) ? Math.round(Number(raw.decimals)) : 0)),
+    showValue: raw.showValue !== false,
+    showPercent: raw.showPercent !== false,
+    centerMode: (raw.centerMode || "percent").toLowerCase(),
+    centerText: typeof raw.centerText === "string" ? raw.centerText : "",
+    overallLabel: (typeof raw.overallLabel === "string" && raw.overallLabel.trim()) ? raw.overallLabel.trim() : "OVERALL SCORE",
+    gapLabel: (typeof raw.gapLabel === "string" && raw.gapLabel.trim()) ? raw.gapLabel.trim() : "POINT GAP",
+    starMax: Math.max(1, Math.min(10, Number.isFinite(Number(raw.starMax)) ? Math.round(Number(raw.starMax)) : 5)),
+    showGrid: raw.showGrid !== false
+  };
+}
+function fmtChartVal(val, cfg, sumForPct) {
+  const num = Number(val) || 0;
+  const numStr = cfg.decimals > 0 ? num.toFixed(cfg.decimals) : String(Math.round(num * 100) / 100);
+  const parts = [];
+  if (cfg.showValue) parts.push(`${cfg.prefix}${numStr}${cfg.suffix}`);
+  if (cfg.showPercent && !(cfg.suffix && cfg.suffix.includes("%"))) {
+    const base = cfg.scaleMode === "custom" ? Math.max(1e-9, cfg.max - cfg.min) : (sumForPct || 100);
+    const pct = cfg.scaleMode === "custom" ? ((num - cfg.min) / base) * 100 : (num / Math.max(1e-9, base)) * 100;
+    const pctTxt = `${Math.round(Math.max(0, pct))}%`;
+    parts.push(cfg.showValue ? `(${pctTxt})` : pctTxt);
+  }
+  return parts.join(" ");
+}
+function normChartRatio(val, cfg, autoMax) {
+  const num = Number(val) || 0;
+  if (cfg.scaleMode === "custom") {
+    const span = Math.max(1e-9, cfg.max - cfg.min);
+    return Math.max(0, Math.min(1, (num - cfg.min) / span));
+  }
+  if (cfg.scaleMode === "percent") return Math.max(0, Math.min(1, num / 100));
+  return Math.max(0, Math.min(1, num / Math.max(1e-9, autoMax || 1)));
+}
 function renderTemplate(e, t, a, l = !1, o = !1) {
   const r = !l && !o;
   r && (HIT_REGIONS = []), e.fillStyle = "#080709", e.fillRect(0, 0, W, H);
@@ -2717,7 +2723,8 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     }), r && addHit("data", SAFE_L, 352, SAFE_W, 720);
     const o = a.bars.slice(0, 7),
       s = o.reduce(((e, t) => e + Math.max(0, Number(t.value) || 0)), 0) || 1,
-      n = Math.max(...o.map((e => Math.max(0, Number(e.value) || 0))), 1);
+      n = Math.max(...o.map((e => Math.max(0, Number(e.value) || 0))), 1),
+      cc = getChartCfg(a);
     if ("chart_bars" === i) {
       const bStep = Math.min(130, Math.floor(580 / Math.max(1, o.length)));
       const bH = Math.min(76, Math.max(38, bStep - 26));
@@ -2745,7 +2752,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       };
       o.forEach(((t, idx) => {
         const y0 = bStart + bStep * idx,
-          r = Math.max(16, (Math.max(0, Number(t.value) || 0) / n) * barW);
+          r = Math.max(16, normChartRatio(Math.max(0, Number(t.value) || 0), cc, n) * barW);
         // Optional icon/emoji/alphabet/image badge on far left
         if (showIcons) {
           const badgeObj = { a: (t.a || t.icon || "").trim(), img: t.img || null };
@@ -2778,7 +2785,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         // Value + % cleanly at right of bar
         withGraphShadow(e, l, () => {
           const valX = barX + r + 14;
-          const pctTxt = `${t.value}`;
+          const pctTxt = cc.showValue || cc.showPercent ? fmtChartVal(t.value, cc, s) : `${t.value}`;
           e.font = `700 ${Math.round(19 * Math.max(0.75, Math.min(1.18, gs)))}px Inter,sans-serif`;
           const room = SAFE_R - valX - 6;
           if (room >= 85) {
@@ -2793,19 +2800,22 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     }
     else if ("chart_vbars" === i) {
       const t = 780 / Math.max(1, o.length);
-      e.save(), e.setLineDash([6, 6]), e.strokeStyle = "rgba(243,218,138,0.12)";
-      for (let t = 0; t <= 4; t++) {
-        const a = 440 + 112.5 * t;
-        e.beginPath(), e.moveTo(130, a), e.lineTo(950, a), e.stroke()
+      if (cc.showGrid) {
+        e.save(), e.setLineDash([6, 6]), e.strokeStyle = "rgba(243,218,138,0.12)";
+        for (let t = 0; t <= 4; t++) {
+          const a = 440 + 112.5 * t;
+          e.beginPath(), e.moveTo(130, a), e.lineTo(950, a), e.stroke()
+        }
+        e.restore();
       }
-      e.restore(), o.forEach(((a, o) => {
-        const r = Math.max(16, a.value / n * 450),
+      o.forEach(((a, o) => {
+        const r = Math.max(16, normChartRatio(a.value, cc, n) * 450),
           s = 150 + o * t + 18,
           i = 890 - r,
           d = t - 36;
         rr(e, s, 440, d, 450, 10), e.fillStyle = "rgba(255,255,255,0.035)", e.fill(), e.strokeStyle = "rgba(243,218,138,0.10)", e.lineWidth = 1, e.stroke();
         const c = e.createLinearGradient(0, i, 0, 890);
-        o % 2 ? (c.addColorStop(0, "#E12D3F"), c.addColorStop(1, "rgba(78,8,16,0.72)")) : (c.addColorStop(0, "#FFE7A0"), c.addColorStop(1, "rgba(140,102,32,0.72)")), e.save(), l || (e.shadowColor = o % 2 ? "rgba(225,45,63,0.22)" : "rgba(243,218,138,0.20)", e.shadowBlur = 6), rr(e, s, i, d, r, 10), e.fillStyle = c, e.fill(), e.restore(), e.save(), rr(e, s + 3, i + 3, Math.max(4, .36 * d), Math.max(8, r - 6), 6), e.fillStyle = "rgba(255,250,240,0.16)", e.fill(), e.restore(), withGraphShadow(e, l, () => { e.font = `700 ${Math.round(22*gs)}px Oswald,sans-serif`; e.fillStyle = COL.goldHi; e.textAlign = "center"; e.textBaseline = "bottom"; e.fillText(String(a.value), s + d / 2, i - 10); e.font = `600 ${Math.round(16*gs)}px Inter,sans-serif`; e.fillStyle = COL.body; e.textBaseline = "top"; e.fillText(String(a.label || ""), s + d / 2, 908, t - 10); })
+        o % 2 ? (c.addColorStop(0, "#E12D3F"), c.addColorStop(1, "rgba(78,8,16,0.72)")) : (c.addColorStop(0, "#FFE7A0"), c.addColorStop(1, "rgba(140,102,32,0.72)")), e.save(), l || (e.shadowColor = o % 2 ? "rgba(225,45,63,0.22)" : "rgba(243,218,138,0.20)", e.shadowBlur = 6), rr(e, s, i, d, r, 10), e.fillStyle = c, e.fill(), e.restore(), e.save(), rr(e, s + 3, i + 3, Math.max(4, .36 * d), Math.max(8, r - 6), 6), e.fillStyle = "rgba(255,250,240,0.16)", e.fill(), e.restore(), withGraphShadow(e, l, () => { e.font = `700 ${Math.round(22*gs)}px Oswald,sans-serif`; e.fillStyle = COL.goldHi; e.textAlign = "center"; e.textBaseline = "bottom"; e.fillText(fmtChartVal(a.value, cc, s), s + d / 2, i - 10); e.font = `600 ${Math.round(16*gs)}px Inter,sans-serif`; e.fillStyle = COL.body; e.textBaseline = "top"; e.fillText(String(a.label || ""), s + d / 2, 908, t - 10); })
       }));
       const vbNote = (l ? "SOURCE: VERIFIED DATA" : (a.meta || "")).trim();
       if (vbNote) {
@@ -2825,9 +2835,13 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       e.save(), l || (e.shadowColor = "rgba(0,0,0,0.32)", e.shadowBlur = 8), o.forEach(((l, o) => {
         const r = l.value / s * Math.PI * 2;
         e.beginPath(), e.moveTo(350, 710), e.arc(350, 710, 205, a, a + r), e.closePath(), e.fillStyle = t[o % t.length], e.fill(), a += r
-      })), e.restore(), e.save(), l || (e.shadowColor = "rgba(243,218,138,0.14)", e.shadowBlur = 6), e.beginPath(), e.arc(350, 710, 208, 0, 2 * Math.PI), e.strokeStyle = "rgba(243,218,138,0.26)", e.lineWidth = 2, e.stroke(), e.restore(), e.beginPath(), e.arc(350, 710, 116, 0, 2 * Math.PI), e.fillStyle = "#100B0D", e.fill(), e.strokeStyle = "rgba(243,218,138,0.48)", e.lineWidth = 2.5, e.stroke(), e.font = "700 50px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "middle", e.fillText("100%", 350, 710), o.forEach(((a, l) => {
+      })), e.restore(), e.save(), l || (e.shadowColor = "rgba(243,218,138,0.14)", e.shadowBlur = 6), e.beginPath(), e.arc(350, 710, 208, 0, 2 * Math.PI), e.strokeStyle = "rgba(243,218,138,0.26)", e.lineWidth = 2, e.stroke(), e.restore(), e.beginPath(), e.arc(350, 710, 116, 0, 2 * Math.PI), e.fillStyle = "#100B0D", e.fill(), e.strokeStyle = "rgba(243,218,138,0.48)", e.lineWidth = 2.5, e.stroke(), e.font = "700 50px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "middle", (() => {
+        const dm = cc.centerMode;
+        const cTxt = dm === "none" ? "" : dm === "custom" ? (cc.centerText || "") : (dm === "sum" || dm === "value") ? `${cc.prefix}${cc.decimals > 0 ? s.toFixed(cc.decimals) : Math.round(s)}${cc.suffix}` : "100%";
+        if (cTxt) e.fillText(cTxt, 350, 710, 200);
+      })(), o.forEach(((a, l) => {
         const o = 475 + 76 * l;
-        rr(e, 610, o, 22, 22, 5), e.fillStyle = t[l % t.length], e.fill(), withGraphShadow(e, l, () => { const dFs = Math.round(21*gs); const pctStr = ` ${Math.round(a.value/s*100)}%`; e.font = `600 ${dFs}px Inter,sans-serif`; e.textAlign = "left"; e.textBaseline = "middle"; const maxLw = SAFE_R - 668; const pctW = e.measureText(pctStr).width; const lblStr = String(a.label || ""); const lblMax = Math.max(40, maxLw - pctW - 4); e.fillStyle = COL.white; e.fillText(lblStr, 646, o + 11, lblMax); const drawnLblW = Math.min(e.measureText(lblStr).width, lblMax); e.fillStyle = COL.muted; e.fillText(pctStr, 646 + drawnLblW, o + 11); })
+        rr(e, 610, o, 22, 22, 5), e.fillStyle = t[l % t.length], e.fill(), withGraphShadow(e, l, () => { const dFs = Math.round(21*gs); const pctStr = cc.showPercent ? ` ${Math.round(a.value/s*100)}%` : (cc.showValue ? ` ${cc.prefix}${cc.decimals > 0 ? (Number(a.value)||0).toFixed(cc.decimals) : Math.round(Number(a.value)||0)}${cc.suffix}` : ''); e.font = `600 ${dFs}px Inter,sans-serif`; e.textAlign = "left"; e.textBaseline = "middle"; const maxLw = SAFE_R - 668; const pctW = e.measureText(pctStr).width; const lblStr = String(a.label || ""); const lblMax = Math.max(40, maxLw - pctW - 4); e.fillStyle = COL.white; e.fillText(lblStr, 646, o + 11, lblMax); const drawnLblW = Math.min(e.measureText(lblStr).width, lblMax); e.fillStyle = COL.muted; e.fillText(pctStr, 646 + drawnLblW, o + 11); })
       }))
     } else if ("kpi_deck" === i) a.kpis.slice(0, 3).forEach(((t, a) => {
       const o = 405 + 210 * a;
@@ -2853,13 +2867,14 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     } else if ("chart_trend" === i) {
       const t = a.trendSeries1,
         o = a.trendSeries2,
-        r = 1.18 * Math.max(...t, ...o, 1),
+        yMin = cc.scaleMode === "custom" ? cc.min : 0,
+        r = cc.scaleMode === "custom" ? Math.max(yMin + 1, cc.max) : cc.scaleMode === "percent" ? 100 : 1.18 * Math.max(...t, ...o, 1),
         s = 165,
         i = 760,
         n = 930,
         d = 440,
         c = (e, t) => s + i * e / Math.max(1, t - 1),
-        S = e => n - e / r * d;
+        S = e => n - Math.max(0, Math.min(1, (e - yMin) / Math.max(1e-9, r - yMin))) * d;
       e.font = "600 18px Inter,sans-serif", e.textBaseline = "middle", e.textAlign = "left", [
         [SAFE_L + 44, COL.goldHi, l ? "SERIES A" : (a.trendName1 || "SERIES A")],
         [SAFE_L + 260, COL.ruby, l ? "SERIES B" : (a.trendName2 || "SERIES B")]
@@ -2868,8 +2883,10 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       })), e.save(), e.setLineDash([7, 7]), e.lineWidth = 1, e.font = "500 18px Inter,sans-serif", e.textAlign = "right";
       for (let t = 0; t <= 4; t++) {
         const a = n - t / 4 * d,
-          l = Math.round(r * t / 4);
-        e.strokeStyle = 0 === t ? "rgba(181,148,78,0.28)" : "rgba(255,255,255,0.09)", e.beginPath(), e.moveTo(s - 10, a), e.lineTo(s + i + 10, a), e.stroke(), e.setLineDash([]), e.fillStyle = COL.muted, e.fillText(String(l), s - 22, a + 1), e.setLineDash([7, 7])
+          gv = yMin + (r - yMin) * t / 4,
+          l = `${cc.prefix}${cc.decimals > 0 ? gv.toFixed(cc.decimals) : Math.round(gv)}${cc.suffix}`;
+        if (cc.showGrid) { e.strokeStyle = 0 === t ? "rgba(181,148,78,0.28)" : "rgba(255,255,255,0.09)", e.beginPath(), e.moveTo(s - 10, a), e.lineTo(s + i + 10, a), e.stroke(); }
+        e.setLineDash([]), e.fillStyle = COL.muted, e.fillText(l, s - 22, a + 1), e.setLineDash([7, 7])
       }
       e.restore();
       const p = (t, a, o, r) => {
@@ -2877,7 +2894,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         const s = t.map(((e, a) => [c(a, t.length), S(e), e])),
           i = e.createLinearGradient(0, n - d, 0, n);
         i.addColorStop(0, o), i.addColorStop(1, "rgba(0,0,0,0)"), e.beginPath(), s.forEach((([t, a], l) => l ? e.lineTo(t, a) : e.moveTo(t, a))), e.lineTo(s[s.length - 1][0], n), e.lineTo(s[0][0], n), e.closePath(), e.fillStyle = i, e.fill(), e.save(), l || (e.shadowColor = a, e.shadowBlur = 5), e.beginPath(), s.forEach((([t, a], l) => l ? e.lineTo(t, a) : e.moveTo(t, a))), e.strokeStyle = a, e.lineWidth = 6, e.lineJoin = "round", e.stroke(), e.restore(), s.forEach((([t, o, s]) => {
-          e.save(), l || (e.shadowColor = a, e.shadowBlur = 8), e.beginPath(), e.arc(t, o, 11, 0, 2 * Math.PI), e.fillStyle = a, e.fill(), e.shadowBlur = 0, e.beginPath(), e.arc(t, o, 4.5, 0, 2 * Math.PI), e.fillStyle = "#FFF8EA", e.fill(), e.restore(), withGraphShadow(e, l, () => { e.font = `700 ${Math.round(22*gs)}px Inter,sans-serif`; e.fillStyle = a; e.textAlign = "center"; e.textBaseline = r < 0 ? "bottom" : "top"; e.fillText(String(s), t, o + r); })
+          e.save(), l || (e.shadowColor = a, e.shadowBlur = 8), e.beginPath(), e.arc(t, o, 11, 0, 2 * Math.PI), e.fillStyle = a, e.fill(), e.shadowBlur = 0, e.beginPath(), e.arc(t, o, 4.5, 0, 2 * Math.PI), e.fillStyle = "#FFF8EA", e.fill(), e.restore(), withGraphShadow(e, l, () => { e.font = `700 ${Math.round(22*gs)}px Inter,sans-serif`; e.fillStyle = a; e.textAlign = "center"; e.textBaseline = r < 0 ? "bottom" : "top"; e.fillText(`${cc.prefix}${cc.decimals > 0 ? (Number(s)||0).toFixed(cc.decimals) : Math.round(Number(s)||0)}${cc.suffix}`, t, o + r); })
         }))
       };
       p(o, COL.ruby, "rgba(166,28,40,0.34)", 18), p(t, COL.goldHi, "rgba(212,175,90,0.30)", -18), a.trendLabels.forEach(((t, l) => {
@@ -3163,11 +3180,17 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         ch = n - 20,
         bh = Math.min(26, Math.max(16, Math.round(ch * 0.19))),
         by = sy + ch - bh - 22,
-        i = Math.max(0, Math.min(100, parseFloat(a.c) || 0)),
-        d = i / 100;
+        _cc = getChartCfg(a),
+        _raw = Math.max(0, parseFloat(a.c) || 0),
+        _mx = _cc.scaleMode === "custom" ? Math.max(1e-9, _cc.max - _cc.min) : 100,
+        _mn = _cc.scaleMode === "custom" ? _cc.min : 0,
+        d = Math.max(0, Math.min(1, (_raw - _mn) / _mx)),
+        _pctTxt = _cc.showPercent ? ` (${Math.round(d * 100)}%)` : "",
+        _valTxt = `${_cc.prefix}${_cc.decimals > 0 ? _raw.toFixed(_cc.decimals) : Math.round(_raw * 100) / 100}${_cc.suffix}`,
+        _disp = a.b ? `${a.b}${_pctTxt}` : `${_valTxt}${_pctTxt}`;
       drawCard(e, SAFE_L, sy, SAFE_W, ch, 22, {
         shadow: !l
-      }), e.save(), e.font = "700 30px Oswald,sans-serif", e.fillStyle = COL.white, e.textAlign = "left", e.textBaseline = "top", e.fillText(a.a, SAFE_L + 36, sy + 24, 460), e.font = "700 38px Oswald,sans-serif", e.fillStyle = o[r % 4], e.textAlign = "right", e.fillText(`${a.b} (${Math.round(i)}%)`, SAFE_R - 36, sy + 18, 420), rr(e, SAFE_L + 36, by, SAFE_W - 72, bh, Math.round(bh / 2)), e.fillStyle = "rgba(255,255,255,0.06)", e.fill(), rr(e, SAFE_L + 36, by, Math.max(bh, Math.round((SAFE_W - 72) * d)), bh, Math.round(bh / 2)), e.fillStyle = o[r % 4], e.fill(), e.restore()
+      }), e.save(), e.font = "700 30px Oswald,sans-serif", e.fillStyle = COL.white, e.textAlign = "left", e.textBaseline = "top", e.fillText(a.a, SAFE_L + 36, sy + 24, 460), e.font = "700 38px Oswald,sans-serif", e.fillStyle = o[r % 4], e.textAlign = "right", e.fillText(_disp, SAFE_R - 36, sy + 18, 420), rr(e, SAFE_L + 36, by, SAFE_W - 72, bh, Math.round(bh / 2)), e.fillStyle = "rgba(255,255,255,0.06)", e.fill(), rr(e, SAFE_L + 36, by, Math.max(bh, Math.round((SAFE_W - 72) * d)), bh, Math.round(bh / 2)), e.fillStyle = o[r % 4], e.fill(), e.restore()
     })), r && addHit("data", SAFE_L, t + 88, SAFE_W, s.length * n)
   } else if ("plan_abc" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W, !0);
@@ -3331,9 +3354,13 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     const c1 = list[0] || { a: "🍅", b: "CRITICS SCORE", c: "44" };
     const c2 = list[1] || { a: "🍿", b: "AUDIENCE SCORE", c: "84" };
     const extras = list.slice(2, 4);
-    const v1 = Math.max(0, Math.min(100, parseFloat(c1.c) || 0));
-    const v2 = Math.max(0, Math.min(100, parseFloat(c2.c) || 0));
-    const gap = Math.abs(Math.round(v2 - v1));
+    const cc = getChartCfg(a);
+    const cMax = cc.scaleMode === "custom" ? Math.max(1e-9, cc.max) : 100;
+    const cMin = cc.scaleMode === "custom" ? cc.min : 0;
+    const v1 = Math.max(cMin, Math.min(cMax, parseFloat(c1.c) || 0));
+    const v2 = Math.max(cMin, Math.min(cMax, parseFloat(c2.c) || 0));
+    const gapRaw = Math.abs(v2 - v1);
+    const gap = cc.decimals > 0 ? gapRaw.toFixed(cc.decimals) : Math.round(gapRaw);
     const sc = gScale();
     const numSc = Math.max(0.75, Math.min(1.12, sc));
     const lblSc = Math.max(0.8, Math.min(1.18, sc));
@@ -3357,7 +3384,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       e.strokeStyle = p.col;
       e.lineCap = "round";
       if (!l) { e.shadowColor = p.glow; e.shadowBlur = 5; }
-      e.beginPath(); e.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + (p.val / 100) * Math.PI * 2); e.stroke();
+      e.beginPath(); e.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + Math.max(0, Math.min(1, (p.val - cMin) / Math.max(1e-9, cMax - cMin))) * Math.PI * 2); e.stroke();
       e.shadowBlur = 0;
       e.restore();
       // Percentage text clamped so it NEVER touches the ring
@@ -3365,7 +3392,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
         const pctSize = Math.round((extras.length > 0 ? 56 : 64) * numSc);
         e.font = `700 ${pctSize}px Oswald,sans-serif`;
         e.fillStyle = p.hi; e.textAlign = "center"; e.textBaseline = "middle";
-        e.fillText(`${Math.round(p.val)}%`, cx, cy, rad * 1.48);
+        e.fillText(`${cc.prefix}${cc.decimals > 0 ? p.val.toFixed(cc.decimals) : Math.round(p.val)}${cc.suffix || (cc.showPercent ? '%' : '')}`, cx, cy, rad * 1.48);
       });
       // Badge icon + Label below ring
       const rowY = cardY + cardH - 54;
@@ -3383,7 +3410,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
     withGraphShadow(e, l, () => {
       e.font = `700 ${Math.round(29 * lblSc)}px Oswald,sans-serif`;
       e.fillStyle = COL.goldHi; e.textAlign = "center"; e.textBaseline = "middle";
-      e.fillText(`${gap} POINT GAP`, 540, gapY + gapH / 2);
+      e.fillText(`${gap} ${cc.gapLabel}`, 540, gapY + gapH / 2);
     });
     // Extra bottom cards (Card 3 = IMDb Rating, optional Card 4)
     let totalH = (gapY + gapH) - cardY;
@@ -3452,25 +3479,30 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
   } else if ("scorecard" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W);
     v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W);
-    const o = getCards(i, a, l).slice(0, 5),
+    const cc = getChartCfg(a),
+      scMax = cc.scaleMode === "custom" ? Math.max(1e-9, cc.max) : 100,
+      scMin = cc.scaleMode === "custom" ? cc.min : 0,
+      o = getCards(i, a, l).slice(0, 5),
       s = Math.min(116, Math.floor(580 / Math.max(1, o.length)));
     o.forEach(((a, o) => {
       const r = t + 84 + o * s,
-        i = Math.max(0, Math.min(100, parseFloat(a.c) || 0));
+        val = Math.max(scMin, Math.min(scMax, parseFloat(a.c) || 0)),
+        ratio = Math.max(0, Math.min(1, (val - scMin) / Math.max(1e-9, scMax - scMin))),
+        disp = `${cc.prefix}${cc.decimals > 0 ? val.toFixed(cc.decimals) : Math.round(val * 100) / 100}${cc.suffix || (cc.showPercent ? '%' : '')}`;
       drawCard(e, SAFE_L, r, SAFE_W, s - 16, 16, {
         shadow: !l
       }), drawBadgeContent(e, a, SAFE_L + 46, r + (s - 16) / 2, 30, COL.goldHi), e.save(), e.font = "700 26px Oswald,sans-serif", e.fillStyle = COL.white, e.textAlign = "left", e.textBaseline = "middle", e.fillText(a.b, SAFE_L + 90, r + (s - 16) / 2, 240);
       const n = SAFE_L + 340,
         d = r + (s - 16) / 2 - 11;
       rr(e, n, d, 480, 22, 11), e.fillStyle = "rgba(255,255,255,0.08)", e.fill();
-      const c = Math.max(16, Math.round(i / 100 * 480)),
+      const c = Math.max(16, Math.round(ratio * 480)),
         S = e.createLinearGradient(n, 0, n + c, 0);
-      S.addColorStop(0, "#A61C28"), S.addColorStop(1, "#F3DA8A"), l || (e.shadowColor = "rgba(243,218,138,0.20)", e.shadowBlur = 5), rr(e, n, d, c, 22, 11), e.fillStyle = S, e.fill(), e.shadowBlur = 0, e.font = "700 28px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "right", e.fillText(`${Math.round(i)}`, SAFE_R - 26, r + (s - 16) / 2), e.restore()
+      S.addColorStop(0, "#A61C28"), S.addColorStop(1, "#F3DA8A"), l || (e.shadowColor = "rgba(243,218,138,0.20)", e.shadowBlur = 5), rr(e, n, d, c, 22, 11), e.fillStyle = S, e.fill(), e.shadowBlur = 0, e.font = "700 28px Oswald,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "right", e.fillText(disp, SAFE_R - 26, r + (s - 16) / 2), e.restore()
     })), r && addHit("data", SAFE_L, t + 84, SAFE_W, o.length * s), drawCard(e, SAFE_L, 1010, SAFE_W, 112, 20, {
       shadow: !l,
       top: "rgba(122,13,24,0.48)",
       solidStroke: COL.goldHi
-    }), e.save(), e.font = "600 22px Inter,sans-serif", e.fillStyle = COL.champ, e.textAlign = "left", e.textBaseline = "middle", e.fillText("OVERALL SCORE", SAFE_L + 36, 1066), e.font = `700 ${Math.round(62*mSc)}px Oswald,sans-serif`, e.fillStyle = COL.goldHi, e.textAlign = "right", e.fillText(m, SAFE_R - 36, 1068), e.restore(), r && addHit("meta", SAFE_R - 320, 1010, 320, 112)
+    }), e.save(), e.font = "600 22px Inter,sans-serif", e.fillStyle = COL.champ, e.textAlign = "left", e.textBaseline = "middle", e.fillText(cc.overallLabel, SAFE_L + 36, 1066), e.font = `700 ${Math.round(62*mSc)}px Oswald,sans-serif`, e.fillStyle = COL.goldHi, e.textAlign = "right", e.fillText(m, SAFE_R - 36, 1068), e.restore(), r && addHit("meta", SAFE_R - 320, 1010, 320, 112)
   } else if ("myth_fact" === i) {
     const t = y(SAFE_L, 176, b, SAFE_W, !0);
     v(SAFE_L, t + 10, Math.round(_ * 24 / 32), SAFE_W, !0);
@@ -3527,12 +3559,13 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
       const showS = a.showStars !== !1;
       const cleanTxt = String(m || "").replace(/[★☆]/g, "").trim();
       const numMatch = cleanTxt.match(/([0-9]+(?:\.[0-9]+)?)/);
-      const rating = numMatch ? Math.max(0, Math.min(5, parseFloat(numMatch[1]))) : 5;
+      const starMax = getChartCfg(a).starMax;
+      const rating = numMatch ? Math.max(0, Math.min(starMax, parseFloat(numMatch[1]))) : starMax;
       if (showS) {
-        const starSz = 22, gap = 10, totalW = 5 * (starSz * 2) + 4 * gap;
+        const starSz = starMax > 6 ? 16 : 22, gap = starMax > 6 ? 6 : 10, totalW = starMax * (starSz * 2) + (starMax - 1) * gap;
         const sx0 = 540 - totalW / 2 - 48, sy0 = 304;
         const draw5 = () => {
-          for (let k = 0; k < 5; k++) {
+          for (let k = 0; k < starMax; k++) {
             const cx = sx0 + starSz + k * (starSz * 2 + gap);
             e.beginPath();
             for (let p = 0; p < 10; p++) {
@@ -3545,7 +3578,7 @@ function renderTemplate(e, t, a, l = !1, o = !1) {
           }
         };
         e.save(), e.fillStyle = "rgba(212,175,90,0.22)", draw5(), e.restore();
-        e.save(), e.beginPath(), e.rect(sx0, sy0 - starSz - 4, totalW * (rating / 5), starSz * 2 + 8), e.clip(), e.fillStyle = COL.goldHi, draw5(), e.restore();
+        e.save(), e.beginPath(), e.rect(sx0, sy0 - starSz - 4, totalW * (rating / starMax), starSz * 2 + 8), e.clip(), e.fillStyle = COL.goldHi, draw5(), e.restore();
         e.font = "700 36px Inter,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "left", e.textBaseline = "middle", e.fillText(cleanTxt, sx0 + totalW + 18, sy0 + 2);
       } else {
         e.font = "700 36px Inter,sans-serif", e.fillStyle = COL.goldHi, e.textAlign = "center", e.textBaseline = "middle", e.fillText(cleanTxt, 540, 304, SAFE_W - 80);
@@ -4823,11 +4856,58 @@ function renderContextDock() {
             <button id="btnGraphShadow" type="button" class="flex-1 py-1.5 px-2 rounded-lg text-[10px] font-bold uppercase" style="background:${shOn?"rgba(122,13,24,0.85)":"rgba(255,255,255,0.05)"};border:1px solid ${shOn?"#F3DA8A":"rgba(181,148,78,0.26)"};color:${shOn?"#F3DA8A":"#9A9284"};">Graph Shadow: ${shOn?"ON":"OFF"}</button>
             <button id="btnCopyGuide" type="button" class="flex-1 py-1.5 px-2 rounded-lg text-[10px] font-bold uppercase" style="background:#1A1516;border:1px solid #B5944E;color:#F3DA8A;">Copy Controls</button>
           </div>
+          <div class="mt-2 pt-2 space-y-1.5" style="border-top:1px solid rgba(181,148,78,0.2);">
+            <div class="col-hdr">Flexible Graph Scale (chartCfg)</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <select id="ccScale" class="rounded-lg px-2 py-1 text-[10px]" style="background:#1A1516;border:1px solid rgba(181,148,78,0.35);color:#F3DA8A;">
+                <option value="auto" ${getChartCfg(o).scaleMode==="auto"?"selected":""}>Auto</option>
+                <option value="custom" ${getChartCfg(o).scaleMode==="custom"?"selected":""}>Custom</option>
+                <option value="percent" ${getChartCfg(o).scaleMode==="percent"?"selected":""}>100%</option>
+              </select>
+              <input id="ccMin" type="number" step="any" value="${getChartCfg(o).min}" placeholder="Min" class="rounded-lg px-2 py-1 text-[10px]" style="background:#1A1516;border:1px solid rgba(181,148,78,0.35);color:#FFF8EA;" />
+              <input id="ccMax" type="number" step="any" value="${getChartCfg(o).max}" placeholder="Max" class="rounded-lg px-2 py-1 text-[10px]" style="background:#1A1516;border:1px solid rgba(181,148,78,0.35);color:#FFF8EA;" />
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <input id="ccPrefix" type="text" value="${esc(getChartCfg(o).prefix)}" placeholder="Prefix $" class="rounded-lg px-2 py-1 text-[10px]" style="background:#1A1516;border:1px solid rgba(181,148,78,0.35);color:#FFF8EA;" />
+              <input id="ccSuffix" type="text" value="${esc(getChartCfg(o).suffix)}" placeholder="Suffix /10" class="rounded-lg px-2 py-1 text-[10px]" style="background:#1A1516;border:1px solid rgba(181,148,78,0.35);color:#FFF8EA;" />
+              <input id="ccDec" type="number" min="0" max="3" value="${getChartCfg(o).decimals}" placeholder="Dec" class="rounded-lg px-2 py-1 text-[10px]" style="background:#1A1516;border:1px solid rgba(181,148,78,0.35);color:#FFF8EA;" />
+            </div>
+            <div class="flex gap-1.5">
+              <button id="btnCcPct" type="button" class="flex-1 py-1 px-2 rounded-lg text-[10px] font-bold" style="background:${getChartCfg(o).showPercent?"rgba(122,13,24,0.85)":"rgba(255,255,255,0.05)"};border:1px solid ${getChartCfg(o).showPercent?"#F3DA8A":"rgba(181,148,78,0.26)"};color:${getChartCfg(o).showPercent?"#F3DA8A":"#9A9284"};">% : ${getChartCfg(o).showPercent?"ON":"OFF"}</button>
+              <button id="btnCcVal" type="button" class="flex-1 py-1 px-2 rounded-lg text-[10px] font-bold" style="background:${getChartCfg(o).showValue?"rgba(122,13,24,0.85)":"rgba(255,255,255,0.05)"};border:1px solid ${getChartCfg(o).showValue?"#F3DA8A":"rgba(181,148,78,0.26)"};color:${getChartCfg(o).showValue?"#F3DA8A":"#9A9284"};">Val: ${getChartCfg(o).showValue?"ON":"OFF"}</button>
+              <button id="btnCcGrid" type="button" class="flex-1 py-1 px-2 rounded-lg text-[10px] font-bold" style="background:${getChartCfg(o).showGrid?"rgba(122,13,24,0.85)":"rgba(255,255,255,0.05)"};border:1px solid ${getChartCfg(o).showGrid?"#F3DA8A":"rgba(181,148,78,0.26)"};color:${getChartCfg(o).showGrid?"#F3DA8A":"#9A9284"};">Grid: ${getChartCfg(o).showGrid?"ON":"OFF"}</button>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <select id="ccCenter" class="rounded-lg px-2 py-1 text-[10px]" style="background:#1A1516;border:1px solid rgba(181,148,78,0.35);color:#F3DA8A;">
+                <option value="percent" ${getChartCfg(o).centerMode==="percent"?"selected":""}>Donut: 100%</option>
+                <option value="sum" ${getChartCfg(o).centerMode==="sum"?"selected":""}>Donut: Sum</option>
+                <option value="custom" ${getChartCfg(o).centerMode==="custom"?"selected":""}>Donut: Custom</option>
+                <option value="none" ${getChartCfg(o).centerMode==="none"?"selected":""}>Donut: Hidden</option>
+              </select>
+              <input id="ccCenterTxt" type="text" value="${esc(getChartCfg(o).centerText)}" placeholder="Center text" class="rounded-lg px-2 py-1 text-[10px]" style="background:#1A1516;border:1px solid rgba(181,148,78,0.35);color:#FFF8EA;" />
+            </div>
+          </div>
           <div class="graph-ctrl-box">
             <div class="col-hdr mb-1">Graph Controls (Copy-Paste)</div>
             <pre class="copy-guide-pre">${esc(gGuide)}</pre>
           </div>`;
         t.appendChild(gBox);
+        const setCc = (patch, reRenderDock) => {
+          o.chartCfg = Object.assign(getChartCfg(o), patch);
+          if (reRenderDock) renderContextDock();
+          redraw(); saveState(!0);
+        };
+        document.getElementById("ccScale").onchange = ev => setCc({ scaleMode: ev.target.value }, !1);
+        document.getElementById("ccMin").oninput = ev => setCc({ min: parseFloat(ev.target.value) || 0 }, !1);
+        document.getElementById("ccMax").oninput = ev => setCc({ max: Math.max(0.001, parseFloat(ev.target.value) || 100) }, !1);
+        document.getElementById("ccPrefix").oninput = ev => setCc({ prefix: ev.target.value }, !1);
+        document.getElementById("ccSuffix").oninput = ev => setCc({ suffix: ev.target.value }, !1);
+        document.getElementById("ccDec").oninput = ev => setCc({ decimals: Math.max(0, Math.min(3, parseInt(ev.target.value, 10) || 0)) }, !1);
+        document.getElementById("ccCenter").onchange = ev => setCc({ centerMode: ev.target.value }, !1);
+        document.getElementById("ccCenterTxt").oninput = ev => setCc({ centerText: ev.target.value }, !1);
+        document.getElementById("btnCcPct").onclick = () => { buzz(6); setCc({ showPercent: !getChartCfg(o).showPercent }, !0); };
+        document.getElementById("btnCcVal").onclick = () => { buzz(6); setCc({ showValue: !getChartCfg(o).showValue }, !0); };
+        document.getElementById("btnCcGrid").onclick = () => { buzz(6); setCc({ showGrid: !getChartCfg(o).showGrid }, !0); };
         document.getElementById("btnGraphShadow").onclick = () => { buzz(6); o.graphShadow = !(o.graphShadow !== false); renderContextDock(); redraw(); saveState(!0); };
         document.getElementById("btnCopyGuide").onclick = () => { buzz(6); copyTextSafe(gGuide, "Controls guide copied!"); };
       }
@@ -5628,44 +5708,8 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       ["Gear Knob Drag / − / +", "All sliders (Text Scale, Zoom, Crop, Move X/Y, Red Tint, Badge Y/Opacity, Quote Icon, Progress Bar) move ONLY via the indicator knob or −/+ buttons."],
       ["#79 Habit Streak Days", "Tap any day tile to cycle Empty → Yellow → Red. Legend shows Yellow & Red only."]
     ]],
-    ["Trend, Habit, Frame & Toggles (Phase 1)", [
-      ["Trend Name 1: REVENUE | Trend Name 2: COST", "Sets dual trend line legend names on chart_trend."],
-      ["Trend Labels: Q1 | Q2 | Q3 | Q4", "Sets X-axis labels on chart_trend."],
-      ["Trend Series 1: 42 | 58 | 71 | 86", "Sets Series A (Gold) values on chart_trend."],
-      ["Trend Series 2: 30 | 45 | 55 | 62", "Sets Series B (Red) values on chart_trend."],
-      ["Habit: 1=1, 2=2, 3=0", "Sets individual habit days (0=Empty, 1=Yellow, 2=Red) without wiping others."],
-      ["List 1: TITLE | Description", "Updates single list item (keeps all other items)."],
-      ["Show Stars: ON", "Toggles star rating on review_proof (ON/OFF)."],
-      ["Masthead Image: ON", "Toggles masthead image on news_masthead (ON/OFF)."],
-      ["Frame Shape: wide", "Sets frameShape (wide/tall/square/full)."],
-      ["Frame Scale: 100%", "Sets frameScale (50-200)."],
-      ["Frame Pos: bottom", "Sets framePos (top/center/bottom)."],
-      ["Frame Radius: round", "Sets frameRadius (round/sharp/pill)."],
-      ["Frame Border: gold", "Sets frameBorder (gold/crimson/none)."],
-      ["Grid Flip: OFF", "Flips grid layout (ON/OFF)."]
-    ]],
-    ["Flexible Graph Scale (chartCfg)", [
-      ["Graph Scale: custom", "Scale mode: auto, custom, or percent."],
-      ["Graph Min: 0 | Graph Max: 10", "Sets exact min/max scale (works for /10, /5, /100, any value)."],
-      ["Graph Prefix: $ | Graph Suffix: /10", "Custom prefix/suffix around chart values."],
-      ["Graph Decimals: 1", "Decimal places shown (0-3)."],
-      ["Show Percent: OFF | Show Value: ON", "Makes % and raw value display optional."],
-      ["Donut Center: sum", "Donut center mode: percent, sum, value, custom, or none."],
-      ["Center Text: TOTAL", "Custom donut center text."],
-      ["Overall Label: FINAL | Gap Label: DIFF", "Custom scorecard/critic_clash labels."],
-      ["Star Max: 10 | Show Grid: ON", "Sets max star count and chart grid toggle."]
-    ]],
-    ["Motion Graphics (motion)", [
-      ["Motion: ON", "Enables motion graphics config on this slide."],
-      ["Motion Preset: cinema_rise", "Preset name (cinema_rise, data_punch, minimal_fade, fast_reel)."],
-      ["Duration: 4s | FPS: 30 | Loop: ON", "Clip length, frame rate, and loop toggle."],
-      ["Easing: easeOutCubic | Stagger: 0.12", "Animation curve and stagger delay."],
-      ["Text Anim: rise_fade | Card Anim: slide_up", "Text and card entrance animation styles."],
-      ["Data Anim: grow_count | BG Anim: subtle_pulse", "Graph animation and background pulse styles."],
-      ["Image Anim: ken_burns_in | Image Intensity: 8", "Optional photo motion (ken_burns_in/out, pan_left/right, float, none)."]
-    ]],
     ["JSON Mode Example", [
-      ['{"template":30,"page":"3/6","headline":"BUDGET","bars":[{"label":"NEED","value":50},{"label":"WANT","value":30},{"label":"SAVE","value":20}],"chartCfg":{"scaleMode":"custom","max":10,"suffix":"/10","showPercent":false},"motion":{"enabled":true,"preset":"cinema_rise","duration":4,"fps":30}}', "Supports ALL non-image keys including chartCfg, motion, showStars, showMastheadImg, frameShape/Scale/Pos/Radius/Border, gridFlip, progOffset, progH, habitMap, trend*, cards, kpis, bars, table*, listItems, and per-element scales."]
+      ['{"template":30,"page":"3/6","headline":"BUDGET","bars":[{"label":"NEED","value":50},{"label":"WANT","value":30},{"label":"SAVE","value":20}]}', "Supports full JSON keys: template, page, counterBtn, headline, subheadline, headlineSize, subSize, headAlign, subAlign, badge, badgeY, badgeOpacity, meta, quote, quoteStyle, lbl1, lbl2, t1, t2, kpis, bars, showBarIcons, tableCols, tableRows, listItems, cards, trendName1, trendName2, trendLabels, trendSeries1, trendSeries2, habitMap, graphShadow, and per-element scale keys."]
     ]]
   ];
 
@@ -5904,39 +5948,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
         });
         if (typeof obj.graphShadow === "boolean") { total++; d.graphShadow = obj.graphShadow; done++; }
         if (typeof obj.showBarIcons === "boolean") { total++; d.showBarIcons = obj.showBarIcons; done++; }
-        if (typeof obj.showStars === "boolean") { total++; d.showStars = obj.showStars; done++; }
-        if (typeof obj.showMastheadImg === "boolean") { total++; d.showMastheadImg = obj.showMastheadImg; done++; }
-        if (typeof obj.gridFlip === "boolean") { total++; d.gridFlip = obj.gridFlip; done++; }
-        ["frameShape", "frameRadius", "framePos", "frameBorder"].forEach(k => {
-          if (typeof obj[k] === "string") { total++; d[k] = obj[k]; done++; }
-        });
-        if (typeof obj.frameScale === "number") { total++; d.frameScale = Math.max(50, Math.min(200, Math.round(obj.frameScale))); done++; }
-        if (typeof obj.progOffset === "number") { total++; d.progOffset = obj.progOffset; done++; }
-        if (typeof obj.progH === "number") { total++; d.progH = Math.max(1, Math.min(24, obj.progH)); done++; }
-        if (obj.habitMap && typeof obj.habitMap === "object") {
-          total++;
-          d.habitMap = Object.assign({}, (d.habitMap && typeof d.habitMap === "object") ? d.habitMap : {}, obj.habitMap);
-          done++;
-        }
-        if (obj.chartCfg && typeof obj.chartCfg === "object") {
-          total++;
-          d.chartCfg = Object.assign({
-            scaleMode: "auto", min: 0, max: 100, prefix: "", suffix: "", decimals: 0,
-            showValue: true, showPercent: true, centerMode: "percent", centerText: "",
-            overallLabel: "OVERALL SCORE", gapLabel: "POINT GAP", starMax: 5, showGrid: true, colors: []
-          }, d.chartCfg || {}, obj.chartCfg);
-          done++;
-        }
-        if (obj.motion && typeof obj.motion === "object") {
-          total++;
-          d.motion = Object.assign({
-            enabled: false, preset: "cinema_rise", duration: 4.0, fps: 30, loop: true,
-            introDur: 0.9, holdDur: 2.4, outroDur: 0.7, easing: "easeOutCubic", stagger: 0.12,
-            textAnim: "rise_fade", dataAnim: "grow_count", cardAnim: "slide_up",
-            imageAnim: "ken_burns_in", imageIntensity: 8, bgAnim: "subtle_pulse"
-          }, d.motion || {}, obj.motion);
-          done++;
-        }
+        if (obj.habitMap && typeof obj.habitMap === "object") { total++; d.habitMap = obj.habitMap; done++; }
         if (obj.counterBtn && typeof obj.counterBtn === "object") { total++; d.counterBtn = { a: String(obj.counterBtn.a || ""), img: obj.counterBtn.img || null }; done++; }
         else if (typeof obj.counterBtn === "string" || typeof obj.counterBtn === "number") { total++; d.counterBtn = { a: String(obj.counterBtn), img: null }; done++; }
         if (typeof obj.page === "string") { const pm = obj.page.match(/(\d+)\s*\/\s*(\d+)/); if (pm) { total++; d.counterCur = pm[1].padStart(2, "0"); d.counterTot = pm[2].padStart(2, "0"); done++; } }
@@ -5952,20 +5964,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     const newKpis = [];
     const newBars = [];
     const newRows = [];
-    const newList = [];
     let newCols = null;
-    const ensureChartCfg = () => (d.chartCfg = Object.assign({
-      scaleMode: "auto", min: 0, max: 100, prefix: "", suffix: "", decimals: 0,
-      showValue: true, showPercent: true, centerMode: "percent", centerText: "",
-      overallLabel: "OVERALL SCORE", gapLabel: "POINT GAP", starMax: 5, showGrid: true, colors: []
-    }, d.chartCfg || {}));
-    const ensureMotion = () => (d.motion = Object.assign({
-      enabled: false, preset: "cinema_rise", duration: 4.0, fps: 30, loop: true,
-      introDur: 0.9, holdDur: 2.4, outroDur: 0.7, easing: "easeOutCubic", stagger: 0.12,
-      textAnim: "rise_fade", dataAnim: "grow_count", cardAnim: "slide_up",
-      imageAnim: "ken_burns_in", imageIntensity: 8, bgAnim: "subtle_pulse"
-    }, d.motion || {}));
-    const toBool = v => /^(on|true|yes|1)$/i.test(String(v).trim());
 
     lines.forEach(line => {
       const cleanLine = line.replace(/\*\*/g, "").replace(/`/g, "");
@@ -6084,75 +6083,19 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
         if (tgt) { total++; d[tgt.key] = Math.max(50, Math.min(200, parseInt(selTs[1], 10))); done++; }
       }
       const sh = cleanLine.match(/graph\s*shadow\s*:?\s*(on|off|true|false)/i);
-      if (sh) { total++; d.graphShadow = toBool(sh[1]); done++; }
-
-      if ((m = cleanLine.match(/^show\s*stars?\s*:\s*(on|off|true|false)/i))) { total++; d.showStars = toBool(m[1]); done++; }
-      else if ((m = cleanLine.match(/^masthead\s*(?:image|img)\s*:\s*(on|off|true|false)/i))) { total++; d.showMastheadImg = toBool(m[1]); done++; }
-      else if ((m = cleanLine.match(/^grid\s*flip\s*:\s*(on|off|true|false)/i))) { total++; d.gridFlip = toBool(m[1]); done++; }
-      else if ((m = cleanLine.match(/^frame\s*shape\s*:\s*([a-z0-9_-]+)/i))) { total++; d.frameShape = m[1].toLowerCase(); done++; }
-      else if ((m = cleanLine.match(/^frame\s*scale\s*:\s*(\d+)/i))) { total++; d.frameScale = Math.max(50, Math.min(200, parseInt(m[1], 10))); done++; }
-      else if ((m = cleanLine.match(/^frame\s*radius\s*:\s*([a-z0-9_-]+)/i))) { total++; d.frameRadius = m[1].toLowerCase(); done++; }
-      else if ((m = cleanLine.match(/^frame\s*pos(?:ition)?\s*:\s*([a-z0-9_-]+)/i))) { total++; d.framePos = m[1].toLowerCase(); done++; }
-      else if ((m = cleanLine.match(/^frame\s*border\s*:\s*([a-z0-9_-]+)/i))) { total++; d.frameBorder = m[1].toLowerCase(); done++; }
-      else if ((m = cleanLine.match(/^prog(?:ress)?\s*offset\s*:\s*(-?\d+)/i))) { total++; d.progOffset = parseInt(m[1], 10); done++; }
-      else if ((m = cleanLine.match(/^prog(?:ress)?\s*h(?:eight)?\s*:\s*(\d+)/i))) { total++; d.progH = Math.max(1, Math.min(24, parseInt(m[1], 10))); done++; }
-      else if ((m = cleanLine.match(/^trend\s*name\s*1\s*:\s*(.+)$/i))) { total++; d.trendName1 = stripMdAndNotes(m[1]); done++; }
-      else if ((m = cleanLine.match(/^trend\s*name\s*2\s*:\s*(.+)$/i))) { total++; d.trendName2 = stripMdAndNotes(m[1]); done++; }
-      else if ((m = cleanLine.match(/^trend\s*labels?\s*:\s*(.+)$/i))) { total++; d.trendLabels = m[1].split("|").map(s => stripMdAndNotes(s)).filter(Boolean); done++; }
-      else if ((m = cleanLine.match(/^trend\s*series\s*1\s*:\s*(.+)$/i))) { total++; d.trendSeries1 = m[1].split("|").map(s => parseFloat(stripMdAndNotes(s)) || 0); done++; }
-      else if ((m = cleanLine.match(/^trend\s*series\s*2\s*:\s*(.+)$/i))) { total++; d.trendSeries2 = m[1].split("|").map(s => parseFloat(stripMdAndNotes(s)) || 0); done++; }
-      else if ((m = cleanLine.match(/^habit\s*:\s*(.+)$/i))) {
+      if (sh) {
         total++;
-        d.habitMap = (d.habitMap && typeof d.habitMap === "object") ? d.habitMap : {};
-        m[1].split(/[,|]/).forEach(pair => {
-          const kv = pair.match(/(\d+)\s*=\s*(\d+)/);
-          if (kv) d.habitMap[kv[1]] = Math.max(0, Math.min(2, parseInt(kv[2], 10)));
-        });
+        const v = sh[1].toLowerCase();
+        d.graphShadow = (v === "on" || v === "true");
         done++;
-      } else if ((m = cleanLine.match(/^list\s*(\d+)\s*:\s*(.+)$/i))) {
-        const parts = m[2].split("|").map(s => stripMdAndNotes(s));
-        total++; newList.push({ idx: parseInt(m[1], 10) - 1, title: parts[0] || "", desc: parts[1] || "" }); done++;
       }
-      else if ((m = cleanLine.match(/^graph\s*scale\s*:\s*(auto|custom|percent)/i))) { total++; ensureChartCfg().scaleMode = m[1].toLowerCase(); done++; }
-      else if ((m = cleanLine.match(/^graph\s*min\s*:\s*(-?\d+(?:\.\d+)?)/i))) { total++; ensureChartCfg().min = parseFloat(m[1]); done++; }
-      else if ((m = cleanLine.match(/^graph\s*max\s*:\s*(-?\d+(?:\.\d+)?)/i))) { total++; ensureChartCfg().max = parseFloat(m[1]); done++; }
-      else if ((m = cleanLine.match(/^graph\s*prefix\s*:\s*(.*)$/i))) { total++; ensureChartCfg().prefix = stripMdAndNotes(m[1]); done++; }
-      else if ((m = cleanLine.match(/^graph\s*suffix\s*:\s*(.*)$/i))) { total++; ensureChartCfg().suffix = stripMdAndNotes(m[1]); done++; }
-      else if ((m = cleanLine.match(/^graph\s*decimals?\s*:\s*(\d+)/i))) { total++; ensureChartCfg().decimals = Math.max(0, Math.min(3, parseInt(m[1], 10))); done++; }
-      else if ((m = cleanLine.match(/^show\s*percent\s*:\s*(on|off|true|false)/i))) { total++; ensureChartCfg().showPercent = toBool(m[1]); done++; }
-      else if ((m = cleanLine.match(/^show\s*value\s*:\s*(on|off|true|false)/i))) { total++; ensureChartCfg().showValue = toBool(m[1]); done++; }
-      else if ((m = cleanLine.match(/^donut\s*center\s*:\s*(percent|sum|value|custom|none)/i))) { total++; ensureChartCfg().centerMode = m[1].toLowerCase(); done++; }
-      else if ((m = cleanLine.match(/^center\s*text\s*:\s*(.*)$/i))) { total++; ensureChartCfg().centerText = stripMdAndNotes(m[1]); done++; }
-      else if ((m = cleanLine.match(/^overall\s*label\s*:\s*(.+)$/i))) { total++; ensureChartCfg().overallLabel = stripMdAndNotes(m[1]); done++; }
-      else if ((m = cleanLine.match(/^gap\s*label\s*:\s*(.+)$/i))) { total++; ensureChartCfg().gapLabel = stripMdAndNotes(m[1]); done++; }
-      else if ((m = cleanLine.match(/^star\s*max\s*:\s*(\d+)/i))) { total++; ensureChartCfg().starMax = Math.max(1, Math.min(10, parseInt(m[1], 10))); done++; }
-      else if ((m = cleanLine.match(/^show\s*grid\s*:\s*(on|off|true|false)/i))) { total++; ensureChartCfg().showGrid = toBool(m[1]); done++; }
-      else if ((m = cleanLine.match(/^motion\s*:\s*(on|off|true|false)/i))) { total++; ensureMotion().enabled = toBool(m[1]); done++; }
-      else if ((m = cleanLine.match(/^motion\s*preset\s*:\s*([a-z0-9_-]+)/i))) { total++; ensureMotion().preset = m[1].toLowerCase(); done++; }
-      else if ((m = cleanLine.match(/^duration\s*:\s*(\d+(?:\.\d+)?)s?/i))) { total++; ensureMotion().duration = Math.max(0.5, Math.min(60, parseFloat(m[1]))); done++; }
-      else if ((m = cleanLine.match(/^fps\s*:\s*(\d+)/i))) { total++; ensureMotion().fps = Math.max(12, Math.min(60, parseInt(m[1], 10))); done++; }
-      else if ((m = cleanLine.match(/^loop\s*:\s*(on|off|true|false)/i))) { total++; ensureMotion().loop = toBool(m[1]); done++; }
-      else if ((m = cleanLine.match(/^easing\s*:\s*([a-z0-9_-]+)/i))) { total++; ensureMotion().easing = m[1]; done++; }
-      else if ((m = cleanLine.match(/^stagger\s*:\s*(\d+(?:\.\d+)?)/i))) { total++; ensureMotion().stagger = Math.max(0, Math.min(2, parseFloat(m[1]))); done++; }
-      else if ((m = cleanLine.match(/^text\s*anim\s*:\s*([a-z0-9_-]+)/i))) { total++; ensureMotion().textAnim = m[1].toLowerCase(); done++; }
-      else if ((m = cleanLine.match(/^data\s*anim\s*:\s*([a-z0-9_-]+)/i))) { total++; ensureMotion().dataAnim = m[1].toLowerCase(); done++; }
-      else if ((m = cleanLine.match(/^card\s*anim\s*:\s*([a-z0-9_-]+)/i))) { total++; ensureMotion().cardAnim = m[1].toLowerCase(); done++; }
-      else if ((m = cleanLine.match(/^image\s*anim\s*:\s*([a-z0-9_-]+)/i))) { total++; ensureMotion().imageAnim = m[1].toLowerCase(); done++; }
-      else if ((m = cleanLine.match(/^image\s*intensity\s*:\s*(\d+(?:\.\d+)?)/i))) { total++; ensureMotion().imageIntensity = Math.max(0, Math.min(50, parseFloat(m[1]))); done++; }
-      else if ((m = cleanLine.match(/^bg\s*anim\s*:\s*([a-z0-9_-]+)/i))) { total++; ensureMotion().bgAnim = m[1].toLowerCase(); done++; }
     });
 
-    const mergeAt = (existing, updates, mapFn) => {
-      const base = Array.isArray(existing) ? existing.slice() : [];
-      updates.forEach(item => { if (item.idx >= 0) base[item.idx] = mapFn(item, base[item.idx]); });
-      return base;
-    };
-    if (newCards.length > 0) d.cards = mergeAt(d.cards, newCards, ({ a, b, c }) => ({ a, b, c }));
-    if (newKpis.length > 0) d.kpis = mergeAt(d.kpis, newKpis, ({ label, value, delta }) => ({ label, value, delta }));
-    if (newBars.length > 0) d.bars = mergeAt(d.bars, newBars, ({ a, label, value }) => (a !== undefined ? { a, label, value } : { label, value }));
+    if (newCards.length > 0) d.cards = newCards.sort((a, b) => a.idx - b.idx).map(({ a, b, c }) => ({ a, b, c }));
+    if (newKpis.length > 0) d.kpis = newKpis.sort((a, b) => a.idx - b.idx).map(({ label, value, delta }) => ({ label, value, delta }));
+    if (newBars.length > 0) d.bars = newBars.sort((a, b) => a.idx - b.idx).map(({ a, label, value }) => (a !== undefined ? { a, label, value } : { label, value }));
     if (newCols) d.tableCols = newCols;
-    if (newRows.length > 0) d.tableRows = mergeAt(d.tableRows, newRows, r => r.cells);
-    if (newList.length > 0) d.listItems = mergeAt(d.listItems, newList, ({ title, desc }) => ({ title, desc }));
+    if (newRows.length > 0) d.tableRows = newRows.sort((a, b) => a.idx - b.idx).map(r => r.cells);
     return { done, total };
   }
 
