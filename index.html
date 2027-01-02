@@ -1767,6 +1767,41 @@ const DEF_CARDS = {
       progH: 6,
       graphTextScale: 100,
       graphShadow: !0,
+      chartCfg: {
+        scaleMode: "auto",
+        min: 0,
+        max: 100,
+        prefix: "",
+        suffix: "",
+        decimals: 0,
+        showValue: true,
+        showPercent: true,
+        centerMode: "percent",
+        centerText: "",
+        overallLabel: "OVERALL SCORE",
+        gapLabel: "POINT GAP",
+        starMax: 5,
+        showGrid: true,
+        colors: []
+      },
+      motion: {
+        enabled: false,
+        preset: "cinema_rise",
+        duration: 4.0,
+        fps: 30,
+        loop: true,
+        introDur: 0.9,
+        holdDur: 2.4,
+        outroDur: 0.7,
+        easing: "easeOutCubic",
+        stagger: 0.12,
+        textAnim: "rise_fade",
+        dataAnim: "grow_count",
+        cardAnim: "slide_up",
+        imageAnim: "ken_burns_in",
+        imageIntensity: 8,
+        bgAnim: "subtle_pulse"
+      },
       trendName1: "SERIES A",
       trendName2: "SERIES B",
       meta: "01:14 • STUDY",
@@ -5593,8 +5628,44 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       ["Gear Knob Drag / − / +", "All sliders (Text Scale, Zoom, Crop, Move X/Y, Red Tint, Badge Y/Opacity, Quote Icon, Progress Bar) move ONLY via the indicator knob or −/+ buttons."],
       ["#79 Habit Streak Days", "Tap any day tile to cycle Empty → Yellow → Red. Legend shows Yellow & Red only."]
     ]],
+    ["Trend, Habit, Frame & Toggles (Phase 1)", [
+      ["Trend Name 1: REVENUE | Trend Name 2: COST", "Sets dual trend line legend names on chart_trend."],
+      ["Trend Labels: Q1 | Q2 | Q3 | Q4", "Sets X-axis labels on chart_trend."],
+      ["Trend Series 1: 42 | 58 | 71 | 86", "Sets Series A (Gold) values on chart_trend."],
+      ["Trend Series 2: 30 | 45 | 55 | 62", "Sets Series B (Red) values on chart_trend."],
+      ["Habit: 1=1, 2=2, 3=0", "Sets individual habit days (0=Empty, 1=Yellow, 2=Red) without wiping others."],
+      ["List 1: TITLE | Description", "Updates single list item (keeps all other items)."],
+      ["Show Stars: ON", "Toggles star rating on review_proof (ON/OFF)."],
+      ["Masthead Image: ON", "Toggles masthead image on news_masthead (ON/OFF)."],
+      ["Frame Shape: wide", "Sets frameShape (wide/tall/square/full)."],
+      ["Frame Scale: 100%", "Sets frameScale (50-200)."],
+      ["Frame Pos: bottom", "Sets framePos (top/center/bottom)."],
+      ["Frame Radius: round", "Sets frameRadius (round/sharp/pill)."],
+      ["Frame Border: gold", "Sets frameBorder (gold/crimson/none)."],
+      ["Grid Flip: OFF", "Flips grid layout (ON/OFF)."]
+    ]],
+    ["Flexible Graph Scale (chartCfg)", [
+      ["Graph Scale: custom", "Scale mode: auto, custom, or percent."],
+      ["Graph Min: 0 | Graph Max: 10", "Sets exact min/max scale (works for /10, /5, /100, any value)."],
+      ["Graph Prefix: $ | Graph Suffix: /10", "Custom prefix/suffix around chart values."],
+      ["Graph Decimals: 1", "Decimal places shown (0-3)."],
+      ["Show Percent: OFF | Show Value: ON", "Makes % and raw value display optional."],
+      ["Donut Center: sum", "Donut center mode: percent, sum, value, custom, or none."],
+      ["Center Text: TOTAL", "Custom donut center text."],
+      ["Overall Label: FINAL | Gap Label: DIFF", "Custom scorecard/critic_clash labels."],
+      ["Star Max: 10 | Show Grid: ON", "Sets max star count and chart grid toggle."]
+    ]],
+    ["Motion Graphics (motion)", [
+      ["Motion: ON", "Enables motion graphics config on this slide."],
+      ["Motion Preset: cinema_rise", "Preset name (cinema_rise, data_punch, minimal_fade, fast_reel)."],
+      ["Duration: 4s | FPS: 30 | Loop: ON", "Clip length, frame rate, and loop toggle."],
+      ["Easing: easeOutCubic | Stagger: 0.12", "Animation curve and stagger delay."],
+      ["Text Anim: rise_fade | Card Anim: slide_up", "Text and card entrance animation styles."],
+      ["Data Anim: grow_count | BG Anim: subtle_pulse", "Graph animation and background pulse styles."],
+      ["Image Anim: ken_burns_in | Image Intensity: 8", "Optional photo motion (ken_burns_in/out, pan_left/right, float, none)."]
+    ]],
     ["JSON Mode Example", [
-      ['{"template":30,"page":"3/6","headline":"BUDGET","bars":[{"label":"NEED","value":50},{"label":"WANT","value":30},{"label":"SAVE","value":20}]}', "Supports full JSON keys: template, page, counterBtn, headline, subheadline, headlineSize, subSize, headAlign, subAlign, badge, badgeY, badgeOpacity, meta, quote, quoteStyle, lbl1, lbl2, t1, t2, kpis, bars, showBarIcons, tableCols, tableRows, listItems, cards, trendName1, trendName2, trendLabels, trendSeries1, trendSeries2, habitMap, graphShadow, and per-element scale keys."]
+      ['{"template":30,"page":"3/6","headline":"BUDGET","bars":[{"label":"NEED","value":50},{"label":"WANT","value":30},{"label":"SAVE","value":20}],"chartCfg":{"scaleMode":"custom","max":10,"suffix":"/10","showPercent":false},"motion":{"enabled":true,"preset":"cinema_rise","duration":4,"fps":30}}', "Supports ALL non-image keys including chartCfg, motion, showStars, showMastheadImg, frameShape/Scale/Pos/Radius/Border, gridFlip, progOffset, progH, habitMap, trend*, cards, kpis, bars, table*, listItems, and per-element scales."]
     ]]
   ];
 
@@ -5833,7 +5904,39 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
         });
         if (typeof obj.graphShadow === "boolean") { total++; d.graphShadow = obj.graphShadow; done++; }
         if (typeof obj.showBarIcons === "boolean") { total++; d.showBarIcons = obj.showBarIcons; done++; }
-        if (obj.habitMap && typeof obj.habitMap === "object") { total++; d.habitMap = obj.habitMap; done++; }
+        if (typeof obj.showStars === "boolean") { total++; d.showStars = obj.showStars; done++; }
+        if (typeof obj.showMastheadImg === "boolean") { total++; d.showMastheadImg = obj.showMastheadImg; done++; }
+        if (typeof obj.gridFlip === "boolean") { total++; d.gridFlip = obj.gridFlip; done++; }
+        ["frameShape", "frameRadius", "framePos", "frameBorder"].forEach(k => {
+          if (typeof obj[k] === "string") { total++; d[k] = obj[k]; done++; }
+        });
+        if (typeof obj.frameScale === "number") { total++; d.frameScale = Math.max(50, Math.min(200, Math.round(obj.frameScale))); done++; }
+        if (typeof obj.progOffset === "number") { total++; d.progOffset = obj.progOffset; done++; }
+        if (typeof obj.progH === "number") { total++; d.progH = Math.max(1, Math.min(24, obj.progH)); done++; }
+        if (obj.habitMap && typeof obj.habitMap === "object") {
+          total++;
+          d.habitMap = Object.assign({}, (d.habitMap && typeof d.habitMap === "object") ? d.habitMap : {}, obj.habitMap);
+          done++;
+        }
+        if (obj.chartCfg && typeof obj.chartCfg === "object") {
+          total++;
+          d.chartCfg = Object.assign({
+            scaleMode: "auto", min: 0, max: 100, prefix: "", suffix: "", decimals: 0,
+            showValue: true, showPercent: true, centerMode: "percent", centerText: "",
+            overallLabel: "OVERALL SCORE", gapLabel: "POINT GAP", starMax: 5, showGrid: true, colors: []
+          }, d.chartCfg || {}, obj.chartCfg);
+          done++;
+        }
+        if (obj.motion && typeof obj.motion === "object") {
+          total++;
+          d.motion = Object.assign({
+            enabled: false, preset: "cinema_rise", duration: 4.0, fps: 30, loop: true,
+            introDur: 0.9, holdDur: 2.4, outroDur: 0.7, easing: "easeOutCubic", stagger: 0.12,
+            textAnim: "rise_fade", dataAnim: "grow_count", cardAnim: "slide_up",
+            imageAnim: "ken_burns_in", imageIntensity: 8, bgAnim: "subtle_pulse"
+          }, d.motion || {}, obj.motion);
+          done++;
+        }
         if (obj.counterBtn && typeof obj.counterBtn === "object") { total++; d.counterBtn = { a: String(obj.counterBtn.a || ""), img: obj.counterBtn.img || null }; done++; }
         else if (typeof obj.counterBtn === "string" || typeof obj.counterBtn === "number") { total++; d.counterBtn = { a: String(obj.counterBtn), img: null }; done++; }
         if (typeof obj.page === "string") { const pm = obj.page.match(/(\d+)\s*\/\s*(\d+)/); if (pm) { total++; d.counterCur = pm[1].padStart(2, "0"); d.counterTot = pm[2].padStart(2, "0"); done++; } }
@@ -5849,7 +5952,20 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     const newKpis = [];
     const newBars = [];
     const newRows = [];
+    const newList = [];
     let newCols = null;
+    const ensureChartCfg = () => (d.chartCfg = Object.assign({
+      scaleMode: "auto", min: 0, max: 100, prefix: "", suffix: "", decimals: 0,
+      showValue: true, showPercent: true, centerMode: "percent", centerText: "",
+      overallLabel: "OVERALL SCORE", gapLabel: "POINT GAP", starMax: 5, showGrid: true, colors: []
+    }, d.chartCfg || {}));
+    const ensureMotion = () => (d.motion = Object.assign({
+      enabled: false, preset: "cinema_rise", duration: 4.0, fps: 30, loop: true,
+      introDur: 0.9, holdDur: 2.4, outroDur: 0.7, easing: "easeOutCubic", stagger: 0.12,
+      textAnim: "rise_fade", dataAnim: "grow_count", cardAnim: "slide_up",
+      imageAnim: "ken_burns_in", imageIntensity: 8, bgAnim: "subtle_pulse"
+    }, d.motion || {}));
+    const toBool = v => /^(on|true|yes|1)$/i.test(String(v).trim());
 
     lines.forEach(line => {
       const cleanLine = line.replace(/\*\*/g, "").replace(/`/g, "");
@@ -5968,19 +6084,75 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
         if (tgt) { total++; d[tgt.key] = Math.max(50, Math.min(200, parseInt(selTs[1], 10))); done++; }
       }
       const sh = cleanLine.match(/graph\s*shadow\s*:?\s*(on|off|true|false)/i);
-      if (sh) {
+      if (sh) { total++; d.graphShadow = toBool(sh[1]); done++; }
+
+      if ((m = cleanLine.match(/^show\s*stars?\s*:\s*(on|off|true|false)/i))) { total++; d.showStars = toBool(m[1]); done++; }
+      else if ((m = cleanLine.match(/^masthead\s*(?:image|img)\s*:\s*(on|off|true|false)/i))) { total++; d.showMastheadImg = toBool(m[1]); done++; }
+      else if ((m = cleanLine.match(/^grid\s*flip\s*:\s*(on|off|true|false)/i))) { total++; d.gridFlip = toBool(m[1]); done++; }
+      else if ((m = cleanLine.match(/^frame\s*shape\s*:\s*([a-z0-9_-]+)/i))) { total++; d.frameShape = m[1].toLowerCase(); done++; }
+      else if ((m = cleanLine.match(/^frame\s*scale\s*:\s*(\d+)/i))) { total++; d.frameScale = Math.max(50, Math.min(200, parseInt(m[1], 10))); done++; }
+      else if ((m = cleanLine.match(/^frame\s*radius\s*:\s*([a-z0-9_-]+)/i))) { total++; d.frameRadius = m[1].toLowerCase(); done++; }
+      else if ((m = cleanLine.match(/^frame\s*pos(?:ition)?\s*:\s*([a-z0-9_-]+)/i))) { total++; d.framePos = m[1].toLowerCase(); done++; }
+      else if ((m = cleanLine.match(/^frame\s*border\s*:\s*([a-z0-9_-]+)/i))) { total++; d.frameBorder = m[1].toLowerCase(); done++; }
+      else if ((m = cleanLine.match(/^prog(?:ress)?\s*offset\s*:\s*(-?\d+)/i))) { total++; d.progOffset = parseInt(m[1], 10); done++; }
+      else if ((m = cleanLine.match(/^prog(?:ress)?\s*h(?:eight)?\s*:\s*(\d+)/i))) { total++; d.progH = Math.max(1, Math.min(24, parseInt(m[1], 10))); done++; }
+      else if ((m = cleanLine.match(/^trend\s*name\s*1\s*:\s*(.+)$/i))) { total++; d.trendName1 = stripMdAndNotes(m[1]); done++; }
+      else if ((m = cleanLine.match(/^trend\s*name\s*2\s*:\s*(.+)$/i))) { total++; d.trendName2 = stripMdAndNotes(m[1]); done++; }
+      else if ((m = cleanLine.match(/^trend\s*labels?\s*:\s*(.+)$/i))) { total++; d.trendLabels = m[1].split("|").map(s => stripMdAndNotes(s)).filter(Boolean); done++; }
+      else if ((m = cleanLine.match(/^trend\s*series\s*1\s*:\s*(.+)$/i))) { total++; d.trendSeries1 = m[1].split("|").map(s => parseFloat(stripMdAndNotes(s)) || 0); done++; }
+      else if ((m = cleanLine.match(/^trend\s*series\s*2\s*:\s*(.+)$/i))) { total++; d.trendSeries2 = m[1].split("|").map(s => parseFloat(stripMdAndNotes(s)) || 0); done++; }
+      else if ((m = cleanLine.match(/^habit\s*:\s*(.+)$/i))) {
         total++;
-        const v = sh[1].toLowerCase();
-        d.graphShadow = (v === "on" || v === "true");
+        d.habitMap = (d.habitMap && typeof d.habitMap === "object") ? d.habitMap : {};
+        m[1].split(/[,|]/).forEach(pair => {
+          const kv = pair.match(/(\d+)\s*=\s*(\d+)/);
+          if (kv) d.habitMap[kv[1]] = Math.max(0, Math.min(2, parseInt(kv[2], 10)));
+        });
         done++;
+      } else if ((m = cleanLine.match(/^list\s*(\d+)\s*:\s*(.+)$/i))) {
+        const parts = m[2].split("|").map(s => stripMdAndNotes(s));
+        total++; newList.push({ idx: parseInt(m[1], 10) - 1, title: parts[0] || "", desc: parts[1] || "" }); done++;
       }
+      else if ((m = cleanLine.match(/^graph\s*scale\s*:\s*(auto|custom|percent)/i))) { total++; ensureChartCfg().scaleMode = m[1].toLowerCase(); done++; }
+      else if ((m = cleanLine.match(/^graph\s*min\s*:\s*(-?\d+(?:\.\d+)?)/i))) { total++; ensureChartCfg().min = parseFloat(m[1]); done++; }
+      else if ((m = cleanLine.match(/^graph\s*max\s*:\s*(-?\d+(?:\.\d+)?)/i))) { total++; ensureChartCfg().max = parseFloat(m[1]); done++; }
+      else if ((m = cleanLine.match(/^graph\s*prefix\s*:\s*(.*)$/i))) { total++; ensureChartCfg().prefix = stripMdAndNotes(m[1]); done++; }
+      else if ((m = cleanLine.match(/^graph\s*suffix\s*:\s*(.*)$/i))) { total++; ensureChartCfg().suffix = stripMdAndNotes(m[1]); done++; }
+      else if ((m = cleanLine.match(/^graph\s*decimals?\s*:\s*(\d+)/i))) { total++; ensureChartCfg().decimals = Math.max(0, Math.min(3, parseInt(m[1], 10))); done++; }
+      else if ((m = cleanLine.match(/^show\s*percent\s*:\s*(on|off|true|false)/i))) { total++; ensureChartCfg().showPercent = toBool(m[1]); done++; }
+      else if ((m = cleanLine.match(/^show\s*value\s*:\s*(on|off|true|false)/i))) { total++; ensureChartCfg().showValue = toBool(m[1]); done++; }
+      else if ((m = cleanLine.match(/^donut\s*center\s*:\s*(percent|sum|value|custom|none)/i))) { total++; ensureChartCfg().centerMode = m[1].toLowerCase(); done++; }
+      else if ((m = cleanLine.match(/^center\s*text\s*:\s*(.*)$/i))) { total++; ensureChartCfg().centerText = stripMdAndNotes(m[1]); done++; }
+      else if ((m = cleanLine.match(/^overall\s*label\s*:\s*(.+)$/i))) { total++; ensureChartCfg().overallLabel = stripMdAndNotes(m[1]); done++; }
+      else if ((m = cleanLine.match(/^gap\s*label\s*:\s*(.+)$/i))) { total++; ensureChartCfg().gapLabel = stripMdAndNotes(m[1]); done++; }
+      else if ((m = cleanLine.match(/^star\s*max\s*:\s*(\d+)/i))) { total++; ensureChartCfg().starMax = Math.max(1, Math.min(10, parseInt(m[1], 10))); done++; }
+      else if ((m = cleanLine.match(/^show\s*grid\s*:\s*(on|off|true|false)/i))) { total++; ensureChartCfg().showGrid = toBool(m[1]); done++; }
+      else if ((m = cleanLine.match(/^motion\s*:\s*(on|off|true|false)/i))) { total++; ensureMotion().enabled = toBool(m[1]); done++; }
+      else if ((m = cleanLine.match(/^motion\s*preset\s*:\s*([a-z0-9_-]+)/i))) { total++; ensureMotion().preset = m[1].toLowerCase(); done++; }
+      else if ((m = cleanLine.match(/^duration\s*:\s*(\d+(?:\.\d+)?)s?/i))) { total++; ensureMotion().duration = Math.max(0.5, Math.min(60, parseFloat(m[1]))); done++; }
+      else if ((m = cleanLine.match(/^fps\s*:\s*(\d+)/i))) { total++; ensureMotion().fps = Math.max(12, Math.min(60, parseInt(m[1], 10))); done++; }
+      else if ((m = cleanLine.match(/^loop\s*:\s*(on|off|true|false)/i))) { total++; ensureMotion().loop = toBool(m[1]); done++; }
+      else if ((m = cleanLine.match(/^easing\s*:\s*([a-z0-9_-]+)/i))) { total++; ensureMotion().easing = m[1]; done++; }
+      else if ((m = cleanLine.match(/^stagger\s*:\s*(\d+(?:\.\d+)?)/i))) { total++; ensureMotion().stagger = Math.max(0, Math.min(2, parseFloat(m[1]))); done++; }
+      else if ((m = cleanLine.match(/^text\s*anim\s*:\s*([a-z0-9_-]+)/i))) { total++; ensureMotion().textAnim = m[1].toLowerCase(); done++; }
+      else if ((m = cleanLine.match(/^data\s*anim\s*:\s*([a-z0-9_-]+)/i))) { total++; ensureMotion().dataAnim = m[1].toLowerCase(); done++; }
+      else if ((m = cleanLine.match(/^card\s*anim\s*:\s*([a-z0-9_-]+)/i))) { total++; ensureMotion().cardAnim = m[1].toLowerCase(); done++; }
+      else if ((m = cleanLine.match(/^image\s*anim\s*:\s*([a-z0-9_-]+)/i))) { total++; ensureMotion().imageAnim = m[1].toLowerCase(); done++; }
+      else if ((m = cleanLine.match(/^image\s*intensity\s*:\s*(\d+(?:\.\d+)?)/i))) { total++; ensureMotion().imageIntensity = Math.max(0, Math.min(50, parseFloat(m[1]))); done++; }
+      else if ((m = cleanLine.match(/^bg\s*anim\s*:\s*([a-z0-9_-]+)/i))) { total++; ensureMotion().bgAnim = m[1].toLowerCase(); done++; }
     });
 
-    if (newCards.length > 0) d.cards = newCards.sort((a, b) => a.idx - b.idx).map(({ a, b, c }) => ({ a, b, c }));
-    if (newKpis.length > 0) d.kpis = newKpis.sort((a, b) => a.idx - b.idx).map(({ label, value, delta }) => ({ label, value, delta }));
-    if (newBars.length > 0) d.bars = newBars.sort((a, b) => a.idx - b.idx).map(({ a, label, value }) => (a !== undefined ? { a, label, value } : { label, value }));
+    const mergeAt = (existing, updates, mapFn) => {
+      const base = Array.isArray(existing) ? existing.slice() : [];
+      updates.forEach(item => { if (item.idx >= 0) base[item.idx] = mapFn(item, base[item.idx]); });
+      return base;
+    };
+    if (newCards.length > 0) d.cards = mergeAt(d.cards, newCards, ({ a, b, c }) => ({ a, b, c }));
+    if (newKpis.length > 0) d.kpis = mergeAt(d.kpis, newKpis, ({ label, value, delta }) => ({ label, value, delta }));
+    if (newBars.length > 0) d.bars = mergeAt(d.bars, newBars, ({ a, label, value }) => (a !== undefined ? { a, label, value } : { label, value }));
     if (newCols) d.tableCols = newCols;
-    if (newRows.length > 0) d.tableRows = newRows.sort((a, b) => a.idx - b.idx).map(r => r.cells);
+    if (newRows.length > 0) d.tableRows = mergeAt(d.tableRows, newRows, r => r.cells);
+    if (newList.length > 0) d.listItems = mergeAt(d.listItems, newList, ({ title, desc }) => ({ title, desc }));
     return { done, total };
   }
 
