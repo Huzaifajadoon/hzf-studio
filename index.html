@@ -1910,11 +1910,23 @@ function drawSlot(e, t, a, l, o, r, s = {}) {
       h = l + r * c,
       u = Math.max(4, o * Math.max(.05, 1 - n - d)),
       m = Math.max(4, r * Math.max(.05, 1 - c - S)),
-      f = Math.max(o / s, r / i) * (t.zoom || 1),
+      _msImg = window._M_STATE,
+      _imMul = 1, _imDx = 0, _imDy = 0,
+      _imNoop = (_msImg && _msImg.active) ? (() => {
+        const amt = Math.max(0, Math.min(30, Number(_msImg.intensity) || 8)) / 100;
+        const u = _msImg.u, ia = _msImg.imageAnim || "ken_burns_in";
+        if (ia === "ken_burns_in") _imMul = 1 + amt * u;
+        else if (ia === "ken_burns_out") _imMul = (1 + amt) - amt * u;
+        else if (ia === "pan_left") { _imMul = 1 + amt; _imDx = (amt * 0.45 * o) * (0.5 - u); }
+        else if (ia === "pan_right") { _imMul = 1 + amt; _imDx = (amt * 0.45 * o) * (u - 0.5); }
+        else if (ia === "float" || ia === "float_drift") { _imMul = 1 + amt * 0.4; _imDy = Math.sin(u * Math.PI * 2) * (amt * 48); }
+        return 0;
+      })() : 0,
+      f = Math.max(o / s, r / i) * (t.zoom || 1) * _imMul,
       g = s * f,
       E = i * f,
-      A = a + (o - g) / 2 + (t.x || 0),
-      b = l + (r - E) / 2 + (t.y || 0);
+      A = a + (o - g) / 2 + (t.x || 0) + _imDx,
+      b = l + (r - E) / 2 + (t.y || 0) + _imDy;
     e.save(), e.beginPath(), e.rect(p, h, u, m), e.clip(), e.drawImage(t.img, A, b, g, E);
     const _ = t && t.redTint ? t.redTint / 100 : 0;
     _ > 0 && (e.globalCompositeOperation = "multiply", e.fillStyle = `rgba(166,28,40,${.72*_})`, e.fillRect(p, h, u, m), e.globalCompositeOperation = "screen", e.fillStyle = `rgba(122,13,24,${.3*_})`, e.fillRect(p, h, u, m)), e.restore()
@@ -1931,8 +1943,32 @@ function drawSlot(e, t, a, l, o, r, s = {}) {
   d && "number" == typeof s.slotIndex && addHit("slot", a, l, o, r, s.slotIndex)
 }
 
+window._M_STATE = null;
+function _mItemP(idx, baseDelay = 0) {
+  const ms = window._M_STATE;
+  if (!ms || !ms.active) return 1;
+  const st = Math.max(0, Number(ms.stagger) || 0.12);
+  const dur = Math.max(0.18, Number(ms.introFrac) || 0.25);
+  const start = Math.min(0.65, baseDelay + idx * st * 0.28);
+  const raw = (ms.u - start) / dur;
+  if (raw <= 0) return 0;
+  if (raw >= 1) return 1;
+  return Math.max(0, Math.min(1, (ms.easeFn || (x => x))(raw)));
+}
 function drawCard(e, t, a, l, o, r = 12, s = {}) {
-  e.save(), !1 !== s.shadow && (e.shadowColor = "rgba(0,0,0,0.62)", e.shadowBlur = 10, e.shadowOffsetY = 10), rr(e, t, a, l, o, r);
+  e.save();
+  if (window._M_STATE && window._M_STATE.active) {
+    const _ci = window._M_STATE.cardIdx++;
+    const _cp = _mItemP(_ci, 0.08);
+    const _ca = window._M_STATE.cardAnim || window._M_STATE.textAnim || "rise_fade";
+    e.globalAlpha *= _cp * (window._M_STATE.pOut ?? 1);
+    if (_ca === "slide_up" || _ca === "rise_fade") e.translate(0, (1 - _cp) * 48);
+    else if (_ca === "zoom_fade") {
+      const _cx = t + l / 2, _cy = a + o / 2, _sc = 0.90 + 0.10 * _cp;
+      e.translate(_cx, _cy); e.scale(_sc, _sc); e.translate(-_cx, -_cy);
+    }
+  }
+  !1 !== s.shadow && (e.shadowColor = "rgba(0,0,0,0.62)", e.shadowBlur = 10, e.shadowOffsetY = 10), rr(e, t, a, l, o, r);
   const i = e.createLinearGradient(t, a, t + .5 * l, a + o);
   i.addColorStop(0, s.top || "rgba(58,34,38,0.44)"), i.addColorStop(.48, "rgba(24,14,17,0.54)"), i.addColorStop(1, s.bot || "rgba(12,8,10,0.64)"), e.fillStyle = i, e.fill(), e.shadowBlur = 0, e.shadowOffsetY = 0, e.save(), rr(e, t + 1, a + 1, l - 2, o - 2, Math.max(1, r - 1)), e.clip();
   const n = e.createLinearGradient(t, a, t + .62 * l, a + .62 * o);
@@ -6610,46 +6646,77 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     const W = 1080, H = 1350;
     const easeFn = EASE[m.easing] || EASE.easeOutCubic;
     const dur = Math.max(0.5, Number(m.duration) || 4);
-    const introFrac = Math.min(0.45, Math.max(0.08, (Number(m.introDur) || 0.9) / dur));
-    const outroFrac = Math.min(0.35, Math.max(0.0, (Number(m.outroDur) || 0.0) / dur));
+    const introFrac = Math.min(0.45, Math.max(0.10, (Number(m.introDur) || 0.9) / dur));
+    const outroFrac = Math.min(0.30, Math.max(0.0, (Number(m.outroDur) || 0.0) / dur));
     const pIn = u < introFrac ? Math.max(0, Math.min(1, easeFn(u / introFrac))) : 1;
     const pOut = (outroFrac > 0 && u > (1 - outroFrac)) ? Math.max(0, Math.min(1, (1 - u) / outroFrac)) : 1;
     const alpha = Math.max(0, Math.min(1, pIn * pOut));
-    const amt = Math.max(0, Math.min(30, Number(m.imageIntensity) || 8)) / 100;
 
+    // Pass 1: FIXED slide base (background, curtains, top-left badge, top-right progress bar & button)
+    window._M_STATE = null;
     baseCtx.clearRect(0, 0, W, H);
     renderTemplate(baseCtx, tpl, data, false, isExport);
+    targetCtx.save();
+    targetCtx.clearRect(0, 0, W, H);
+    targetCtx.drawImage(baseCanvas, 0, 0);
+    targetCtx.restore();
+
+    // Pass 2: Animated inner items (cards stagger in, slot photos Ken Burns strictly inside their frame)
+    const animCanvas = document.createElement("canvas");
+    animCanvas.width = W; animCanvas.height = H;
+    const animCtx = animCanvas.getContext("2d");
+    window._M_STATE = {
+      active: true, u, easeFn, introFrac, pIn, pOut,
+      stagger: Number(m.stagger) || 0.12,
+      textAnim: m.textAnim || "rise_fade",
+      cardAnim: m.cardAnim || "slide_up",
+      imageAnim: m.imageAnim || "ken_burns_in",
+      intensity: Number(m.imageIntensity) || 8,
+      cardIdx: 0
+    };
+    renderTemplate(animCtx, tpl, data, false, isExport);
+    window._M_STATE = null;
+
+    // Composite ONLY inner content area (below fixed top bar/badge, inside side curtains)
+    const isCurtain = tpl && tpl.layout && String(tpl.layout).startsWith("curtain_");
+    const cx0 = isCurtain ? 70 : 0;
+    const cy0 = isCurtain ? 168 : 158;
+    const cw = W - cx0 * 2;
+    const ch = H - cy0 - (isCurtain ? 50 : 12);
 
     targetCtx.save();
-    targetCtx.fillStyle = "#090607";
-    targetCtx.fillRect(0, 0, W, H);
+    targetCtx.beginPath();
+    targetCtx.rect(cx0, cy0, cw, ch);
+    targetCtx.clip();
 
-    let scale = 1, tx = 0, ty = 0;
-    const cam = m.imageAnim || m.preset;
-    if (cam === "ken_burns_in") scale = 1 + amt * u;
-    else if (cam === "ken_burns_out") scale = (1 + amt) - amt * u;
-    else if (cam === "pan_left") { scale = 1 + amt; tx = (amt * 0.45 * W) * (0.5 - u); }
-    else if (cam === "pan_right") { scale = 1 + amt; tx = (amt * 0.45 * W) * (u - 0.5); }
-    else if (cam === "float" || cam === "float_drift") { scale = 1 + amt * 0.4; ty = Math.sin(u * Math.PI * 2) * (amt * 140); }
+    const bgG = targetCtx.createRadialGradient(540, 520, 60, 540, 675, 940);
+    bgG.addColorStop(0, "#1B1314"); bgG.addColorStop(0.55, "#100C0D"); bgG.addColorStop(1, "#070608");
+    targetCtx.fillStyle = bgG;
+    targetCtx.fillRect(cx0, cy0, cw, ch);
 
     const ta = m.textAnim || "rise_fade";
-    if (ta === "rise_fade") ty += (1 - pIn) * 65;
-    else if (ta === "zoom_fade") scale *= (0.92 + 0.08 * pIn);
-
+    let ty = 0, sc = 1;
+    if (ta === "rise_fade") ty = (1 - pIn) * 42;
+    else if (ta === "zoom_fade") sc = 0.96 + 0.04 * pIn;
     targetCtx.globalAlpha = alpha;
     if (ta === "wipe_up" && pIn < 1) {
       targetCtx.beginPath();
-      targetCtx.rect(0, H * (1 - pIn), W, H * pIn);
+      targetCtx.rect(cx0, cy0 + ch * (1 - pIn), cw, ch * pIn);
       targetCtx.clip();
     }
-    targetCtx.translate(W / 2 + tx, H / 2 + ty);
-    targetCtx.scale(scale, scale);
-    targetCtx.drawImage(baseCanvas, -W / 2, -H / 2, W, H);
+    targetCtx.translate(W / 2, cy0 + ch / 2 + ty);
+    targetCtx.scale(sc, sc);
+    targetCtx.drawImage(animCanvas, -W / 2, -(cy0 + ch / 2), W, H);
+    targetCtx.restore();
+
+    // Stamp FIXED top chrome (badge, progress bar, slider button) untouched on top
+    targetCtx.save();
+    targetCtx.drawImage(baseCanvas, 0, 0, W, 158, 0, 0, W, 158);
     targetCtx.restore();
 
     if (m.enabled && m.bgAnim !== "none") {
       targetCtx.save();
-      targetCtx.fillStyle = "rgba(243,218,138,0.65)";
+      targetCtx.fillStyle = "rgba(243,218,138,0.70)";
       targetCtx.fillRect(0, H - 5, Math.round(W * u), 5);
       targetCtx.restore();
     }
