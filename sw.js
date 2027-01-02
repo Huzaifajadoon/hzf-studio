@@ -1,4 +1,3 @@
-const CACHE = 'hzf-studio-v21';
 const CACHE = 'hzf-studio-v22';
 const FILES = [
   './',
