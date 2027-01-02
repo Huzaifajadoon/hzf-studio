@@ -1,11 +1,22 @@
-const CACHE = 'hzf-studio-v18';
+const CACHE = 'hzf-studio-v21';
 const FILES = [
   './',
   './index.html',
   './manifest.json',
-  './hzf_custom_emojis.js',
   './assets/icon-192.png',
   './assets/icon-512.png',
+  './css/hzf-base.css',
+  './js/legacy/01-legacy.js',
+  './js/legacy/02-legacy.js',
+  './js/legacy/03-legacy.js',
+  './js/legacy/04-legacy.js',
+  './js/legacy/05-legacy.js',
+  './js/legacy/06-legacy.js',
+  './js/legacy/07-legacy.js',
+  './js/templates/registry.js',
+  './js/ai/permissions.js',
+  './js/motion/engine.js',
+  './js/motion/presets.js',
   './assets/curtains.webp',
   './assets/swipe_pill.webp',
   './assets/action_bar.webp',
@@ -29,7 +40,7 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   const url = e.request.url || '';
-  if (e.request.mode === 'navigate' || url.endsWith('index.html') || url.endsWith('hzf_custom_emojis.js') || url.endsWith('manifest.json')) {
+  if (e.request.mode === 'navigate' || url.endsWith('index.html') || url.endsWith('manifest.json')) {
     e.respondWith(
       fetch(e.request).then(res => {
         if (res && res.ok) {
