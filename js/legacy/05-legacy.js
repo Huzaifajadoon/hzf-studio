@@ -32,6 +32,7 @@
       ["Recommended: BEST PICK", "Changes the gold pill text on #55 Plan A/B/C middle card."],
       ["Quote: Your line here", "Changes quote text."],
       ["Quote Style: bar", "Switches #21 Editorial Quote between bar and hero style."],
+      ["Quote Align: center", "Sets quote text alignment (auto, left, center, right)."],
       ["Label 1: SIDE A", "Changes Label 1 / Left Pill / Month name on #79."],
       ["Label 2: SIDE B", "Changes Label 2 / Right Pill."],
       ["Title 1: OPTION A", "Changes Title 1 / Option A."],
