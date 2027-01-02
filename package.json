@@ -1,0 +1,13 @@
+{
+  "name": "hzf-studio",
+  "version": "1.0.0-rc.1",
+  "private": true,
+  "description": "Template-first 4:5 carousel studio with protected JADOON AI controls",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "check": "node scripts/check-project.cjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
