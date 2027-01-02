@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1767,6 +1768,18 @@ const DEF_CARDS = {
       progH: 6,
       graphTextScale: 100,
       graphShadow: !0,
+      chartCfg: {
+        scaleMode: "auto", min: 0, max: 100, prefix: "", suffix: "", decimals: 0,
+        showValue: true, showPercent: true, centerMode: "percent", centerText: "",
+        overallLabel: "OVERALL SCORE", gapLabel: "POINT GAP", starMax: 5, showGrid: true, colors: []
+      },
+      motion: {
+        enabled: false, preset: "cinema_rise", duration: 4.0, fps: 30, loop: true,
+        introDur: 0.9, holdDur: 2.4, outroDur: 0.7, easing: "easeOutCubic", stagger: 0.12,
+        textAnim: "rise_fade", dataAnim: "grow_count", cardAnim: "slide_up",
+        imageAnim: "ken_burns_in", imageIntensity: 8, bgAnim: "subtle_pulse"
+      },
+      itemMotion: {},
       trendName1: "SERIES A",
       trendName2: "SERIES B",
       meta: "01:14 • STUDY",
@@ -1911,15 +1924,21 @@ function drawSlot(e, t, a, l, o, r, s = {}) {
       u = Math.max(4, o * Math.max(.05, 1 - n - d)),
       m = Math.max(4, r * Math.max(.05, 1 - c - S)),
       _msImg = window._M_STATE,
+      _sKey = (typeof s.slotIndex === "number") ? `slot_${s.slotIndex}` : "",
+      _sCfg = (_msImg && _msImg.active && _sKey && _msImg.itemMotion && _msImg.itemMotion[_sKey] && _msImg.itemMotion[_sKey].enabled) ? _msImg.itemMotion[_sKey] : null,
       _imMul = 1, _imDx = 0, _imDy = 0,
-      _imNoop = (_msImg && _msImg.active) ? (() => {
-        const amt = Math.max(0, Math.min(30, Number(_msImg.intensity) || 8)) / 100;
-        const u = _msImg.u, ia = _msImg.imageAnim || "ken_burns_in";
+      _imNoop = _sCfg ? (() => {
+        const amt = Math.max(0, Math.min(30, Number(_sCfg.intensity) || 8)) / 100;
+        const tSec = _msImg.tSec || 0;
+        const dly = Math.max(0, Number(_sCfg.delay) || 0);
+        const dur = Math.max(0.2, Number(_sCfg.duration) || 4);
+        const u = Math.max(0, Math.min(1, (tSec - dly) / dur));
+        const ia = _sCfg.effect || "ken_burns_in";
         if (ia === "ken_burns_in") _imMul = 1 + amt * u;
         else if (ia === "ken_burns_out") _imMul = (1 + amt) - amt * u;
         else if (ia === "pan_left") { _imMul = 1 + amt; _imDx = (amt * 0.45 * o) * (0.5 - u); }
         else if (ia === "pan_right") { _imMul = 1 + amt; _imDx = (amt * 0.45 * o) * (u - 0.5); }
-        else if (ia === "float" || ia === "float_drift") { _imMul = 1 + amt * 0.4; _imDy = Math.sin(u * Math.PI * 2) * (amt * 48); }
+        else if (ia === "float") { _imMul = 1 + amt * 0.4; _imDy = Math.sin(u * Math.PI * 2) * (amt * 48); }
         return 0;
       })() : 0,
       f = Math.max(o / s, r / i) * (t.zoom || 1) * _imMul,
@@ -1957,17 +1976,6 @@ function _mItemP(idx, baseDelay = 0) {
 }
 function drawCard(e, t, a, l, o, r = 12, s = {}) {
   e.save();
-  if (window._M_STATE && window._M_STATE.active) {
-    const _ci = window._M_STATE.cardIdx++;
-    const _cp = _mItemP(_ci, 0.08);
-    const _ca = window._M_STATE.cardAnim || window._M_STATE.textAnim || "rise_fade";
-    e.globalAlpha *= _cp * (window._M_STATE.pOut ?? 1);
-    if (_ca === "slide_up" || _ca === "rise_fade") e.translate(0, (1 - _cp) * 48);
-    else if (_ca === "zoom_fade") {
-      const _cx = t + l / 2, _cy = a + o / 2, _sc = 0.90 + 0.10 * _cp;
-      e.translate(_cx, _cy); e.scale(_sc, _sc); e.translate(-_cx, -_cy);
-    }
-  }
   !1 !== s.shadow && (e.shadowColor = "rgba(0,0,0,0.62)", e.shadowBlur = 10, e.shadowOffsetY = 10), rr(e, t, a, l, o, r);
   const i = e.createLinearGradient(t, a, t + .5 * l, a + o);
   i.addColorStop(0, s.top || "rgba(58,34,38,0.44)"), i.addColorStop(.48, "rgba(24,14,17,0.54)"), i.addColorStop(1, s.bot || "rgba(12,8,10,0.64)"), e.fillStyle = i, e.fill(), e.shadowBlur = 0, e.shadowOffsetY = 0, e.save(), rr(e, t + 1, a + 1, l - 2, o - 2, Math.max(1, r - 1)), e.clip();
@@ -4948,6 +4956,61 @@ function renderContextDock() {
         document.getElementById("btnCopyGuide").onclick = () => { buzz(6); copyTextSafe(gGuide, "Controls guide copied!"); };
       }
     }
+    // === SELECTED ITEM MOTION (Properties panel ONLY — no floating button!) ===
+    (() => {
+      const mKey = "slot" === l.type ? `slot_${l.slotIndex ?? 0}` : String(l.type || "");
+      if (!mKey) return;
+      if (!o.itemMotion || typeof o.itemMotion !== "object") o.itemMotion = {};
+      const curM = Object.assign({ enabled: false, effect: "slot" === l.type ? "ken_burns_in" : "slide_up", delay: 0, duration: "slot" === l.type ? 4 : 0.9, intensity: 10 }, o.itemMotion[mKey] || {});
+      const mBox = document.createElement("div");
+      mBox.className = "p-2.5 rounded-xl space-y-2 mt-2";
+      mBox.style.background = "#120D0E";
+      mBox.style.border = "1px solid rgba(181,148,78,0.28)";
+      mBox.innerHTML = `
+        <div class="flex items-center justify-between">
+          <div class="col-hdr">Item Motion — ${esc(mKey.toUpperCase())}</div>
+          <button id="btnImToggle" type="button" class="py-1 px-2.5 rounded-lg text-[10px] font-bold uppercase" style="background:${curM.enabled?"rgba(122,13,24,0.9)":"rgba(255,255,255,0.06)"};border:1px solid ${curM.enabled?"#F3DA8A":"rgba(181,148,78,0.3)"};color:${curM.enabled?"#F3DA8A":"#9A9284"};">${curM.enabled?"ON":"OFF"}</button>
+        </div>
+        <div class="text-[9px]" style="color:#9A9284;">Only this selected item moves. Everything else stays fixed.</div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <select id="imEffect" class="rounded-lg px-2 py-1 text-[10px]" style="background:#1A1516;border:1px solid rgba(181,148,78,0.35);color:#F3DA8A;">
+            <option value="fade_in" ${curM.effect==="fade_in"?"selected":""}>Fade In</option>
+            <option value="slide_up" ${curM.effect==="slide_up"?"selected":""}>Slide Up</option>
+            <option value="slide_left" ${curM.effect==="slide_left"?"selected":""}>Slide Left</option>
+            <option value="zoom_in" ${curM.effect==="zoom_in"?"selected":""}>Zoom In</option>
+            <option value="ken_burns_in" ${curM.effect==="ken_burns_in"?"selected":""}>Ken Burns In</option>
+            <option value="ken_burns_out" ${curM.effect==="ken_burns_out"?"selected":""}>Ken Burns Out</option>
+            <option value="pan_left" ${curM.effect==="pan_left"?"selected":""}>Pan Left</option>
+            <option value="pan_right" ${curM.effect==="pan_right"?"selected":""}>Pan Right</option>
+            <option value="float" ${curM.effect==="float"?"selected":""}>Float</option>
+          </select>
+          <input id="imDelay" type="number" step="0.1" min="0" max="10" value="${curM.delay}" title="Delay (sec)" placeholder="Delay s" class="rounded-lg px-2 py-1 text-[10px]" style="background:#1A1516;border:1px solid rgba(181,148,78,0.35);color:#FFF8EA;" />
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <input id="imDur" type="number" step="0.1" min="0.2" max="20" value="${curM.duration}" title="Duration (sec)" placeholder="Duration s" class="rounded-lg px-2 py-1 text-[10px]" style="background:#1A1516;border:1px solid rgba(181,148,78,0.35);color:#FFF8EA;" />
+          <input id="imInt" type="number" step="1" min="0" max="30" value="${curM.intensity}" title="Intensity" placeholder="Intensity" class="rounded-lg px-2 py-1 text-[10px]" style="background:#1A1516;border:1px solid rgba(181,148,78,0.35);color:#FFF8EA;" />
+        </div>
+        <div class="flex gap-1.5">
+          <button id="btnImPlay" type="button" class="flex-1 py-1.5 px-2 rounded-lg text-[10px] font-bold uppercase" style="background:#1A1516;border:1px solid #B5944E;color:#F3DA8A;">▶ Preview</button>
+          <button id="btnImExport" type="button" class="flex-1 py-1.5 px-2 rounded-lg text-[10px] font-bold uppercase" style="background:linear-gradient(135deg,#D4AF5A,#8C661F);color:#140B0C;">⬇ Export Video</button>
+        </div>
+        <div id="imStatus" class="text-[9px] font-semibold" style="color:#F3DA8A;"></div>`;
+      t.appendChild(mBox);
+      const saveM = (patch, reDock) => {
+        if (!o.itemMotion || typeof o.itemMotion !== "object") o.itemMotion = {};
+        o.itemMotion[mKey] = Object.assign(curM, patch);
+        saveState(!0);
+        if (reDock) renderContextDock();
+        if (!window._imPlaying) redraw();
+      };
+      document.getElementById("btnImToggle").onclick = () => { buzz(6); saveM({ enabled: !curM.enabled }, !0); };
+      document.getElementById("imEffect").onchange = ev => saveM({ effect: ev.target.value, enabled: true }, !0);
+      document.getElementById("imDelay").oninput = ev => saveM({ delay: Math.max(0, parseFloat(ev.target.value) || 0) }, !1);
+      document.getElementById("imDur").oninput = ev => saveM({ duration: Math.max(0.2, parseFloat(ev.target.value) || 0.9) }, !1);
+      document.getElementById("imInt").oninput = ev => saveM({ intensity: Math.max(0, Math.min(30, parseFloat(ev.target.value) || 0)) }, !1);
+      document.getElementById("btnImPlay").onclick = () => { if (typeof window._toggleItemMotionPreview === "function") window._toggleItemMotionPreview(); };
+      document.getElementById("btnImExport").onclick = () => { if (typeof window._exportItemMotionVideo === "function") window._exportItemMotionVideo(document.getElementById("imStatus")); };
+    })();
   } else {
     e.textContent = "Tap any item on the slide to edit", a.classList.add("hidden");
     const l = getTpl();
@@ -5744,8 +5807,40 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       ["Gear Knob Drag / − / +", "All sliders (Text Scale, Zoom, Crop, Move X/Y, Red Tint, Badge Y/Opacity, Quote Icon, Progress Bar) move ONLY via the indicator knob or −/+ buttons."],
       ["#79 Habit Streak Days", "Tap any day tile to cycle Empty → Yellow → Red. Legend shows Yellow & Red only."]
     ]],
+    ["Trend, Habit, Frame & Toggles", [
+      ["Trend Name 1: REVENUE | Trend Name 2: COST", "Sets dual trend line legend names on chart_trend."],
+      ["Trend Labels: Q1 | Q2 | Q3 | Q4", "Sets X-axis labels on chart_trend."],
+      ["Trend Series 1: 42 | 58 | 71 | 86", "Sets Series A (Gold) values on chart_trend."],
+      ["Trend Series 2: 30 | 45 | 55 | 62", "Sets Series B (Red) values on chart_trend."],
+      ["Habit: 1=1, 2=2, 3=0", "Sets individual habit days (0=Empty, 1=Yellow, 2=Red) without wiping others."],
+      ["List 1: TITLE | Description", "Updates single list item (keeps all other items)."],
+      ["Show Stars: ON", "Toggles star rating on review_proof (ON/OFF)."],
+      ["Masthead Image: ON", "Toggles masthead image on news_masthead (ON/OFF)."],
+      ["Frame Shape: wide", "Sets frameShape (wide/tall/square/full)."],
+      ["Frame Scale: 100%", "Sets frameScale (50-200)."],
+      ["Frame Pos: bottom", "Sets framePos (top/center/bottom)."],
+      ["Frame Radius: round", "Sets frameRadius (round/sharp/pill)."],
+      ["Frame Border: gold", "Sets frameBorder (gold/crimson/none)."],
+      ["Grid Flip: OFF", "Flips grid layout (ON/OFF)."]
+    ]],
+    ["Flexible Graph Scale (chartCfg)", [
+      ["Graph Scale: custom", "Scale mode: auto, custom, or percent."],
+      ["Graph Min: 0 | Graph Max: 10", "Sets exact min/max scale (works for /10, /5, /100, any value)."],
+      ["Graph Prefix: $ | Graph Suffix: /10", "Custom prefix/suffix around chart values."],
+      ["Graph Decimals: 1", "Decimal places shown (0-3)."],
+      ["Show Percent: OFF | Show Value: ON", "Makes % and raw value display optional."],
+      ["Donut Center: sum", "Donut center mode: percent, sum, value, custom, or none."],
+      ["Center Text: TOTAL", "Custom donut center text."],
+      ["Overall Label: FINAL | Gap Label: DIFF", "Custom scorecard/critic_clash labels."],
+      ["Star Max: 10 | Show Grid: ON", "Sets max star count and chart grid toggle."]
+    ]],
+    ["Selected-Item Motion (itemMotion)", [
+      ["Item Motion: headline | slide_up | 0 | 0.9 | 10", "Animates ONLY the selected item (key | effect | delay | duration | intensity)."],
+      ["Item Motion: slot_0 | ken_burns_in | 0 | 4 | 8", "Animates ONLY photo slot_0 inside its frame."],
+      ["Item Motion: headline | off", "Turns motion OFF for that item (keeps everything else fixed)."]
+    ]],
     ["JSON Mode Example", [
-      ['{"template":30,"page":"3/6","headline":"BUDGET","bars":[{"label":"NEED","value":50},{"label":"WANT","value":30},{"label":"SAVE","value":20}]}', "Supports full JSON keys: template, page, counterBtn, headline, subheadline, headlineSize, subSize, headAlign, subAlign, badge, badgeY, badgeOpacity, meta, quote, quoteStyle, lbl1, lbl2, t1, t2, kpis, bars, showBarIcons, tableCols, tableRows, listItems, cards, trendName1, trendName2, trendLabels, trendSeries1, trendSeries2, habitMap, graphShadow, and per-element scale keys."]
+      ['{"template":30,"page":"3/6","headline":"BUDGET","bars":[{"label":"NEED","value":50},{"label":"WANT","value":30},{"label":"SAVE","value":20}],"chartCfg":{"scaleMode":"custom","max":10,"suffix":"/10","showPercent":false},"itemMotion":{"headline":{"enabled":true,"effect":"slide_up","delay":0,"duration":0.9,"intensity":10}}}', "Supports ALL non-image keys including chartCfg, itemMotion, showStars, showMastheadImg, frameShape/Scale/Pos/Radius/Border, gridFlip, progOffset, progH, habitMap, trend*, cards, kpis, bars, table*, listItems, and per-element scales."]
     ]]
   ];
 
@@ -5984,6 +6079,35 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
         });
         if (typeof obj.graphShadow === "boolean") { total++; d.graphShadow = obj.graphShadow; done++; }
         if (typeof obj.showBarIcons === "boolean") { total++; d.showBarIcons = obj.showBarIcons; done++; }
+        if (typeof obj.showStars === "boolean") { total++; d.showStars = obj.showStars; done++; }
+        if (typeof obj.showMastheadImg === "boolean") { total++; d.showMastheadImg = obj.showMastheadImg; done++; }
+        if (typeof obj.gridFlip === "boolean") { total++; d.gridFlip = obj.gridFlip; done++; }
+        ["frameShape", "frameRadius", "framePos", "frameBorder"].forEach(k => {
+          if (typeof obj[k] === "string") { total++; d[k] = obj[k]; done++; }
+        });
+        if (typeof obj.frameScale === "number") { total++; d.frameScale = Math.max(50, Math.min(200, Math.round(obj.frameScale))); done++; }
+        if (typeof obj.progOffset === "number") { total++; d.progOffset = obj.progOffset; done++; }
+        if (typeof obj.progH === "number") { total++; d.progH = Math.max(1, Math.min(24, obj.progH)); done++; }
+        if (obj.chartCfg && typeof obj.chartCfg === "object") {
+          total++;
+          d.chartCfg = Object.assign({
+            scaleMode: "auto", min: 0, max: 100, prefix: "", suffix: "", decimals: 0,
+            showValue: true, showPercent: true, centerMode: "percent", centerText: "",
+            overallLabel: "OVERALL SCORE", gapLabel: "POINT GAP", starMax: 5, showGrid: true, colors: []
+          }, d.chartCfg || {}, obj.chartCfg);
+          done++;
+        }
+        if (obj.motion && typeof obj.motion === "object") {
+          total++;
+          d.motion = Object.assign({
+            enabled: false, preset: "cinema_rise", duration: 4.0, fps: 30, loop: true,
+            introDur: 0.9, holdDur: 2.4, outroDur: 0.7, easing: "easeOutCubic", stagger: 0.12,
+            textAnim: "rise_fade", dataAnim: "grow_count", cardAnim: "slide_up",
+            imageAnim: "ken_burns_in", imageIntensity: 8, bgAnim: "subtle_pulse"
+          }, d.motion || {}, obj.motion);
+          done++;
+        }
+        if (obj.itemMotion && typeof obj.itemMotion === "object") { total++; d.itemMotion = Object.assign({}, d.itemMotion || {}, obj.itemMotion); done++; }
         if (obj.habitMap && typeof obj.habitMap === "object") { total++; d.habitMap = obj.habitMap; done++; }
         if (obj.counterBtn && typeof obj.counterBtn === "object") { total++; d.counterBtn = { a: String(obj.counterBtn.a || ""), img: obj.counterBtn.img || null }; done++; }
         else if (typeof obj.counterBtn === "string" || typeof obj.counterBtn === "number") { total++; d.counterBtn = { a: String(obj.counterBtn), img: null }; done++; }
@@ -6000,7 +6124,14 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     const newKpis = [];
     const newBars = [];
     const newRows = [];
+    const newList = [];
     let newCols = null;
+    const ensureChartCfg = () => (d.chartCfg = Object.assign({
+      scaleMode: "auto", min: 0, max: 100, prefix: "", suffix: "", decimals: 0,
+      showValue: true, showPercent: true, centerMode: "percent", centerText: "",
+      overallLabel: "OVERALL SCORE", gapLabel: "POINT GAP", starMax: 5, showGrid: true, colors: []
+    }, d.chartCfg || {}));
+    const toBool = v => /^(on|true|yes|1)$/i.test(String(v).trim());
 
     lines.forEach(line => {
       const cleanLine = line.replace(/\*\*/g, "").replace(/`/g, "");
@@ -6119,19 +6250,77 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
         if (tgt) { total++; d[tgt.key] = Math.max(50, Math.min(200, parseInt(selTs[1], 10))); done++; }
       }
       const sh = cleanLine.match(/graph\s*shadow\s*:?\s*(on|off|true|false)/i);
-      if (sh) {
+      if (sh) { total++; d.graphShadow = toBool(sh[1]); done++; }
+      if ((m = cleanLine.match(/^show\s*stars?\s*:\s*(on|off|true|false)/i))) { total++; d.showStars = toBool(m[1]); done++; }
+      else if ((m = cleanLine.match(/^masthead\s*(?:image|img)\s*:\s*(on|off|true|false)/i))) { total++; d.showMastheadImg = toBool(m[1]); done++; }
+      else if ((m = cleanLine.match(/^grid\s*flip\s*:\s*(on|off|true|false)/i))) { total++; d.gridFlip = toBool(m[1]); done++; }
+      else if ((m = cleanLine.match(/^frame\s*shape\s*:\s*([a-z0-9_-]+)/i))) { total++; d.frameShape = m[1].toLowerCase(); done++; }
+      else if ((m = cleanLine.match(/^frame\s*scale\s*:\s*(\d+)/i))) { total++; d.frameScale = Math.max(50, Math.min(200, parseInt(m[1], 10))); done++; }
+      else if ((m = cleanLine.match(/^frame\s*radius\s*:\s*([a-z0-9_-]+)/i))) { total++; d.frameRadius = m[1].toLowerCase(); done++; }
+      else if ((m = cleanLine.match(/^frame\s*pos(?:ition)?\s*:\s*([a-z0-9_-]+)/i))) { total++; d.framePos = m[1].toLowerCase(); done++; }
+      else if ((m = cleanLine.match(/^frame\s*border\s*:\s*([a-z0-9_-]+)/i))) { total++; d.frameBorder = m[1].toLowerCase(); done++; }
+      else if ((m = cleanLine.match(/^prog(?:ress)?\s*offset\s*:\s*(-?\d+)/i))) { total++; d.progOffset = parseInt(m[1], 10); done++; }
+      else if ((m = cleanLine.match(/^prog(?:ress)?\s*h(?:eight)?\s*:\s*(\d+)/i))) { total++; d.progH = Math.max(1, Math.min(24, parseInt(m[1], 10))); done++; }
+      else if ((m = cleanLine.match(/^trend\s*name\s*1\s*:\s*(.+)$/i))) { total++; d.trendName1 = stripMdAndNotes(m[1]); done++; }
+      else if ((m = cleanLine.match(/^trend\s*name\s*2\s*:\s*(.+)$/i))) { total++; d.trendName2 = stripMdAndNotes(m[1]); done++; }
+      else if ((m = cleanLine.match(/^trend\s*labels?\s*:\s*(.+)$/i))) { total++; d.trendLabels = m[1].split("|").map(s => stripMdAndNotes(s)).filter(Boolean); done++; }
+      else if ((m = cleanLine.match(/^trend\s*series\s*1\s*:\s*(.+)$/i))) { total++; d.trendSeries1 = m[1].split("|").map(s => parseFloat(stripMdAndNotes(s)) || 0); done++; }
+      else if ((m = cleanLine.match(/^trend\s*series\s*2\s*:\s*(.+)$/i))) { total++; d.trendSeries2 = m[1].split("|").map(s => parseFloat(stripMdAndNotes(s)) || 0); done++; }
+      else if ((m = cleanLine.match(/^habit\s*:\s*(.+)$/i))) {
         total++;
-        const v = sh[1].toLowerCase();
-        d.graphShadow = (v === "on" || v === "true");
+        d.habitMap = (d.habitMap && typeof d.habitMap === "object") ? d.habitMap : {};
+        m[1].split(/[,|]/).forEach(pair => {
+          const kv = pair.match(/(\d+)\s*=\s*(\d+)/);
+          if (kv) d.habitMap[kv[1]] = Math.max(0, Math.min(2, parseInt(kv[2], 10)));
+        });
         done++;
+      } else if ((m = cleanLine.match(/^list\s*(\d+)\s*:\s*(.+)$/i))) {
+        const parts = m[2].split("|").map(s => stripMdAndNotes(s));
+        total++; newList.push({ idx: parseInt(m[1], 10) - 1, title: parts[0] || "", desc: parts[1] || "" }); done++;
+      } else if ((m = cleanLine.match(/^graph\s*scale\s*:\s*(auto|custom|percent)/i))) { total++; ensureChartCfg().scaleMode = m[1].toLowerCase(); done++; }
+      else if ((m = cleanLine.match(/^graph\s*min\s*:\s*(-?\d+(?:\.\d+)?)/i))) { total++; ensureChartCfg().min = parseFloat(m[1]); done++; }
+      else if ((m = cleanLine.match(/^graph\s*max\s*:\s*(-?\d+(?:\.\d+)?)/i))) { total++; ensureChartCfg().max = parseFloat(m[1]); done++; }
+      else if ((m = cleanLine.match(/^graph\s*prefix\s*:\s*(.*)$/i))) { total++; ensureChartCfg().prefix = stripMdAndNotes(m[1]); done++; }
+      else if ((m = cleanLine.match(/^graph\s*suffix\s*:\s*(.*)$/i))) { total++; ensureChartCfg().suffix = stripMdAndNotes(m[1]); done++; }
+      else if ((m = cleanLine.match(/^graph\s*decimals?\s*:\s*(\d+)/i))) { total++; ensureChartCfg().decimals = Math.max(0, Math.min(3, parseInt(m[1], 10))); done++; }
+      else if ((m = cleanLine.match(/^show\s*percent\s*:\s*(on|off|true|false)/i))) { total++; ensureChartCfg().showPercent = toBool(m[1]); done++; }
+      else if ((m = cleanLine.match(/^show\s*value\s*:\s*(on|off|true|false)/i))) { total++; ensureChartCfg().showValue = toBool(m[1]); done++; }
+      else if ((m = cleanLine.match(/^donut\s*center\s*:\s*(percent|sum|value|custom|none)/i))) { total++; ensureChartCfg().centerMode = m[1].toLowerCase(); done++; }
+      else if ((m = cleanLine.match(/^center\s*text\s*:\s*(.*)$/i))) { total++; ensureChartCfg().centerText = stripMdAndNotes(m[1]); done++; }
+      else if ((m = cleanLine.match(/^overall\s*label\s*:\s*(.+)$/i))) { total++; ensureChartCfg().overallLabel = stripMdAndNotes(m[1]); done++; }
+      else if ((m = cleanLine.match(/^gap\s*label\s*:\s*(.+)$/i))) { total++; ensureChartCfg().gapLabel = stripMdAndNotes(m[1]); done++; }
+      else if ((m = cleanLine.match(/^star\s*max\s*:\s*(\d+)/i))) { total++; ensureChartCfg().starMax = Math.max(1, Math.min(10, parseInt(m[1], 10))); done++; }
+      else if ((m = cleanLine.match(/^show\s*grid\s*:\s*(on|off|true|false)/i))) { total++; ensureChartCfg().showGrid = toBool(m[1]); done++; }
+      else if ((m = cleanLine.match(/^item\s*motion\s*:\s*(.+)$/i))) {
+        const pts = m[1].split("|").map(s => stripMdAndNotes(s));
+        const key = (pts[0] || "").toLowerCase();
+        if (key) {
+          total++;
+          d.itemMotion = (d.itemMotion && typeof d.itemMotion === "object") ? d.itemMotion : {};
+          const eff = (pts[1] || "slide_up").toLowerCase();
+          const off = (eff === "off" || eff === "none" || eff === "false");
+          d.itemMotion[key] = {
+            enabled: !off, effect: off ? "none" : eff,
+            delay: Math.max(0, parseFloat(pts[2]) || 0),
+            duration: Math.max(0.2, parseFloat(pts[3]) || 0.9),
+            intensity: Math.max(0, Math.min(30, parseFloat(pts[4]) || 10))
+          };
+          done++;
+        }
       }
     });
 
-    if (newCards.length > 0) d.cards = newCards.sort((a, b) => a.idx - b.idx).map(({ a, b, c }) => ({ a, b, c }));
-    if (newKpis.length > 0) d.kpis = newKpis.sort((a, b) => a.idx - b.idx).map(({ label, value, delta }) => ({ label, value, delta }));
-    if (newBars.length > 0) d.bars = newBars.sort((a, b) => a.idx - b.idx).map(({ a, label, value }) => (a !== undefined ? { a, label, value } : { label, value }));
+    const mergeAt = (existing, updates, mapFn) => {
+      const base = Array.isArray(existing) ? existing.slice() : [];
+      updates.forEach(item => { if (item.idx >= 0) base[item.idx] = mapFn(item, base[item.idx]); });
+      return base;
+    };
+    if (newCards.length > 0) d.cards = mergeAt(d.cards, newCards, ({ a, b, c }) => ({ a, b, c }));
+    if (newKpis.length > 0) d.kpis = mergeAt(d.kpis, newKpis, ({ label, value, delta }) => ({ label, value, delta }));
+    if (newBars.length > 0) d.bars = mergeAt(d.bars, newBars, ({ a, label, value }) => (a !== undefined ? { a, label, value } : { label, value }));
     if (newCols) d.tableCols = newCols;
-    if (newRows.length > 0) d.tableRows = newRows.sort((a, b) => a.idx - b.idx).map(r => r.cells);
+    if (newRows.length > 0) d.tableRows = mergeAt(d.tableRows, newRows, r => r.cells);
+    if (newList.length > 0) d.listItems = mergeAt(d.listItems, newList, ({ title, desc }) => ({ title, desc }));
     return { done, total };
   }
 
@@ -6170,7 +6359,6 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       if (typeof redraw === "function") redraw();
       if (typeof renderContextDock === "function") renderContextDock();
       if (typeof window._syncGearTextScale === "function") window._syncGearTextScale();
-      if (typeof window._syncMotionUI === "function") window._syncMotionUI();
       if (typeof saveState === "function") saveState(!0);
 
       if (photoSlots > 0) {
@@ -6491,414 +6679,171 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   syncGearUI();
 })();
 </script>
-<!-- === PHASE 3-5: MOTION GRAPHICS ENGINE + LIVE PLAYER + VIDEO EXPORTER === -->
-<style>
-  #motionFab {
-    position: fixed; left: 14px; bottom: 18px; z-index: 9990;
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 8px 13px; border-radius: 999px;
-    background: linear-gradient(135deg, #2A060A 0%, #140B0C 100%);
-    border: 1.5px solid #D4AF5A; color: #F3DA8A;
-    font: 700 11px/1 Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.48); cursor: pointer;
-  }
-  #motionFab .m-dot { width: 7px; height: 7px; border-radius: 50%; background: #9A9284; }
-  #motionFab.m-on .m-dot { background: #38D399; box-shadow: 0 0 8px #38D399; }
-  #motionPanel {
-    position: fixed; left: 14px; bottom: 62px; z-index: 9991; width: min(330px, calc(100vw - 28px));
-    max-height: 76vh; overflow-y: auto; display: none;
-    background: rgba(16, 11, 13, 0.97); border: 1.5px solid #D4AF5A; border-radius: 16px;
-    padding: 12px; color: #FFF8EA; box-shadow: 0 18px 46px rgba(0,0,0,0.68);
-    font-family: Inter, sans-serif;
-  }
-  #motionPanel.open { display: block; }
-  .mp-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-  .mp-title { font: 700 12px/1 Oswald, sans-serif; letter-spacing: .08em; color: #F3DA8A; }
-  .mp-btn {
-    padding: 5px 9px; border-radius: 8px; font: 700 10px/1 Inter, sans-serif;
-    background: #1A1516; border: 1px solid rgba(181,148,78,0.45); color: #F3DA8A; cursor: pointer;
-  }
-  .mp-btn.on { background: rgba(122,13,24,0.9); border-color: #F3DA8A; color: #FFF8EA; }
-  .mp-btn.primary { background: linear-gradient(135deg, #D4AF5A, #8C661F); color: #140B0C; border-color: #F3DA8A; }
-  .mp-lbl { font: 600 9px/1.2 Inter, sans-serif; color: #B8AE9E; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 3px; }
-  .mp-inp, .mp-sel {
-    width: 100%; padding: 5px 7px; border-radius: 8px; font: 600 11px/1.2 Inter, sans-serif;
-    background: #1A1516; border: 1px solid rgba(181,148,78,0.35); color: #FFF8EA;
-  }
-  .mp-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
-  .mp-grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 6px; }
-  .mp-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 6px; }
-  .mp-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #A61C28, #F3DA8A); transition: width 0.08s linear; }
-  .mp-status { font: 600 10px/1.2 Inter, sans-serif; color: #F3DA8A; margin-top: 5px; }
-</style>
-
-<button type="button" id="motionFab" title="Motion Graphics & Video Export"><span class="m-dot"></span><span>Motion</span></button>
-<div id="motionPanel" role="dialog" aria-label="Motion Graphics Studio">
-  <div class="mp-hdr">
-    <span class="mp-title">MOTION GRAPHICS &amp; VIDEO</span>
-    <div style="display:flex;gap:4px;">
-      <button type="button" id="mpToggle" class="mp-btn">OFF</button>
-      <button type="button" id="mpClose" class="mp-btn">✕</button>
-    </div>
-  </div>
-  <div class="mp-grid2">
-    <div><div class="mp-lbl">Preset</div>
-      <select id="mpPreset" class="mp-sel">
-        <option value="cinema_rise">Cinema Rise</option>
-        <option value="data_punch">Data Punch</option>
-        <option value="minimal_fade">Minimal Fade</option>
-        <option value="fast_reel">Fast Reel</option>
-        <option value="ken_burns_in">Ken Burns In</option>
-        <option value="ken_burns_out">Ken Burns Out</option>
-        <option value="pan_left">Pan Left</option>
-        <option value="pan_right">Pan Right</option>
-        <option value="float_drift">Float Drift</option>
-        <option value="none">Static (None)</option>
-      </select>
-    </div>
-    <div><div class="mp-lbl">Easing</div>
-      <select id="mpEasing" class="mp-sel">
-        <option value="easeOutCubic">easeOutCubic</option>
-        <option value="easeOutBack">easeOutBack</option>
-        <option value="easeInOutQuart">easeInOutQuart</option>
-        <option value="linear">linear</option>
-      </select>
-    </div>
-  </div>
-  <div class="mp-grid3">
-    <div><div class="mp-lbl">Duration (s)</div><input id="mpDur" class="mp-inp" type="number" min="1" max="30" step="0.5" value="4" /></div>
-    <div><div class="mp-lbl">FPS</div>
-      <select id="mpFps" class="mp-sel">
-        <option value="24">24</option>
-        <option value="30" selected>30</option>
-        <option value="60">60</option>
-      </select>
-    </div>
-    <div><div class="mp-lbl">Intensity</div><input id="mpInt" class="mp-inp" type="number" min="0" max="30" step="1" value="8" /></div>
-  </div>
-  <div class="mp-grid2">
-    <div><div class="mp-lbl">Text / Intro Anim</div>
-      <select id="mpTextAnim" class="mp-sel">
-        <option value="rise_fade">Rise &amp; Fade</option>
-        <option value="zoom_fade">Zoom &amp; Fade</option>
-        <option value="wipe_up">Wipe Up</option>
-        <option value="fade_only">Fade Only</option>
-        <option value="none">None</option>
-      </select>
-    </div>
-    <div><div class="mp-lbl">Image / Camera</div>
-      <select id="mpImgAnim" class="mp-sel">
-        <option value="ken_burns_in">Ken Burns In</option>
-        <option value="ken_burns_out">Ken Burns Out</option>
-        <option value="pan_left">Pan Left</option>
-        <option value="pan_right">Pan Right</option>
-        <option value="float">Float Drift</option>
-        <option value="none">None</option>
-      </select>
-    </div>
-  </div>
-  <div style="margin:6px 0;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
-      <span class="mp-lbl" style="margin:0;">Timeline Preview</span>
-      <span id="mpTimeLbl" style="font:700 10px/1 Inter,sans-serif;color:#F3DA8A;">0.00s / 4.00s</span>
-    </div>
-    <input id="mpScrub" type="range" min="0" max="1000" value="1000" style="width:100%;accent-color:#D4AF5A;" />
-  </div>
-  <div class="mp-grid3" style="margin-top:8px;">
-    <button type="button" id="mpPlay" class="mp-btn">▶ Play</button>
-    <button type="button" id="mpLoop" class="mp-btn on">Loop: ON</button>
-    <button type="button" id="mpReset" class="mp-btn">Reset</button>
-  </div>
-  <button type="button" id="mpExport" class="mp-btn primary" style="width:100%;padding:8px 10px;font-size:11px;margin-top:2px;">⬇ Export Motion Video (MP4 / WebM)</button>
-  <div class="mp-track"><div id="mpFill" class="mp-fill"></div></div>
-  <div id="mpStatus" class="mp-status">Ready (1080×1350)</div>
-</div>
-
 <script>
 (() => {
-  const DEFAULT_MOTION = {
-    enabled: false, preset: "cinema_rise", duration: 4.0, fps: 30, loop: true,
-    introDur: 0.9, holdDur: 2.4, outroDur: 0.7, easing: "easeOutCubic", stagger: 0.12,
-    textAnim: "rise_fade", dataAnim: "grow_count", cardAnim: "slide_up",
-    imageAnim: "ken_burns_in", imageIntensity: 8, bgAnim: "subtle_pulse"
-  };
-  const EASE = {
-    linear: t => t,
-    easeOutCubic: t => 1 - Math.pow(1 - t, 3),
-    easeOutBack: t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); },
-    easeInOutQuart: t => t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2
-  };
-  function getM() {
-    if (typeof state === "undefined" || !state || !state.d) return Object.assign({}, DEFAULT_MOTION);
-    state.d.motion = Object.assign({}, DEFAULT_MOTION, state.d.motion || {});
-    return state.d.motion;
-  }
+  window._imPlaying = false;
+  let rafId = null, startMs = 0;
+
+  const baseCv = document.createElement("canvas"); baseCv.width = 1080; baseCv.height = 1350;
+  const baseCtx = baseCv.getContext("2d");
+  const animCv = document.createElement("canvas"); animCv.width = 1080; animCv.height = 1350;
+  const animCtx = animCv.getContext("2d");
+
   function getActiveTpl() {
     return (typeof state !== "undefined" && "outro" === state.section && "movies" === state.niche)
       ? { sec: "outro", layout: "outro" }
       : (typeof getTpl === "function" ? getTpl() : null);
   }
-  const baseCanvas = document.createElement("canvas");
-  baseCanvas.width = 1080; baseCanvas.height = 1350;
-  const baseCtx = baseCanvas.getContext("2d");
+  function hitKey(h) { return h.type === "slot" ? `slot_${h.slotIndex ?? 0}` : String(h.type || ""); }
+  function totalClipDur(im) {
+    let maxD = 2.0;
+    Object.values(im || {}).forEach(c => {
+      if (c && c.enabled) maxD = Math.max(maxD, (Number(c.delay) || 0) + (Number(c.duration) || 0.9) + 0.5);
+    });
+    return Math.min(20, maxD);
+  }
+  function drawPerItemFrame(targetCtx, tpl, data, tSec, isExport) {
+    const im = (data && typeof data.itemMotion === "object" && data.itemMotion) ? data.itemMotion : {};
+    const anyOn = Object.values(im).some(c => c && c.enabled);
+    if (!anyOn) {
+      window._M_STATE = null;
+      renderTemplate(targetCtx, tpl, data, false, isExport);
+      return;
+    }
 
-  function drawMotionFrame(targetCtx, tpl, data, u, m, isExport) {
-    const W = 1080, H = 1350;
-    const easeFn = EASE[m.easing] || EASE.easeOutCubic;
-    const dur = Math.max(0.5, Number(m.duration) || 4);
-    const introFrac = Math.min(0.45, Math.max(0.10, (Number(m.introDur) || 0.9) / dur));
-    const outroFrac = Math.min(0.30, Math.max(0.0, (Number(m.outroDur) || 0.0) / dur));
-    const pIn = u < introFrac ? Math.max(0, Math.min(1, easeFn(u / introFrac))) : 1;
-    const pOut = (outroFrac > 0 && u > (1 - outroFrac)) ? Math.max(0, Math.min(1, (1 - u) / outroFrac)) : 1;
-    const alpha = Math.max(0, Math.min(1, pIn * pOut));
-
-    // Pass 1: FIXED slide base (background, curtains, top-left badge, top-right progress bar & button)
+    // 1) Render NORMAL fixed slide + capture exact HIT_REGIONS of every selectable item
     window._M_STATE = null;
-    baseCtx.clearRect(0, 0, W, H);
-    renderTemplate(baseCtx, tpl, data, false, isExport);
-    targetCtx.save();
-    targetCtx.clearRect(0, 0, W, H);
-    targetCtx.drawImage(baseCanvas, 0, 0);
-    targetCtx.restore();
+    const savedHits = (typeof HIT_REGIONS !== "undefined") ? HIT_REGIONS.slice() : [];
+    baseCtx.clearRect(0, 0, 1080, 1350);
+    renderTemplate(baseCtx, tpl, data, false, false);
+    const regions = (typeof HIT_REGIONS !== "undefined") ? HIT_REGIONS.slice() : [];
+    if (typeof HIT_REGIONS !== "undefined") HIT_REGIONS = savedHits;
 
-    // Pass 2: Animated inner items (cards stagger in, slot photos Ken Burns strictly inside their frame)
-    const animCanvas = document.createElement("canvas");
-    animCanvas.width = W; animCanvas.height = H;
-    const animCtx = animCanvas.getContext("2d");
-    window._M_STATE = {
-      active: true, u, easeFn, introFrac, pIn, pOut,
-      stagger: Number(m.stagger) || 0.12,
-      textAnim: m.textAnim || "rise_fade",
-      cardAnim: m.cardAnim || "slide_up",
-      imageAnim: m.imageAnim || "ken_burns_in",
-      intensity: Number(m.imageIntensity) || 8,
-      cardIdx: 0
-    };
+    // 2) Draw FULL fixed slide untouched onto targetCtx
+    targetCtx.clearRect(0, 0, 1080, 1350);
+    targetCtx.drawImage(baseCv, 0, 0);
+
+    // 3) Re-render slot-internal animations (ONLY for slots with enabled motion)
+    window._M_STATE = { active: true, tSec, itemMotion: im };
+    animCtx.clearRect(0, 0, 1080, 1350);
     renderTemplate(animCtx, tpl, data, false, isExport);
     window._M_STATE = null;
 
-    // Composite ONLY inner content area (below fixed top bar/badge, inside side curtains)
-    const isCurtain = tpl && tpl.layout && String(tpl.layout).startsWith("curtain_");
-    const cx0 = isCurtain ? 70 : 0;
-    const cy0 = isCurtain ? 168 : 158;
-    const cw = W - cx0 * 2;
-    const ch = H - cy0 - (isCurtain ? 50 : 12);
+    // 4) Animate ONLY items explicitly enabled in itemMotion — every other pixel stays 100% FIXED!
+    const doneKeys = new Set();
+    regions.forEach(h => {
+      const k = hitKey(h);
+      const cfg = im[k];
+      if (!cfg || !cfg.enabled || doneKeys.has(k)) return;
+      doneKeys.add(k);
 
-    targetCtx.save();
-    targetCtx.beginPath();
-    targetCtx.rect(cx0, cy0, cw, ch);
-    targetCtx.clip();
+      const x = Math.max(0, Math.floor(h.x));
+      const y = Math.max(0, Math.floor(h.y));
+      const w = Math.max(2, Math.min(1080 - x, Math.ceil(h.w)));
+      const hh = Math.max(2, Math.min(1350 - y, Math.ceil(h.h)));
+      const cx = x + w / 2, cy = y + hh / 2;
 
-    const bgG = targetCtx.createRadialGradient(540, 520, 60, 540, 675, 940);
-    bgG.addColorStop(0, "#1B1314"); bgG.addColorStop(0.55, "#100C0D"); bgG.addColorStop(1, "#070608");
-    targetCtx.fillStyle = bgG;
-    targetCtx.fillRect(cx0, cy0, cw, ch);
+      const dly = Math.max(0, Number(cfg.delay) || 0);
+      const dur = Math.max(0.2, Number(cfg.duration) || 0.9);
+      const raw = Math.max(0, Math.min(1, (tSec - dly) / dur));
+      const p = 1 - Math.pow(1 - raw, 3); // smooth easeOutCubic
+      const eff = cfg.effect || "slide_up";
+      const amt = Math.max(0, Math.min(30, Number(cfg.intensity) || 10));
 
-    const ta = m.textAnim || "rise_fade";
-    let ty = 0, sc = 1;
-    if (ta === "rise_fade") ty = (1 - pIn) * 42;
-    else if (ta === "zoom_fade") sc = 0.96 + 0.04 * pIn;
-    targetCtx.globalAlpha = alpha;
-    if (ta === "wipe_up" && pIn < 1) {
-      targetCtx.beginPath();
-      targetCtx.rect(cx0, cy0 + ch * (1 - pIn), cw, ch * pIn);
-      targetCtx.clip();
-    }
-    targetCtx.translate(W / 2, cy0 + ch / 2 + ty);
-    targetCtx.scale(sc, sc);
-    targetCtx.drawImage(animCanvas, -W / 2, -(cy0 + ch / 2), W, H);
-    targetCtx.restore();
+      // Slot photo motion (ken burns / pan / float) already clipped cleanly inside its own border!
+      if (h.type === "slot" && ["ken_burns_in", "ken_burns_out", "pan_left", "pan_right", "float"].includes(eff)) {
+        targetCtx.save();
+        targetCtx.beginPath(); targetCtx.rect(x, y, w, hh); targetCtx.clip();
+        targetCtx.drawImage(animCv, x, y, w, hh, x, y, w, hh);
+        targetCtx.restore();
+        return;
+      }
 
-    // Stamp FIXED top chrome (badge, progress bar, slider button) untouched on top
-    targetCtx.save();
-    targetCtx.drawImage(baseCanvas, 0, 0, W, 158, 0, 0, W, 158);
-    targetCtx.restore();
-
-    if (m.enabled && m.bgAnim !== "none") {
+      // Erase ONLY that single selected item's original pixels with the local dark stage color
       targetCtx.save();
-      targetCtx.fillStyle = "rgba(243,218,138,0.70)";
-      targetCtx.fillRect(0, H - 5, Math.round(W * u), 5);
+      targetCtx.fillStyle = "#100C0D";
+      targetCtx.fillRect(x, y, w, hh);
       targetCtx.restore();
-    }
+
+      // Re-stamp ONLY that item with its own motion transform!
+      let tx = 0, ty = 0, sc = 1, al = 1;
+      if (eff === "fade_in") al = p;
+      else if (eff === "slide_up") { al = p; ty = (1 - p) * (amt * 5); }
+      else if (eff === "slide_left") { al = p; tx = (1 - p) * (amt * 6); }
+      else if (eff === "zoom_in") { al = p; sc = 0.85 + 0.15 * p; }
+      else if (eff === "float") { ty = Math.sin(raw * Math.PI * 2) * (amt * 1.4); }
+
+      targetCtx.save();
+      targetCtx.beginPath(); targetCtx.rect(Math.max(0, x - 60), Math.max(0, y - 60), Math.min(1080, w + 120), Math.min(1350, hh + 120)); targetCtx.clip();
+      targetCtx.globalAlpha = al;
+      targetCtx.translate(cx + tx, cy + ty);
+      targetCtx.scale(sc, sc);
+      targetCtx.drawImage(baseCv, x, y, w, hh, -w / 2, -hh / 2, w, hh);
+      targetCtx.restore();
+    });
   }
 
-  const fab = document.getElementById("motionFab");
-  const panel = document.getElementById("motionPanel");
-  const btnToggle = document.getElementById("mpToggle");
-  const btnClose = document.getElementById("mpClose");
-  const selPreset = document.getElementById("mpPreset");
-  const selEasing = document.getElementById("mpEasing");
-  const inpDur = document.getElementById("mpDur");
-  const selFps = document.getElementById("mpFps");
-  const inpInt = document.getElementById("mpInt");
-  const selTextAnim = document.getElementById("mpTextAnim");
-  const selImgAnim = document.getElementById("mpImgAnim");
-  const scrub = document.getElementById("mpScrub");
-  const timeLbl = document.getElementById("mpTimeLbl");
-  const btnPlay = document.getElementById("mpPlay");
-  const btnLoop = document.getElementById("mpLoop");
-  const btnReset = document.getElementById("mpReset");
-  const btnExport = document.getElementById("mpExport");
-  const fillEl = document.getElementById("mpFill");
-  const statusEl = document.getElementById("mpStatus");
-
-  let playing = false, rafId = null, startMs = 0, curU = 1;
-
-  function syncUI() {
-    const m = getM();
-    fab.classList.toggle("m-on", !!m.enabled);
-    btnToggle.classList.toggle("on", !!m.enabled);
-    btnToggle.textContent = m.enabled ? "ON" : "OFF";
-    selPreset.value = m.preset || "cinema_rise";
-    selEasing.value = m.easing || "easeOutCubic";
-    inpDur.value = m.duration || 4;
-    selFps.value = String(m.fps || 30);
-    inpInt.value = m.imageIntensity ?? 8;
-    selTextAnim.value = m.textAnim || "rise_fade";
-    selImgAnim.value = m.imageAnim || "ken_burns_in";
-    btnLoop.classList.toggle("on", m.loop !== false);
-    btnLoop.textContent = `Loop: ${m.loop !== false ? "ON" : "OFF"}`;
-    const dur = Math.max(0.5, Number(m.duration) || 4);
-    timeLbl.textContent = `${(curU * dur).toFixed(2)}s / ${dur.toFixed(2)}s`;
-    scrub.value = String(Math.round(curU * 1000));
-  }
-
-  function renderPreviewAt(u) {
-    const cv = document.getElementById("previewCanvas");
-    const tpl = getActiveTpl();
-    if (!cv || !tpl || typeof state === "undefined") return;
-    curU = Math.max(0, Math.min(1, u));
-    const m = getM();
-    drawMotionFrame(cv.getContext("2d"), tpl, state.d, curU, m, false);
-    const dur = Math.max(0.5, Number(m.duration) || 4);
-    timeLbl.textContent = `${(curU * dur).toFixed(2)}s / ${dur.toFixed(2)}s`;
-    scrub.value = String(Math.round(curU * 1000));
-  }
-
-  function stopPlay() {
-    playing = false;
+  function stopPreview() {
+    window._imPlaying = false;
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-    btnPlay.textContent = "▶ Play";
-    btnPlay.classList.remove("on");
+    const b = document.getElementById("btnImPlay"); if (b) b.textContent = "▶ Preview";
+    if (typeof redraw === "function") redraw();
   }
 
-  function tick(now) {
-    if (!playing) return;
-    const m = getM();
-    const durMs = Math.max(500, (Number(m.duration) || 4) * 1000);
-    let u = (now - startMs) / durMs;
-    if (u >= 1) {
-      if (m.loop !== false) { startMs = now; u = 0; }
-      else { renderPreviewAt(1); stopPlay(); return; }
-    }
-    renderPreviewAt(u);
-    rafId = requestAnimationFrame(tick);
-  }
-
-  function startPlay() {
-    const m = getM();
-    if (!m.enabled) { m.enabled = true; if (typeof saveState === "function") saveState(!0); }
-    syncUI();
-    playing = true;
-    startMs = performance.now() - (curU >= 0.99 ? 0 : curU * Math.max(500, (Number(m.duration) || 4) * 1000));
-    btnPlay.textContent = "⏸ Pause";
-    btnPlay.classList.add("on");
-    rafId = requestAnimationFrame(tick);
-  }
-
-  function applyPatch(patch) {
-    const m = getM();
-    Object.assign(m, patch);
-    if (typeof saveState === "function") saveState(!0);
-    syncUI();
-    if (!playing && m.enabled) renderPreviewAt(curU);
-    else if (!playing && typeof redraw === "function") redraw();
-  }
-
-  fab.onclick = () => { syncUI(); panel.classList.toggle("open"); };
-  btnClose.onclick = () => panel.classList.remove("open");
-  btnToggle.onclick = () => {
-    const next = !getM().enabled;
-    applyPatch({ enabled: next });
-    if (!next) { stopPlay(); if (typeof redraw === "function") redraw(); }
-  };
-  selPreset.onchange = e => {
-    const v = e.target.value;
-    if (v === "cinema_rise") applyPatch({ preset: v, textAnim: "rise_fade", imageAnim: "ken_burns_in", easing: "easeOutCubic", enabled: true });
-    else if (v === "data_punch") applyPatch({ preset: v, textAnim: "zoom_fade", imageAnim: "none", easing: "easeOutBack", enabled: true });
-    else if (v === "minimal_fade") applyPatch({ preset: v, textAnim: "fade_only", imageAnim: "none", easing: "easeInOutQuart", enabled: true });
-    else if (v === "fast_reel") applyPatch({ preset: v, duration: 2.5, textAnim: "wipe_up", imageAnim: "ken_burns_in", imageIntensity: 12, enabled: true });
-    else if (v === "none") applyPatch({ preset: v, textAnim: "none", imageAnim: "none", enabled: false });
-    else applyPatch({ preset: v, imageAnim: v, enabled: true });
-  };
-  selEasing.onchange = e => applyPatch({ easing: e.target.value });
-  inpDur.oninput = e => applyPatch({ duration: Math.max(1, Math.min(30, parseFloat(e.target.value) || 4)) });
-  selFps.onchange = e => applyPatch({ fps: parseInt(e.target.value, 10) || 30 });
-  inpInt.oninput = e => applyPatch({ imageIntensity: Math.max(0, Math.min(30, parseFloat(e.target.value) || 0)) });
-  selTextAnim.onchange = e => applyPatch({ textAnim: e.target.value });
-  selImgAnim.onchange = e => applyPatch({ imageAnim: e.target.value });
-  btnLoop.onclick = () => applyPatch({ loop: getM().loop === false });
-  btnPlay.onclick = () => playing ? stopPlay() : startPlay();
-  btnReset.onclick = () => { stopPlay(); renderPreviewAt(0); };
-  scrub.oninput = e => { stopPlay(); if (!getM().enabled) applyPatch({ enabled: true }); renderPreviewAt((parseInt(e.target.value, 10) || 0) / 1000); };
-
-  btnExport.onclick = async () => {
+  window._toggleItemMotionPreview = () => {
+    if (window._imPlaying) { stopPreview(); return; }
     const tpl = getActiveTpl();
-    if (!tpl || typeof state === "undefined") { statusEl.textContent = "Open a slide first!"; return; }
-    stopPlay();
-    const m = getM();
-    m.enabled = true;
-    const dur = Math.max(1, Math.min(30, Number(m.duration) || 4));
-    const fps = Math.max(12, Math.min(60, Number(m.fps) || 30));
+    const cv = document.getElementById("previewCanvas");
+    if (!tpl || !cv) return;
+    window._imPlaying = true;
+    startMs = performance.now();
+    const b = document.getElementById("btnImPlay"); if (b) b.textContent = "⏸ Stop";
+    const step = (now) => {
+      if (!window._imPlaying) return;
+      const dur = totalClipDur(state.d.itemMotion);
+      const tSec = ((now - startMs) / 1000) % dur;
+      drawPerItemFrame(cv.getContext("2d"), tpl, state.d, tSec, false);
+      rafId = requestAnimationFrame(step);
+    };
+    rafId = requestAnimationFrame(step);
+  };
+
+  window._exportItemMotionVideo = async (statusEl) => {
+    const tpl = getActiveTpl();
+    if (!tpl || typeof state === "undefined") return;
+    stopPreview();
+    const dur = totalClipDur(state.d.itemMotion);
+    const fps = 30;
     const totalFrames = Math.round(dur * fps);
-
     try { document.fonts && await document.fonts.ready; } catch (_) {}
-    const outCv = document.createElement("canvas");
-    outCv.width = 1080; outCv.height = 1350;
+    const outCv = document.createElement("canvas"); outCv.width = 1080; outCv.height = 1350;
     const outCtx = outCv.getContext("2d");
-
-    const mimeCandidates = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
-    const mime = mimeCandidates.find(c => typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(c)) || "";
-    if (!mime) { statusEl.textContent = "Video recording not supported in this browser."; return; }
+    const mimes = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+    const mime = mimes.find(c => typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(c)) || "";
+    if (!mime) { if (statusEl) statusEl.textContent = "Browser cannot record video."; return; }
     const ext = mime.includes("mp4") ? "mp4" : "webm";
-
-    const stream = outCv.captureStream(fps);
-    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 });
+    const rec = new MediaRecorder(outCv.captureStream(fps), { mimeType: mime, videoBitsPerSecond: 6000000 });
     const chunks = [];
     rec.ondataavailable = ev => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
-    const doneP = new Promise(resolve => { rec.onstop = resolve; });
-
-    btnExport.disabled = true;
-    fillEl.style.width = "0%";
+    const done = new Promise(r => { rec.onstop = r; });
     rec.start();
-    const frameMs = 1000 / fps;
     for (let f = 0; f <= totalFrames; f++) {
-      const u = f / totalFrames;
-      drawMotionFrame(outCtx, tpl, state.d, u, m, true);
-      fillEl.style.width = `${Math.round(u * 100)}%`;
-      statusEl.textContent = `Rendering ${f}/${totalFrames} (${Math.round(u * 100)}%)`;
-      await new Promise(r => setTimeout(r, frameMs));
+      const tSec = (f / totalFrames) * dur;
+      drawPerItemFrame(outCtx, tpl, state.d, tSec, true);
+      if (statusEl) statusEl.textContent = `Rendering ${Math.round((f / totalFrames) * 100)}% (${ext.toUpperCase()})`;
+      await new Promise(r => setTimeout(r, 1000 / fps));
     }
-    rec.stop();
-    await doneP;
-
+    rec.stop(); await done;
     const blob = new Blob(chunks, { type: mime });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `HZF_${state.niche}_${state.section}_motion_1080x1350.${ext}`;
+    const a = document.createElement("a"); a.href = url; a.download = `HZF_${state.niche}_${state.section}_motion.${ext}`;
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 2500);
-    btnExport.disabled = false;
-    statusEl.textContent = `Saved ${ext.toUpperCase()} (${(blob.size/1024/1024).toFixed(1)} MB)!`;
-    if (typeof showToast === "function") showToast(`Saved 1080×1350 ${ext.toUpperCase()} motion video!`);
+    if (statusEl) statusEl.textContent = `Saved ${ext.toUpperCase()} (${(blob.size/1024/1024).toFixed(1)} MB)`;
   };
-
-  window._syncMotionUI = syncUI;
-  syncUI();
 })();
 </script>
-<!-- === END MOTION GRAPHICS ENGINE === -->
 
 </body>
 </html>
+```
