@@ -327,6 +327,7 @@
         if (typeof obj.subSize === "number") { total++; d.subSize = Math.max(16, Math.min(64, obj.subSize)); done++; }
         if (typeof obj.headAlign === "string") { total++; d.headAlign = obj.headAlign.toLowerCase(); done++; }
         if (typeof obj.subAlign === "string") { total++; d.subAlign = obj.subAlign.toLowerCase(); done++; }
+        if (typeof obj.quoteAlign === "string") { total++; d.quoteAlign = obj.quoteAlign.toLowerCase(); done++; }
         if (typeof obj.badgeY === "number") { total++; d.badgeY = obj.badgeY; done++; }
         if (typeof obj.badgeOpacity === "number") { total++; d.badgeOpacity = Math.max(0, Math.min(100, obj.badgeOpacity)); done++; }
         ["headlineScale", "subScale", "badgeScale", "lbl1Scale", "lbl2Scale", "t1Scale", "t2Scale", "metaScale", "quoteScale", "graphTextScale"].forEach(k => {
@@ -410,6 +411,8 @@
         if (p.scale) { total++; d.subScale = p.scale; done++; }
         if (p.size) { total++; d.subSize = Math.max(16, Math.min(64, p.size)); d.subScale = 100; done++; }
         if (p.align) { total++; d.subAlign = p.align; done++; }
+      } else if ((m = cleanLine.match(/^quote\s*align\s*:\s*(auto|left|center|right)/i))) {
+      total++; d.quoteAlign = m[1].toLowerCase(); done++;
       } else if ((m = cleanLine.match(/^badge\s*y\s*:\s*(\d+)/i))) {
         total++; d.badgeY = parseInt(m[1], 10); done++;
       } else if ((m = cleanLine.match(/^badge\s*opacity\s*:\s*(\d+)/i))) {
