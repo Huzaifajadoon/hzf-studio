@@ -6134,6 +6134,7 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
       if (typeof redraw === "function") redraw();
       if (typeof renderContextDock === "function") renderContextDock();
       if (typeof window._syncGearTextScale === "function") window._syncGearTextScale();
+      if (typeof window._syncMotionUI === "function") window._syncMotionUI();
       if (typeof saveState === "function") saveState(!0);
 
       if (photoSlots > 0) {
@@ -6454,5 +6455,383 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   syncGearUI();
 })();
 </script>
+<!-- === PHASE 3-5: MOTION GRAPHICS ENGINE + LIVE PLAYER + VIDEO EXPORTER === -->
+<style>
+  #motionFab {
+    position: fixed; left: 14px; bottom: 18px; z-index: 9990;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 13px; border-radius: 999px;
+    background: linear-gradient(135deg, #2A060A 0%, #140B0C 100%);
+    border: 1.5px solid #D4AF5A; color: #F3DA8A;
+    font: 700 11px/1 Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.48); cursor: pointer;
+  }
+  #motionFab .m-dot { width: 7px; height: 7px; border-radius: 50%; background: #9A9284; }
+  #motionFab.m-on .m-dot { background: #38D399; box-shadow: 0 0 8px #38D399; }
+  #motionPanel {
+    position: fixed; left: 14px; bottom: 62px; z-index: 9991; width: min(330px, calc(100vw - 28px));
+    max-height: 76vh; overflow-y: auto; display: none;
+    background: rgba(16, 11, 13, 0.97); border: 1.5px solid #D4AF5A; border-radius: 16px;
+    padding: 12px; color: #FFF8EA; box-shadow: 0 18px 46px rgba(0,0,0,0.68);
+    font-family: Inter, sans-serif;
+  }
+  #motionPanel.open { display: block; }
+  .mp-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .mp-title { font: 700 12px/1 Oswald, sans-serif; letter-spacing: .08em; color: #F3DA8A; }
+  .mp-btn {
+    padding: 5px 9px; border-radius: 8px; font: 700 10px/1 Inter, sans-serif;
+    background: #1A1516; border: 1px solid rgba(181,148,78,0.45); color: #F3DA8A; cursor: pointer;
+  }
+  .mp-btn.on { background: rgba(122,13,24,0.9); border-color: #F3DA8A; color: #FFF8EA; }
+  .mp-btn.primary { background: linear-gradient(135deg, #D4AF5A, #8C661F); color: #140B0C; border-color: #F3DA8A; }
+  .mp-lbl { font: 600 9px/1.2 Inter, sans-serif; color: #B8AE9E; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 3px; }
+  .mp-inp, .mp-sel {
+    width: 100%; padding: 5px 7px; border-radius: 8px; font: 600 11px/1.2 Inter, sans-serif;
+    background: #1A1516; border: 1px solid rgba(181,148,78,0.35); color: #FFF8EA;
+  }
+  .mp-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+  .mp-grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+  .mp-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 6px; }
+  .mp-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #A61C28, #F3DA8A); transition: width 0.08s linear; }
+  .mp-status { font: 600 10px/1.2 Inter, sans-serif; color: #F3DA8A; margin-top: 5px; }
+</style>
+
+<button type="button" id="motionFab" title="Motion Graphics & Video Export"><span class="m-dot"></span><span>Motion</span></button>
+<div id="motionPanel" role="dialog" aria-label="Motion Graphics Studio">
+  <div class="mp-hdr">
+    <span class="mp-title">MOTION GRAPHICS &amp; VIDEO</span>
+    <div style="display:flex;gap:4px;">
+      <button type="button" id="mpToggle" class="mp-btn">OFF</button>
+      <button type="button" id="mpClose" class="mp-btn">✕</button>
+    </div>
+  </div>
+  <div class="mp-grid2">
+    <div><div class="mp-lbl">Preset</div>
+      <select id="mpPreset" class="mp-sel">
+        <option value="cinema_rise">Cinema Rise</option>
+        <option value="data_punch">Data Punch</option>
+        <option value="minimal_fade">Minimal Fade</option>
+        <option value="fast_reel">Fast Reel</option>
+        <option value="ken_burns_in">Ken Burns In</option>
+        <option value="ken_burns_out">Ken Burns Out</option>
+        <option value="pan_left">Pan Left</option>
+        <option value="pan_right">Pan Right</option>
+        <option value="float_drift">Float Drift</option>
+        <option value="none">Static (None)</option>
+      </select>
+    </div>
+    <div><div class="mp-lbl">Easing</div>
+      <select id="mpEasing" class="mp-sel">
+        <option value="easeOutCubic">easeOutCubic</option>
+        <option value="easeOutBack">easeOutBack</option>
+        <option value="easeInOutQuart">easeInOutQuart</option>
+        <option value="linear">linear</option>
+      </select>
+    </div>
+  </div>
+  <div class="mp-grid3">
+    <div><div class="mp-lbl">Duration (s)</div><input id="mpDur" class="mp-inp" type="number" min="1" max="30" step="0.5" value="4" /></div>
+    <div><div class="mp-lbl">FPS</div>
+      <select id="mpFps" class="mp-sel">
+        <option value="24">24</option>
+        <option value="30" selected>30</option>
+        <option value="60">60</option>
+      </select>
+    </div>
+    <div><div class="mp-lbl">Intensity</div><input id="mpInt" class="mp-inp" type="number" min="0" max="30" step="1" value="8" /></div>
+  </div>
+  <div class="mp-grid2">
+    <div><div class="mp-lbl">Text / Intro Anim</div>
+      <select id="mpTextAnim" class="mp-sel">
+        <option value="rise_fade">Rise &amp; Fade</option>
+        <option value="zoom_fade">Zoom &amp; Fade</option>
+        <option value="wipe_up">Wipe Up</option>
+        <option value="fade_only">Fade Only</option>
+        <option value="none">None</option>
+      </select>
+    </div>
+    <div><div class="mp-lbl">Image / Camera</div>
+      <select id="mpImgAnim" class="mp-sel">
+        <option value="ken_burns_in">Ken Burns In</option>
+        <option value="ken_burns_out">Ken Burns Out</option>
+        <option value="pan_left">Pan Left</option>
+        <option value="pan_right">Pan Right</option>
+        <option value="float">Float Drift</option>
+        <option value="none">None</option>
+      </select>
+    </div>
+  </div>
+  <div style="margin:6px 0;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+      <span class="mp-lbl" style="margin:0;">Timeline Preview</span>
+      <span id="mpTimeLbl" style="font:700 10px/1 Inter,sans-serif;color:#F3DA8A;">0.00s / 4.00s</span>
+    </div>
+    <input id="mpScrub" type="range" min="0" max="1000" value="1000" style="width:100%;accent-color:#D4AF5A;" />
+  </div>
+  <div class="mp-grid3" style="margin-top:8px;">
+    <button type="button" id="mpPlay" class="mp-btn">▶ Play</button>
+    <button type="button" id="mpLoop" class="mp-btn on">Loop: ON</button>
+    <button type="button" id="mpReset" class="mp-btn">Reset</button>
+  </div>
+  <button type="button" id="mpExport" class="mp-btn primary" style="width:100%;padding:8px 10px;font-size:11px;margin-top:2px;">⬇ Export Motion Video (MP4 / WebM)</button>
+  <div class="mp-track"><div id="mpFill" class="mp-fill"></div></div>
+  <div id="mpStatus" class="mp-status">Ready (1080×1350)</div>
+</div>
+
+<script>
+(() => {
+  const DEFAULT_MOTION = {
+    enabled: false, preset: "cinema_rise", duration: 4.0, fps: 30, loop: true,
+    introDur: 0.9, holdDur: 2.4, outroDur: 0.7, easing: "easeOutCubic", stagger: 0.12,
+    textAnim: "rise_fade", dataAnim: "grow_count", cardAnim: "slide_up",
+    imageAnim: "ken_burns_in", imageIntensity: 8, bgAnim: "subtle_pulse"
+  };
+  const EASE = {
+    linear: t => t,
+    easeOutCubic: t => 1 - Math.pow(1 - t, 3),
+    easeOutBack: t => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); },
+    easeInOutQuart: t => t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2
+  };
+  function getM() {
+    if (typeof state === "undefined" || !state || !state.d) return Object.assign({}, DEFAULT_MOTION);
+    state.d.motion = Object.assign({}, DEFAULT_MOTION, state.d.motion || {});
+    return state.d.motion;
+  }
+  function getActiveTpl() {
+    return (typeof state !== "undefined" && "outro" === state.section && "movies" === state.niche)
+      ? { sec: "outro", layout: "outro" }
+      : (typeof getTpl === "function" ? getTpl() : null);
+  }
+  const baseCanvas = document.createElement("canvas");
+  baseCanvas.width = 1080; baseCanvas.height = 1350;
+  const baseCtx = baseCanvas.getContext("2d");
+
+  function drawMotionFrame(targetCtx, tpl, data, u, m, isExport) {
+    const W = 1080, H = 1350;
+    const easeFn = EASE[m.easing] || EASE.easeOutCubic;
+    const dur = Math.max(0.5, Number(m.duration) || 4);
+    const introFrac = Math.min(0.45, Math.max(0.08, (Number(m.introDur) || 0.9) / dur));
+    const outroFrac = Math.min(0.35, Math.max(0.0, (Number(m.outroDur) || 0.0) / dur));
+    const pIn = u < introFrac ? Math.max(0, Math.min(1, easeFn(u / introFrac))) : 1;
+    const pOut = (outroFrac > 0 && u > (1 - outroFrac)) ? Math.max(0, Math.min(1, (1 - u) / outroFrac)) : 1;
+    const alpha = Math.max(0, Math.min(1, pIn * pOut));
+    const amt = Math.max(0, Math.min(30, Number(m.imageIntensity) || 8)) / 100;
+
+    baseCtx.clearRect(0, 0, W, H);
+    renderTemplate(baseCtx, tpl, data, false, isExport);
+
+    targetCtx.save();
+    targetCtx.fillStyle = "#090607";
+    targetCtx.fillRect(0, 0, W, H);
+
+    let scale = 1, tx = 0, ty = 0;
+    const cam = m.imageAnim || m.preset;
+    if (cam === "ken_burns_in") scale = 1 + amt * u;
+    else if (cam === "ken_burns_out") scale = (1 + amt) - amt * u;
+    else if (cam === "pan_left") { scale = 1 + amt; tx = (amt * 0.45 * W) * (0.5 - u); }
+    else if (cam === "pan_right") { scale = 1 + amt; tx = (amt * 0.45 * W) * (u - 0.5); }
+    else if (cam === "float" || cam === "float_drift") { scale = 1 + amt * 0.4; ty = Math.sin(u * Math.PI * 2) * (amt * 140); }
+
+    const ta = m.textAnim || "rise_fade";
+    if (ta === "rise_fade") ty += (1 - pIn) * 65;
+    else if (ta === "zoom_fade") scale *= (0.92 + 0.08 * pIn);
+
+    targetCtx.globalAlpha = alpha;
+    if (ta === "wipe_up" && pIn < 1) {
+      targetCtx.beginPath();
+      targetCtx.rect(0, H * (1 - pIn), W, H * pIn);
+      targetCtx.clip();
+    }
+    targetCtx.translate(W / 2 + tx, H / 2 + ty);
+    targetCtx.scale(scale, scale);
+    targetCtx.drawImage(baseCanvas, -W / 2, -H / 2, W, H);
+    targetCtx.restore();
+
+    if (m.enabled && m.bgAnim !== "none") {
+      targetCtx.save();
+      targetCtx.fillStyle = "rgba(243,218,138,0.65)";
+      targetCtx.fillRect(0, H - 5, Math.round(W * u), 5);
+      targetCtx.restore();
+    }
+  }
+
+  const fab = document.getElementById("motionFab");
+  const panel = document.getElementById("motionPanel");
+  const btnToggle = document.getElementById("mpToggle");
+  const btnClose = document.getElementById("mpClose");
+  const selPreset = document.getElementById("mpPreset");
+  const selEasing = document.getElementById("mpEasing");
+  const inpDur = document.getElementById("mpDur");
+  const selFps = document.getElementById("mpFps");
+  const inpInt = document.getElementById("mpInt");
+  const selTextAnim = document.getElementById("mpTextAnim");
+  const selImgAnim = document.getElementById("mpImgAnim");
+  const scrub = document.getElementById("mpScrub");
+  const timeLbl = document.getElementById("mpTimeLbl");
+  const btnPlay = document.getElementById("mpPlay");
+  const btnLoop = document.getElementById("mpLoop");
+  const btnReset = document.getElementById("mpReset");
+  const btnExport = document.getElementById("mpExport");
+  const fillEl = document.getElementById("mpFill");
+  const statusEl = document.getElementById("mpStatus");
+
+  let playing = false, rafId = null, startMs = 0, curU = 1;
+
+  function syncUI() {
+    const m = getM();
+    fab.classList.toggle("m-on", !!m.enabled);
+    btnToggle.classList.toggle("on", !!m.enabled);
+    btnToggle.textContent = m.enabled ? "ON" : "OFF";
+    selPreset.value = m.preset || "cinema_rise";
+    selEasing.value = m.easing || "easeOutCubic";
+    inpDur.value = m.duration || 4;
+    selFps.value = String(m.fps || 30);
+    inpInt.value = m.imageIntensity ?? 8;
+    selTextAnim.value = m.textAnim || "rise_fade";
+    selImgAnim.value = m.imageAnim || "ken_burns_in";
+    btnLoop.classList.toggle("on", m.loop !== false);
+    btnLoop.textContent = `Loop: ${m.loop !== false ? "ON" : "OFF"}`;
+    const dur = Math.max(0.5, Number(m.duration) || 4);
+    timeLbl.textContent = `${(curU * dur).toFixed(2)}s / ${dur.toFixed(2)}s`;
+    scrub.value = String(Math.round(curU * 1000));
+  }
+
+  function renderPreviewAt(u) {
+    const cv = document.getElementById("previewCanvas");
+    const tpl = getActiveTpl();
+    if (!cv || !tpl || typeof state === "undefined") return;
+    curU = Math.max(0, Math.min(1, u));
+    const m = getM();
+    drawMotionFrame(cv.getContext("2d"), tpl, state.d, curU, m, false);
+    const dur = Math.max(0.5, Number(m.duration) || 4);
+    timeLbl.textContent = `${(curU * dur).toFixed(2)}s / ${dur.toFixed(2)}s`;
+    scrub.value = String(Math.round(curU * 1000));
+  }
+
+  function stopPlay() {
+    playing = false;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    btnPlay.textContent = "▶ Play";
+    btnPlay.classList.remove("on");
+  }
+
+  function tick(now) {
+    if (!playing) return;
+    const m = getM();
+    const durMs = Math.max(500, (Number(m.duration) || 4) * 1000);
+    let u = (now - startMs) / durMs;
+    if (u >= 1) {
+      if (m.loop !== false) { startMs = now; u = 0; }
+      else { renderPreviewAt(1); stopPlay(); return; }
+    }
+    renderPreviewAt(u);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function startPlay() {
+    const m = getM();
+    if (!m.enabled) { m.enabled = true; if (typeof saveState === "function") saveState(!0); }
+    syncUI();
+    playing = true;
+    startMs = performance.now() - (curU >= 0.99 ? 0 : curU * Math.max(500, (Number(m.duration) || 4) * 1000));
+    btnPlay.textContent = "⏸ Pause";
+    btnPlay.classList.add("on");
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function applyPatch(patch) {
+    const m = getM();
+    Object.assign(m, patch);
+    if (typeof saveState === "function") saveState(!0);
+    syncUI();
+    if (!playing && m.enabled) renderPreviewAt(curU);
+    else if (!playing && typeof redraw === "function") redraw();
+  }
+
+  fab.onclick = () => { syncUI(); panel.classList.toggle("open"); };
+  btnClose.onclick = () => panel.classList.remove("open");
+  btnToggle.onclick = () => {
+    const next = !getM().enabled;
+    applyPatch({ enabled: next });
+    if (!next) { stopPlay(); if (typeof redraw === "function") redraw(); }
+  };
+  selPreset.onchange = e => {
+    const v = e.target.value;
+    if (v === "cinema_rise") applyPatch({ preset: v, textAnim: "rise_fade", imageAnim: "ken_burns_in", easing: "easeOutCubic", enabled: true });
+    else if (v === "data_punch") applyPatch({ preset: v, textAnim: "zoom_fade", imageAnim: "none", easing: "easeOutBack", enabled: true });
+    else if (v === "minimal_fade") applyPatch({ preset: v, textAnim: "fade_only", imageAnim: "none", easing: "easeInOutQuart", enabled: true });
+    else if (v === "fast_reel") applyPatch({ preset: v, duration: 2.5, textAnim: "wipe_up", imageAnim: "ken_burns_in", imageIntensity: 12, enabled: true });
+    else if (v === "none") applyPatch({ preset: v, textAnim: "none", imageAnim: "none", enabled: false });
+    else applyPatch({ preset: v, imageAnim: v, enabled: true });
+  };
+  selEasing.onchange = e => applyPatch({ easing: e.target.value });
+  inpDur.oninput = e => applyPatch({ duration: Math.max(1, Math.min(30, parseFloat(e.target.value) || 4)) });
+  selFps.onchange = e => applyPatch({ fps: parseInt(e.target.value, 10) || 30 });
+  inpInt.oninput = e => applyPatch({ imageIntensity: Math.max(0, Math.min(30, parseFloat(e.target.value) || 0)) });
+  selTextAnim.onchange = e => applyPatch({ textAnim: e.target.value });
+  selImgAnim.onchange = e => applyPatch({ imageAnim: e.target.value });
+  btnLoop.onclick = () => applyPatch({ loop: getM().loop === false });
+  btnPlay.onclick = () => playing ? stopPlay() : startPlay();
+  btnReset.onclick = () => { stopPlay(); renderPreviewAt(0); };
+  scrub.oninput = e => { stopPlay(); if (!getM().enabled) applyPatch({ enabled: true }); renderPreviewAt((parseInt(e.target.value, 10) || 0) / 1000); };
+
+  btnExport.onclick = async () => {
+    const tpl = getActiveTpl();
+    if (!tpl || typeof state === "undefined") { statusEl.textContent = "Open a slide first!"; return; }
+    stopPlay();
+    const m = getM();
+    m.enabled = true;
+    const dur = Math.max(1, Math.min(30, Number(m.duration) || 4));
+    const fps = Math.max(12, Math.min(60, Number(m.fps) || 30));
+    const totalFrames = Math.round(dur * fps);
+
+    try { document.fonts && await document.fonts.ready; } catch (_) {}
+    const outCv = document.createElement("canvas");
+    outCv.width = 1080; outCv.height = 1350;
+    const outCtx = outCv.getContext("2d");
+
+    const mimeCandidates = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
+    const mime = mimeCandidates.find(c => typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(c)) || "";
+    if (!mime) { statusEl.textContent = "Video recording not supported in this browser."; return; }
+    const ext = mime.includes("mp4") ? "mp4" : "webm";
+
+    const stream = outCv.captureStream(fps);
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 });
+    const chunks = [];
+    rec.ondataavailable = ev => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+    const doneP = new Promise(resolve => { rec.onstop = resolve; });
+
+    btnExport.disabled = true;
+    fillEl.style.width = "0%";
+    rec.start();
+    const frameMs = 1000 / fps;
+    for (let f = 0; f <= totalFrames; f++) {
+      const u = f / totalFrames;
+      drawMotionFrame(outCtx, tpl, state.d, u, m, true);
+      fillEl.style.width = `${Math.round(u * 100)}%`;
+      statusEl.textContent = `Rendering ${f}/${totalFrames} (${Math.round(u * 100)}%)`;
+      await new Promise(r => setTimeout(r, frameMs));
+    }
+    rec.stop();
+    await doneP;
+
+    const blob = new Blob(chunks, { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `HZF_${state.niche}_${state.section}_motion_1080x1350.${ext}`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 2500);
+    btnExport.disabled = false;
+    statusEl.textContent = `Saved ${ext.toUpperCase()} (${(blob.size/1024/1024).toFixed(1)} MB)!`;
+    if (typeof showToast === "function") showToast(`Saved 1080×1350 ${ext.toUpperCase()} motion video!`);
+  };
+
+  window._syncMotionUI = syncUI;
+  syncUI();
+})();
+</script>
+<!-- === END MOTION GRAPHICS ENGINE === -->
+
 </body>
 </html>
